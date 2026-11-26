@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sum of First n Terms - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; width: 80px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        .comparison-table th, .comparison-table td { padding: 15px; border: 2px solid var(--border-main); text-align: left; font-size: 1.05em; line-height: 1.4; }
+        .comparison-table th { background: var(--btn-main); color: white; text-align: center; }
+
+        .slider-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .slider-group { background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--border-main); flex: 1; min-width: 120px; text-align: center; }
+        .slider-group label { display: block; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        .highlight-var { color: #f44336; font-weight: bold; font-style: italic; }
+        .highlight-val { color: #4caf50; font-weight: bold; }
+        
+        .formula-card { background: #e3f2fd; padding: 20px; border-radius: 10px; border: 2px dashed #2196f3; text-align: center; margin: 20px 0; }
+        .formula-card h3 { color: #1565c0; margin-top: 0; }
+        
+        .calc-step { display: none; padding: 15px; margin-top: 10px; border-radius: 8px; border-left: 4px solid var(--btn-main); background: var(--bg-light); font-size: 1.1em; animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* GAUSS GRID */
+        .gauss-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)); gap: 10px; margin: 20px 0; }
+        .gauss-box { background: white; padding: 10px; border-radius: 8px; border: 2px solid #ddd; text-align: center; font-weight: bold; }
+        .gauss-box.top { border-color: #2196f3; background: #e3f2fd; color: #0d47a1; }
+        .gauss-box.bottom { border-color: #f44336; background: #ffebee; color: #b71c1c; }
+        .gauss-box.sum { border-color: #4caf50; background: #e8f5e9; color: #1b5e20; font-size: 1.2em; }
+    </style>
+</head>
+<body class="theme-ch5">
+
+    <h1>➕ Sum of First n Terms</h1>
+    <p class="subtitle">Adding up sequences instantly without a calculator!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>The Grand Summation Formula</h2>
+        <p>If you have an Arithmetic Progression and you want to add up the first 100 terms, doing it manually would take all day. Luckily, we have two incredibly powerful formulas to find the total sum (S<sub>n</sub>) instantly!</p>
+        
+        <table class="comparison-table">
+            <tr>
+                <th>Scenario</th>
+                <th>The Formula</th>
+                <th>When to use it?</th>
+            </tr>
+            <tr>
+                <td><strong>The Standard Formula</strong></td>
+                <td class="math-text">S<sub>n</sub> = (n/2) &times; [2a + (n - 1)d]</td>
+                <td>When you know the first term (a), the common difference (d), and the number of terms (n).</td>
+            </tr>
+            <tr>
+                <td><strong>The Shortcut Formula</strong></td>
+                <td class="math-text">S<sub>n</sub> = (n/2) &times; (a + l)</td>
+                <td>When you already know the very first term (a) AND the very last term (l).</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE SUMMATION ENGINE -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🧮 1. The AP Summation Engine</h2>
+        <p style="text-align: center; color: #666;">Enter the starting values for your sequence and select how many terms you want to add up. Watch the formula calculate the total instantly!</p>
+
+        <div class="interactive-container">
+            <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 20px;">
+                <div style="background: white; padding: 15px; border-radius: 10px; border: 2px solid #ddd; text-align: center;">
+                    <label style="font-weight: bold; color: #666; display: block; margin-bottom: 5px;">First Term (a)</label>
+                    <input type="number" id="val-a" class="input-box" value="5" onchange="updateSumEngine()">
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 10px; border: 2px solid #ddd; text-align: center;">
+                    <label style="font-weight: bold; color: #666; display: block; margin-bottom: 5px;">Difference (d)</label>
+                    <input type="number" id="val-d" class="input-box" value="3" onchange="updateSumEngine()">
+                </div>
+            </div>
+
+            <div class="slider-row">
+                <div class="slider-group" style="border-color: #2196f3; background: #e3f2fd;">
+                    <label style="color: #1565c0;">Number of Terms to Add (n) = <span id="lbl-n">10</span></label>
+                    <input type="range" id="sim1-n" min="2" max="100" value="10" step="1" oninput="updateSumEngine()">
+                </div>
+            </div>
+
+            <div class="live-dashboard" style="margin-top: 20px;">
+                <div class="dash-card" style="flex-basis: 100%; border-color: var(--btn-main); background: var(--bg-light);">
+                    <span style="font-size: 1.1em; color: #555;">Total Sum of the first <span id="disp-n-sub">10</span> terms (S<sub>n</sub>)</span>
+                    <span id="val-sn" class="val-num" style="font-family: monospace; font-size: 2.5em; color: var(--btn-main);">185</span>
+                    
+                    <div style="margin-top: 15px; text-align: left; background: white; padding: 15px; border-radius: 8px; border: 1px dashed #ccc;">
+                        <div class="math-text" style="color: #444;">Step 1: S<sub>n</sub> = (<span id="calc-n1">10</span> / 2) &times; [ 2(<span id="calc-a">5</span>) + (<span id="calc-n2">10</span> - 1)(<span id="calc-d">3</span>) ]</div>
+                        <div class="math-text" style="color: #666; margin-top: 5px;">Step 2: S<sub>n</sub> = <span id="calc-n-half">5</span> &times; [ <span id="calc-2a">10</span> + (<span id="calc-n-1">9</span>)(<span id="calc-d2">3</span>) ]</div>
+                        <div class="math-text" style="color: #666; margin-top: 5px;">Step 3: S<sub>n</sub> = <span id="calc-n-half2">5</span> &times; [ <span id="calc-2a2">10</span> + <span id="calc-nd">27</span> ]</div>
+                        <div class="math-text" style="color: #2196f3; margin-top: 5px; font-size: 1.2em;">Step 4: S<sub>n</sub> = <span id="calc-final">185</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: GAUSS'S TRICK -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">👦 2. Young Gauss's Trick</h2>
+        <p style="text-align: center; color: #666;">Legend says that when mathematician Carl Gauss was a child, his teacher told the class to add numbers from 1 to 100. He did it instantly! He realized that if you write the sequence forward, and then backward, the vertical pairs always add up to the exact same number!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group" style="border-color: #4caf50; background: #e8f5e9;">
+                    <label style="color: #2e7d32;">Sequence Length (n) = <span id="lbl-gauss-n">5</span></label>
+                    <input type="range" id="sim2-n" min="3" max="8" value="5" step="1" oninput="updateGauss()">
+                </div>
+            </div>
+
+            <div style="font-weight: bold; color: #1565c0; text-align: left; margin-top: 20px;">Sequence Forward:</div>
+            <div class="gauss-grid" id="gauss-row1"></div>
+            
+            <div style="font-weight: bold; color: #c2185b; text-align: left;">Sequence Backward:</div>
+            <div class="gauss-grid" id="gauss-row2"></div>
+
+            <hr style="border: 2px solid #ddd; margin: 15px 0;">
+            
+            <div style="font-weight: bold; color: #2e7d32; text-align: left;">Vertical Pairs Sum (Always identical!):</div>
+            <div class="gauss-grid" id="gauss-row3"></div>
+
+            <div class="step-box" style="text-align: center; margin-top: 20px; border-color: #ff9800; background: #fff3e0; color: #e65100;">
+                Because we added the sequence twice, we have <span id="gauss-count">5</span> pairs of <span id="gauss-pairsum">6</span>. <br>
+                Total of both lists = <span id="gauss-count2">5</span> &times; <span id="gauss-pairsum2">6</span> = <strong id="gauss-double">30</strong>.<br>
+                Divide by 2 to get the actual sum: <strong style="font-size: 1.5em; color: #d84315;" id="gauss-final">15</strong>!
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: Find the sum of the first 20 terms of the AP: 2, 7, 12, ...</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Step 1: Identify values.</strong><br>
+                a = 2. d = 7 - 2 = 5. n = 20.<br><br>
+                <strong>Step 2: Use the formula.</strong><br>
+                S<sub>n</sub> = (n/2) &times; [2a + (n - 1)d]<br>
+                S<sub>20</sub> = (20/2) &times; [2(2) + (20 - 1)5]<br>
+                S<sub>20</sub> = 10 &times; [4 + (19 &times; 5)]<br>
+                S<sub>20</sub> = 10 &times; [4 + 95]<br>
+                S<sub>20</sub> = 10 &times; 99 = <strong>990</strong>
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: If the first term is 5, the last term is 45, and the sum of the terms is 400, how many terms are there?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                Use the Shortcut Formula: S<sub>n</sub> = (n/2) &times; (a + l)<br>
+                400 = (n/2) &times; (5 + 45)<br>
+                400 = (n/2) &times; 50<br>
+                400 = n &times; 25<br>
+                n = 400 / 25<br>
+                <strong>n = 16</strong>. There are 16 terms.
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="topic5_2.html" class="nav-btn">⬅️ Prev Topic</a>
+        <a href="../chapters/chapter5.html" class="nav-btn chapter-btn">📑 Chapter Index</a>
+        <a href="../minigames/m5_3.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+		<a href="../chapters/chapter6.html" class="nav-btn">Next Chapter ➡️</a>
+    </div>
+
+    <script>
+        // --- LOGIC 1: SUMMATION ENGINE ---
+        function updateSumEngine() {
+            let a = parseFloat(document.getElementById('val-a').value);
+            let d = parseFloat(document.getElementById('val-d').value);
+            let n = parseInt(document.getElementById('sim1-n').value);
+
+            if(isNaN(a)) a = 0;
+            if(isNaN(d)) d = 0;
+
+            document.getElementById('lbl-n').textContent = n;
+            document.getElementById('disp-n-sub').textContent = n;
+
+            // Math
+            let nHalf = n / 2;
+            let twoA = 2 * a;
+            let nMinus1 = n - 1;
+            let nDiff = nMinus1 * d;
+            let innerSum = twoA + nDiff;
+            let totalSum = nHalf * innerSum;
+
+            // Formatters
+            let fmt = (val) => Number.isInteger(val) ? val : val.toFixed(2);
+            let dStr = d < 0 ? `(${d})` : `${d}`;
+
+            // Populate Breakdown
+            document.getElementById('calc-n1').textContent = n;
+            document.getElementById('calc-a').textContent = a;
+            document.getElementById('calc-n2').textContent = n;
+            document.getElementById('calc-d').textContent = dStr;
+
+            document.getElementById('calc-n-half').textContent = fmt(nHalf);
+            document.getElementById('calc-2a').textContent = fmt(twoA);
+            document.getElementById('calc-n-1').textContent = nMinus1;
+            document.getElementById('calc-d2').textContent = dStr;
+
+            document.getElementById('calc-n-half2').textContent = fmt(nHalf);
+            document.getElementById('calc-2a2').textContent = fmt(twoA);
+            document.getElementById('calc-nd').textContent = fmt(nDiff);
+
+            document.getElementById('calc-final').textContent = fmt(totalSum);
+            document.getElementById('val-sn').textContent = fmt(totalSum);
+        }
+
+        // --- LOGIC 2: GAUSS'S TRICK ---
+        function updateGauss() {
+            let n = parseInt(document.getElementById('sim2-n').value);
+            document.getElementById('lbl-gauss-n').textContent = n;
+
+            let row1 = document.getElementById('gauss-row1');
+            let row2 = document.getElementById('gauss-row2');
+            let row3 = document.getElementById('gauss-row3');
+
+            row1.innerHTML = '';
+            row2.innerHTML = '';
+            row3.innerHTML = '';
+
+            let forward = [];
+            let backward = [];
+            
+            // Generate simple 1, 2, 3 sequence for visualization
+            for(let i = 1; i <= n; i++) {
+                forward.push(i);
+                backward.push(n - i + 1);
+            }
+
+            let pairSum = forward[0] + backward[0];
+
+            for(let i = 0; i < n; i++) {
+                let box1 = document.createElement('div');
+                box1.className = 'gauss-box top';
+                box1.textContent = forward[i];
+                row1.appendChild(box1);
+
+                let box2 = document.createElement('div');
+                box2.className = 'gauss-box bottom';
+                box2.textContent = backward[i];
+                row2.appendChild(box2);
+
+                let box3 = document.createElement('div');
+                box3.className = 'gauss-box sum';
+                box3.textContent = pairSum;
+                row3.appendChild(box3);
+            }
+
+            let doubleTotal = pairSum * n;
+            let finalSum = doubleTotal / 2;
+
+            document.getElementById('gauss-count').textContent = n;
+            document.getElementById('gauss-pairsum').textContent = pairSum;
+            document.getElementById('gauss-count2').textContent = n;
+            document.getElementById('gauss-pairsum2').textContent = pairSum;
+            document.getElementById('gauss-double').textContent = doubleTotal;
+            document.getElementById('gauss-final').textContent = finalSum;
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = id === 'ans1' ? 'Show Answer Step-by-Step' : 'Show Answer';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        // Init
+        window.onload = function() {
+            updateSumEngine();
+            updateGauss();
+        };
+    </script>
+</body>
+</html>

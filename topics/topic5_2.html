@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finding the Nth Term - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; width: 80px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        .comparison-table th, .comparison-table td { padding: 15px; border: 2px solid var(--border-main); text-align: left; font-size: 1.05em; line-height: 1.4; }
+        .comparison-table th { background: var(--btn-main); color: white; text-align: center; }
+
+        .slider-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .slider-group { background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--border-main); flex: 1; min-width: 120px; text-align: center; }
+        .slider-group label { display: block; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        .highlight-var { color: #f44336; font-weight: bold; font-style: italic; }
+        .highlight-val { color: #4caf50; font-weight: bold; }
+        
+        .formula-card { background: #e3f2fd; padding: 20px; border-radius: 10px; border: 2px dashed #2196f3; text-align: center; margin: 20px 0; }
+        .formula-card h3 { color: #1565c0; margin-top: 0; }
+        
+        .calc-step { display: none; padding: 15px; margin-top: 10px; border-radius: 8px; border-left: 4px solid var(--btn-main); background: var(--bg-light); font-size: 1.1em; animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .term-box { background: white; padding: 10px; border-radius: 8px; border: 2px solid #ddd; display: inline-block; margin: 5px; text-align: center; min-width: 60px;}
+        .term-index { font-size: 0.8em; color: #888; display: block; }
+        .term-value { font-size: 1.4em; font-weight: bold; color: var(--text-main); }
+    </style>
+</head>
+<body class="theme-ch5">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>🎯 Finding the Nth Term</h1>
+    <p class="subtitle">Jumping straight to the answer without calculating every step!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>The Master Formula for AP</h2>
+        <p>If you know the first term (a) and the common difference (d), you don't need to write out the entire sequence to find the 100th term. You can calculate it directly using the general formula!</p>
+        
+        <div class="formula-card">
+            <h3>The Nth Term Formula</h3>
+            <div class="math-text" style="font-size: 1.8em;">
+                a<sub>n</sub> = a + (n - 1)d
+            </div>
+            <p style="margin-top: 15px; color: #555; font-size: 0.9em;">(We use <strong>n-1</strong> because we don't add the difference to the very first term! The first jump happens at term 2.)</p>
+        </div>
+        
+        <table class="comparison-table">
+            <tr>
+                <th>Variable</th>
+                <th>Meaning</th>
+            </tr>
+            <tr>
+                <td><strong>a<sub>n</sub></strong></td>
+                <td>The actual value of the term at position 'n'.</td>
+            </tr>
+            <tr>
+                <td><strong>a</strong></td>
+                <td>The First Term (the starting point).</td>
+            </tr>
+            <tr>
+                <td><strong>n</strong></td>
+                <td>The position number (1st, 2nd, 10th, 50th, etc.). It must be a positive integer!</td>
+            </tr>
+            <tr>
+                <td><strong>d</strong></td>
+                <td>The Common Difference (the jump size).</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE JUMPER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🦘 1. The Term Jumper</h2>
+        <p style="text-align: center; color: #666;">Set your AP rules, then use the slider to jump to any term position. See how the formula calculates the exact value instantly!</p>
+
+        <div class="interactive-container">
+            <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 20px;">
+                <div style="background: white; padding: 15px; border-radius: 10px; border: 2px solid #ddd; text-align: center;">
+                    <label style="font-weight: bold; color: #666; display: block; margin-bottom: 5px;">First Term (a)</label>
+                    <input type="number" id="val-a" class="input-box" value="5" onchange="updateJumper()">
+                </div>
+                <div style="background: white; padding: 15px; border-radius: 10px; border: 2px solid #ddd; text-align: center;">
+                    <label style="font-weight: bold; color: #666; display: block; margin-bottom: 5px;">Difference (d)</label>
+                    <input type="number" id="val-d" class="input-box" value="3" onchange="updateJumper()">
+                </div>
+            </div>
+
+            <div class="slider-row">
+                <div class="slider-group" style="border-color: #2196f3; background: #e3f2fd;">
+                    <label style="color: #1565c0;">Jump to Position (n) = <span id="lbl-n">10</span></label>
+                    <input type="range" id="sim1-n" min="1" max="100" value="10" step="1" oninput="updateJumper()">
+                </div>
+            </div>
+
+            <div class="live-dashboard" style="margin-top: 20px;">
+                <div class="dash-card" style="flex-basis: 100%; border-color: var(--btn-main); background: var(--bg-light);">
+                    <span style="font-size: 1.1em; color: #555;">Value of Term a<sub><span id="disp-n-sub">10</span></sub></span>
+                    <span id="val-an" class="val-num" style="font-family: monospace; font-size: 2.5em; color: var(--btn-main);">32</span>
+                    <div class="math-text" style="font-size: 1.1em; margin-top: 10px; color: #666;">
+                        a<sub>n</sub> = <span id="calc-a">5</span> + (<span id="calc-n">10</span> - 1)(<span id="calc-d">3</span>)
+                    </div>
+                </div>
+            </div>
+            
+            <div style="text-align: center; margin-top: 20px; white-space: nowrap; overflow-x: auto; padding-bottom: 10px;">
+                <div class="term-box"><span class="term-index">n=1</span><span class="term-value" id="seq-1"></span></div>
+                <div class="term-box"><span class="term-index">n=2</span><span class="term-value" id="seq-2"></span></div>
+                <div class="term-box"><span class="term-index">n=3</span><span class="term-value" id="seq-3"></span></div>
+                <span style="font-size: 2em; color: #aaa; vertical-align: middle; margin: 0 10px;">...</span>
+                <div class="term-box" style="border-color: var(--btn-main); background: var(--bg-light);"><span class="term-index">n=<span id="seq-n-idx">10</span></span><span class="term-value" id="seq-n-val" style="color: var(--btn-main);"></span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: THE REVERSE ENGINEER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🕵️ 2. The Reverse Engineer</h2>
+        <p style="text-align: center; color: #666;">What if you know the value of a term, but not its position? Enter the knowns to find the missing 'n'!</p>
+
+        <div class="interactive-container">
+            <div style="display: flex; justify-content: center; align-items: center; gap: 15px; font-weight: bold; flex-wrap: wrap; margin-bottom: 20px;">
+                <div style="text-align: center;">
+                    <div style="color: #666; font-size: 0.9em;">First Term (a)</div>
+                    <input type="number" id="rev-a" class="input-box" value="3">
+                </div>
+                <div style="text-align: center;">
+                    <div style="color: #666; font-size: 0.9em;">Diff (d)</div>
+                    <input type="number" id="rev-d" class="input-box" value="4">
+                </div>
+                <div style="text-align: center;">
+                    <div style="color: #666; font-size: 0.9em;">Term Value (a<sub>n</sub>)</div>
+                    <input type="number" id="rev-an" class="input-box" value="79" style="width: 100px;">
+                </div>
+            </div>
+
+            <button class="action-btn" onclick="solveForN()">Find Position (n)</button>
+
+            <div id="n-steps-container" style="display: none; margin-top: 20px; text-align: left;">
+                <div id="step-error" class="calc-step" style="border-left-color: #f44336; background: #ffebee; color: #b71c1c;"></div>
+                <div id="n-step1" class="calc-step" style="border-left-color: #2196f3;"></div>
+                <div id="n-step2" class="calc-step" style="border-left-color: #9c27b0;"></div>
+                <div id="n-step3" class="calc-step" style="border-left-color: #ff9800;"></div>
+                <div id="n-step4" class="calc-step" style="border-left-color: #4caf50; background: #e8f5e9;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: Find the 10th term of the AP: 2, 7, 12, ...</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Step 1: Identify values.</strong><br>
+                a = 2. d = 7 - 2 = 5. n = 10.<br><br>
+                <strong>Step 2: Use the formula.</strong><br>
+                a<sub>n</sub> = a + (n - 1)d<br>
+                a<sub>10</sub> = 2 + (10 - 1)5<br>
+                a<sub>10</sub> = 2 + (9 × 5)<br>
+                a<sub>10</sub> = 2 + 45 = <strong>47</strong>
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: Which term of the AP: 21, 18, 15, ... is -81?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                a = 21, d = 18 - 21 = -3, a<sub>n</sub> = -81.<br>
+                -81 = 21 + (n - 1)(-3)<br>
+                -102 = (n - 1)(-3)<br>
+                34 = n - 1<br>
+                <strong>n = 35</strong>. It is the 35th term.
+            </div>
+        </div>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q3: What does it mean if you solve for 'n' and get a decimal like 14.5?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans3')">Show Answer</button>
+            <div class="qa-answer" id="ans3">
+                Since 'n' represents a physical position in a list (1st, 2nd, 3rd), it must be a positive integer. If n = 14.5, it means the number you tested <strong>does not exist</strong> in that specific Arithmetic Progression!
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="topic5_1.html" class="nav-btn chapter-btn">⬅️ Prev Topic</a>
+        <a href="../chapters/chapter5.html" class="nav-btn">📑 Chapter Index</a>
+        <a href="../minigames/m5_2.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="topic5_3.html" class="nav-btn">Next Topic ➡️</a>
+    </div>
+
+    <script>
+        // --- LOGIC 1: THE JUMPER ---
+        function updateJumper() {
+            let a = parseFloat(document.getElementById('val-a').value);
+            let d = parseFloat(document.getElementById('val-d').value);
+            let n = parseInt(document.getElementById('sim1-n').value);
+
+            if(isNaN(a)) a = 0;
+            if(isNaN(d)) d = 0;
+
+            document.getElementById('lbl-n').textContent = n;
+            document.getElementById('disp-n-sub').textContent = n;
+            
+            document.getElementById('calc-a').textContent = a;
+            document.getElementById('calc-n').textContent = n;
+            
+            let dStr = d < 0 ? `(${d})` : `${d}`;
+            document.getElementById('calc-d').textContent = dStr;
+
+            let an = a + (n - 1) * d;
+            
+            // Format to avoid ugly floats
+            let anFmt = Number.isInteger(an) ? an : an.toFixed(2);
+            document.getElementById('val-an').textContent = anFmt;
+
+            // Update bottom visual sequence
+            document.getElementById('seq-1').textContent = Number.isInteger(a) ? a : a.toFixed(2);
+            let s2 = a+d; document.getElementById('seq-2').textContent = Number.isInteger(s2) ? s2 : s2.toFixed(2);
+            let s3 = a+2*d; document.getElementById('seq-3').textContent = Number.isInteger(s3) ? s3 : s3.toFixed(2);
+            
+            document.getElementById('seq-n-idx').textContent = n;
+            document.getElementById('seq-n-val').textContent = anFmt;
+        }
+
+        // --- LOGIC 2: REVERSE ENGINEER ---
+        function solveForN() {
+            let a = parseFloat(document.getElementById('rev-a').value);
+            let d = parseFloat(document.getElementById('rev-d').value);
+            let an = parseFloat(document.getElementById('rev-an').value);
+            
+            let container = document.getElementById('n-steps-container');
+            let sErr = document.getElementById('step-error');
+            let s1 = document.getElementById('n-step1');
+            let s2 = document.getElementById('n-step2');
+            let s3 = document.getElementById('n-step3');
+            let s4 = document.getElementById('n-step4');
+
+            container.style.display = 'block';
+            sErr.style.display = 'none';
+            s1.style.display = 'none'; s2.style.display = 'none'; s3.style.display = 'none'; s4.style.display = 'none';
+
+            if (isNaN(a) || isNaN(d) || isNaN(an)) {
+                sErr.innerHTML = "Please enter valid numbers.";
+                sErr.style.display = 'block';
+                return;
+            }
+
+            if (d === 0) {
+                if (an === a) {
+                    sErr.innerHTML = "If d=0, every term is " + a + ". You cannot pinpoint a specific 'n'.";
+                } else {
+                    sErr.innerHTML = "If d=0, the sequence is constant (" + a + "). The value " + an + " will never appear.";
+                }
+                sErr.style.display = 'block';
+                return;
+            }
+
+            let dFmt = d < 0 ? `(${d})` : `${d}`;
+
+            // Step 1: Substitute
+            setTimeout(() => {
+                s1.innerHTML = `<strong>Step 1: Substitute into formula</strong><br>
+                                a<sub>n</sub> = a + (n - 1)d<br>
+                                ${an} = ${a} + (n - 1)${dFmt}`;
+                s1.style.display = 'block';
+            }, 100);
+
+            // Step 2: Subtract a
+            setTimeout(() => {
+                let diff = an - a;
+                let diffFmt = Number.isInteger(diff) ? diff : diff.toFixed(2);
+                s2.innerHTML = `<strong>Step 2: Move 'a' to the other side</strong><br>
+                                ${an} - (${a}) = (n - 1)${dFmt}<br>
+                                ${diffFmt} = (n - 1)${dFmt}`;
+                s2.style.display = 'block';
+            }, 800);
+
+            // Step 3: Divide by d
+            setTimeout(() => {
+                let diff = an - a;
+                let div = diff / d;
+                let divFmt = Number.isInteger(div) ? div : div.toFixed(2);
+                s3.innerHTML = `<strong>Step 3: Divide by 'd'</strong><br>
+                                (n - 1) = ${diff} / ${d}<br>
+                                n - 1 = ${divFmt}`;
+                s3.style.display = 'block';
+            }, 1500);
+
+            // Step 4: Solve n
+            setTimeout(() => {
+                let diff = an - a;
+                let div = diff / d;
+                let n = div + 1;
+                
+                let isInt = Number.isInteger(n);
+                let isPositive = n > 0;
+
+                let nFmt = isInt ? n : n.toFixed(2);
+
+                if (isInt && isPositive) {
+                    s4.innerHTML = `<strong>Step 4: Solve for n</strong><br>
+                                    n = ${div} + 1<br><br>
+                                    🎉 <strong>n = ${nFmt}</strong>. Therefore, ${an} is exactly the <strong>${nFmt}th term</strong>!`;
+                    s4.style.borderLeftColor = "#4caf50"; s4.style.background = "#e8f5e9"; s4.style.color = "#1b5e20";
+                } else {
+                    s4.innerHTML = `<strong>Step 4: Solve for n</strong><br>
+                                    n = ${div} + 1<br>
+                                    n = ${nFmt}<br><br>
+                                    ⚠️ <strong>Wait!</strong> 'n' must be a positive integer. Since we got ${nFmt}, this means the number <strong>${an} is NOT in this AP.</strong>`;
+                    s4.style.borderLeftColor = "#f44336"; s4.style.background = "#ffebee"; s4.style.color = "#b71c1c";
+                }
+                s4.style.display = 'block';
+            }, 2200);
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = id === 'ans1' ? 'Show Answer Step-by-Step' : 'Show Answer';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        // Init
+        window.onload = function() {
+            updateJumper();
+        };
+    </script>
+</body>
+</html>

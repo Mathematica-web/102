@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Section Formula - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; width: 60px; }
+        .select-box { padding: 10px; font-size: 1.1em; border: 2px solid var(--border-main); border-radius: 10px; outline: none; background: white; color: #333; margin: 5px; font-weight: bold; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        .comparison-table th, .comparison-table td { padding: 15px; border: 2px solid var(--border-main); text-align: center; font-size: 1.05em; line-height: 1.4; }
+        .comparison-table th { background: var(--btn-main); color: white; }
+
+        .slider-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .slider-group { background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--border-main); flex: 1; min-width: 120px; text-align: center; }
+        .slider-group label { display: block; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        .svg-canvas { width: 100%; max-width: 500px; height: auto; background: #fff; border-radius: 10px; border: 2px solid #ddd; margin: 0 auto 20px auto; display: block; }
+        
+        .grid-line { stroke: #e0e0e0; stroke-width: 1; }
+        .axis-line { stroke: #333; stroke-width: 2; }
+        
+        .formula-card { background: #f3e5f5; padding: 20px; border-radius: 10px; border: 2px dashed #9c27b0; text-align: center; margin: 20px 0; }
+        .formula-card h3 { color: #7b1fa2; margin-top: 0; }
+        
+        .calc-step { display: none; padding: 15px; margin-top: 10px; border-radius: 8px; border-left: 4px solid var(--btn-main); background: var(--bg-light); font-size: 1.1em; animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .coord-group { background: #fff; border: 2px solid #ddd; border-radius: 10px; padding: 15px; margin-bottom: 15px; text-align: center; flex: 1; min-width: 200px; }
+
+        .fraction { display: inline-block; vertical-align: middle; margin: 0 5px; text-align: center; font-size: 1.1em; font-weight: bold; color: var(--text-main); }
+        .fraction span { display: block; padding: 2px; }
+        .fraction span.fdn { border-top: 2px solid var(--text-main); }
+    </style>
+</head>
+<body class="theme-ch7">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>✂️ The Section Formula</h1>
+    <p class="subtitle">Finding the exact coordinates of a point that cuts a line into a specific ratio!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>Slicing the Line Segment</h2>
+        <p>If you have a line segment joining two points A(x<sub>1</sub>, y<sub>1</sub>) and B(x<sub>2</sub>, y<sub>2</sub>), you might want to find a new point P that divides this line into a specific ratio, like 2:3. The <strong>Section Formula</strong> does exactly this! There are two ways to divide a line: <strong>Internally</strong> (the point is between A and B) and <strong>Externally</strong> (the point is outside the segment, stretching the line further).</p>
+        
+        <table class="comparison-table">
+            <tr>
+                <th>Division Type</th>
+                <th>Visual Meaning</th>
+                <th>The Formula for P(x, y)</th>
+            </tr>
+            <tr>
+                <td style="color: #2e7d32; font-weight: bold;">Internal Division<br>(Ratio m<sub>1</sub> : m<sub>2</sub>)</td>
+                <td>Point P lies strictly <em>between</em> A and B.</td>
+                <td>
+                    x = <div class="fraction"><span>m<sub>1</sub>x<sub>2</sub> + m<sub>2</sub>x<sub>1</sub></span><span class="fdn">m<sub>1</sub> + m<sub>2</sub></span></div><br><br>
+                    y = <div class="fraction"><span>m<sub>1</sub>y<sub>2</sub> + m<sub>2</sub>y<sub>1</sub></span><span class="fdn">m<sub>1</sub> + m<sub>2</sub></span></div>
+                </td>
+            </tr>
+            <tr>
+                <td style="color: #c62828; font-weight: bold;">External Division<br>(Ratio m<sub>1</sub> : m<sub>2</sub>)</td>
+                <td>Point P lies strictly <em>outside</em> the segment AB.</td>
+                <td>
+                    x = <div class="fraction"><span>m<sub>1</sub>x<sub>2</sub> - m<sub>2</sub>x<sub>1</sub></span><span class="fdn" style="border-color: #c62828;">m<sub>1</sub> - m<sub>2</sub></span></div><br><br>
+                    y = <div class="fraction"><span>m<sub>1</sub>y<sub>2</sub> - m<sub>2</sub>y<sub>1</sub></span><span class="fdn" style="border-color: #c62828;">m<sub>1</sub> - m<sub>2</sub></span></div>
+                </td>
+            </tr>
+        </table>
+
+        <div class="step-box" style="border-color: #ff9800; background: #fff3e0; color: #e65100;">
+            <strong>Special Case: The Midpoint Formula</strong><br>
+            If you want to cut the line exactly in half, the ratio is 1:1. The internal formula simplifies beautifully to just averaging the coordinates:<br>
+            <strong>x = (x<sub>1</sub> + x<sub>2</sub>) / 2</strong> &nbsp; and &nbsp; <strong>y = (y<sub>1</sub> + y<sub>2</sub>) / 2</strong>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 1: INTERNAL VISUALIZER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🔭 1. The Internal Division Visualizer</h2>
+        <p style="text-align: center; color: #666;">Adjust the weights of m<sub>1</sub> and m<sub>2</sub>. Watch how the balancing point P slides strictly <em>between</em> the fixed segment AB!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group" style="border-color: #4caf50; background: #e8f5e9;">
+                    <label style="color: #2e7d32;">Ratio Part m<sub>1</sub> = <span id="lbl-int-m1">2</span></label>
+                    <input type="range" id="sim1-m1" min="1" max="10" value="2" step="1" oninput="updateVisualizerInt()">
+                </div>
+                <div class="slider-group" style="border-color: #2196f3; background: #e3f2fd;">
+                    <label style="color: #1565c0;">Ratio Part m<sub>2</sub> = <span id="lbl-int-m2">3</span></label>
+                    <input type="range" id="sim1-m2" min="1" max="10" value="3" step="1" oninput="updateVisualizerInt()">
+                </div>
+            </div>
+
+            <div style="text-align: center; font-size: 1.4em; font-weight: bold; margin-bottom: 10px;">
+                Ratio m<sub>1</sub> : m<sub>2</sub> &nbsp;➔&nbsp; <span style="color: #4caf50;" id="val-int-m1">2</span> : <span style="color: #2196f3;" id="val-int-m2">3</span>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 400 400" style="max-width: 400px;">
+                <g id="grid-lines-int"></g>
+                <line x1="0" y1="200" x2="400" y2="200" class="axis-line" />
+                <line x1="200" y1="0" x2="200" y2="400" class="axis-line" />
+                <text x="385" y="190" font-weight="bold" font-size="12">x</text>
+                <text x="210" y="15" font-weight="bold" font-size="12">y</text>
+
+                <!-- Fixed Line AB -->
+                <line id="line-int-ap" x1="0" y1="0" x2="0" y2="0" stroke="#4caf50" stroke-width="5" />
+                <line id="line-int-pb" x1="0" y1="0" x2="0" y2="0" stroke="#2196f3" stroke-width="5" />
+
+                <!-- Points -->
+                <circle id="pt-a-int" cx="0" cy="0" r="5" fill="#333" />
+                <circle id="pt-b-int" cx="0" cy="0" r="5" fill="#333" />
+                <circle id="pt-p-int" cx="0" cy="0" r="8" fill="#9c27b0" stroke="#fff" stroke-width="2"/>
+                
+                <!-- Labels -->
+                <text id="txt-pt-a-int" x="0" y="0" font-weight="bold" fill="#333" font-size="14">A(-8, -4)</text>
+                <text id="txt-pt-b-int" x="0" y="0" font-weight="bold" fill="#333" font-size="14">B(8, 6)</text>
+                <text id="txt-pt-p-int" x="0" y="0" font-weight="bold" fill="#9c27b0" font-size="16">P</text>
+            </svg>
+
+            <div class="step-box" style="border-color: #9c27b0; background: #f3e5f5; text-align: center;">
+                <strong style="color: #7b1fa2; font-size: 1.2em;">Point P is exactly at (<span id="val-int-px">-1.6</span>, <span id="val-int-py">0.0</span>)</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: EXTERNAL VISUALIZER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🛰️ 2. The External Division Visualizer</h2>
+        <p style="text-align: center; color: #666;">Adjust the weights of m<sub>1</sub> and m<sub>2</sub>. Notice how point P is pushed <em>outside</em> the segment AB. If you make m<sub>1</sub> and m<sub>2</sub> equal... watch what happens!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group" style="border-color: #4caf50; background: #e8f5e9;">
+                    <label style="color: #2e7d32;">Ratio Part m<sub>1</sub> = <span id="lbl-ext-m1">3</span></label>
+                    <input type="range" id="sim2-m1" min="1" max="10" value="3" step="1" oninput="updateVisualizerExt()">
+                </div>
+                <div class="slider-group" style="border-color: #2196f3; background: #e3f2fd;">
+                    <label style="color: #1565c0;">Ratio Part m<sub>2</sub> = <span id="lbl-ext-m2">1</span></label>
+                    <input type="range" id="sim2-m2" min="1" max="10" value="1" step="1" oninput="updateVisualizerExt()">
+                </div>
+            </div>
+
+            <div style="text-align: center; font-size: 1.4em; font-weight: bold; margin-bottom: 10px;">
+                Ratio m<sub>1</sub> : m<sub>2</sub> &nbsp;➔&nbsp; <span style="color: #4caf50;" id="val-ext-m1">3</span> : <span style="color: #2196f3;" id="val-ext-m2">1</span> (External)
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 400 400" style="max-width: 400px;">
+                <g id="grid-lines-ext"></g>
+                <line x1="0" y1="200" x2="400" y2="200" class="axis-line" />
+                <line x1="200" y1="0" x2="200" y2="400" class="axis-line" />
+                <text x="385" y="190" font-weight="bold" font-size="12">x</text>
+                <text x="210" y="15" font-weight="bold" font-size="12">y</text>
+
+                <!-- Fixed Line AB (Solid) -->
+                <line id="line-ext-ab" x1="0" y1="0" x2="0" y2="0" stroke="#333" stroke-width="4" />
+                <!-- Extension Line to P (Dashed) -->
+                <line id="line-ext-p" x1="0" y1="0" x2="0" y2="0" stroke="#c62828" stroke-width="3" stroke-dasharray="6,4" />
+
+                <!-- Points -->
+                <circle id="pt-a-ext" cx="0" cy="0" r="5" fill="#333" />
+                <circle id="pt-b-ext" cx="0" cy="0" r="5" fill="#333" />
+                <circle id="pt-p-ext" cx="0" cy="0" r="8" fill="#c62828" stroke="#fff" stroke-width="2"/>
+                
+                <!-- Labels -->
+                <text id="txt-pt-a-ext" x="0" y="0" font-weight="bold" fill="#333" font-size="14">A(-2, -2)</text>
+                <text id="txt-pt-b-ext" x="0" y="0" font-weight="bold" fill="#333" font-size="14">B(2, 2)</text>
+                <text id="txt-pt-p-ext" x="0" y="0" font-weight="bold" fill="#c62828" font-size="16">P</text>
+            </svg>
+
+            <!-- Regular Verdict Box -->
+            <div id="ext-normal-box" class="step-box" style="border-color: #c62828; background: #ffebee; text-align: center;">
+                <strong style="color: #b71c1c; font-size: 1.2em;">Point P is pushed out to (<span id="val-ext-px">4.0</span>, <span id="val-ext-py">4.0</span>)</strong>
+            </div>
+
+            <!-- Error Box for 1:1 External Ratio -->
+            <div id="ext-error-box" class="step-box" style="display: none; border-color: #f44336; background: #333; text-align: center;">
+                <strong style="color: #ff5252; font-size: 1.2em;">⚠️ Division by Zero!</strong><br>
+                <span style="color: white;">When m<sub>1</sub> = m<sub>2</sub>, the denominator becomes 0. Geometrically, Point P is pushed out to <strong>Infinity</strong> and disappears from the grid!</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 3: THE FORMULA ENGINE -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">⚙️ 3. The Universal Section Solver</h2>
+        <p style="text-align: center; color: #666;">Enter the coordinates and the ratio. Select Internal or External division to watch the engine calculate the exact coordinates of P step-by-step!</p>
+
+        <div class="interactive-container">
+            <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px;">
+                <div class="coord-group" style="border-color: #555;">
+                    <strong style="color: #333; font-size: 1.1em;">Point A (x<sub>1</sub>, y<sub>1</sub>)</strong><br><br>
+                    x<sub>1</sub>: <input type="number" id="val-x1" class="input-box" value="2"> 
+                    y<sub>1</sub>: <input type="number" id="val-y1" class="input-box" value="-2">
+                </div>
+                <div class="coord-group" style="border-color: #555;">
+                    <strong style="color: #333; font-size: 1.1em;">Point B (x<sub>2</sub>, y<sub>2</sub>)</strong><br><br>
+                    x<sub>2</sub>: <input type="number" id="val-x2" class="input-box" value="-4"> 
+                    y<sub>2</sub>: <input type="number" id="val-y2" class="input-box" value="3">
+                </div>
+                <div class="coord-group" style="border-color: #9c27b0;">
+                    <strong style="color: #7b1fa2; font-size: 1.1em;">Ratio & Type</strong><br><br>
+                    m<sub>1</sub>: <input type="number" id="val-rm1" class="input-box" value="3"> 
+                    m<sub>2</sub>: <input type="number" id="val-rm2" class="input-box" value="2"><br><br>
+                    <select id="val-type" class="select-box">
+                        <option value="internal">Internal Division (+)</option>
+                        <option value="external">External Division (-)</option>
+                    </select>
+                </div>
+            </div>
+
+            <button class="action-btn" onclick="solveSection()">Calculate Point P!</button>
+
+            <div id="steps-container" style="display: none; margin-top: 20px; text-align: left;">
+                <div id="step-error" class="calc-step" style="border-left-color: #f44336; background: #ffebee; color: #b71c1c;"></div>
+                <div id="step1" class="calc-step" style="border-left-color: #2196f3;"></div>
+                <div id="step2" class="calc-step" style="border-left-color: #9c27b0;"></div>
+                <div id="step3" class="calc-step" style="border-left-color: #ff9800;"></div>
+                <div id="step4" class="calc-step" style="border-left-color: #4caf50; background: #e8f5e9;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: Find the coordinates of the point which divides the join of (-1, 7) and (4, -3) internally in the ratio 2:3.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Step 1: Identify values.</strong><br>
+                x<sub>1</sub> = -1, y<sub>1</sub> = 7<br>
+                x<sub>2</sub> = 4, y<sub>2</sub> = -3<br>
+                m<sub>1</sub> = 2, m<sub>2</sub> = 3<br><br>
+                <strong>Step 2: Internal Formula for x.</strong><br>
+                x = (m<sub>1</sub>x<sub>2</sub> + m<sub>2</sub>x<sub>1</sub>) / (m<sub>1</sub> + m<sub>2</sub>)<br>
+                x = (2 &times; 4 + 3 &times; -1) / (2 + 3)<br>
+                x = (8 - 3) / 5 = 5 / 5 = <strong>1</strong><br><br>
+                <strong>Step 3: Internal Formula for y.</strong><br>
+                y = (m<sub>1</sub>y<sub>2</sub> + m<sub>2</sub>y<sub>1</sub>) / (m<sub>1</sub> + m<sub>2</sub>)<br>
+                y = (2 &times; -3 + 3 &times; 7) / (2 + 3)<br>
+                y = (-6 + 21) / 5 = 15 / 5 = <strong>3</strong><br><br>
+                <strong>Solution:</strong> The point is <strong>(1, 3)</strong>.
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: What happens if you try to use the External Division formula with a ratio of 1:1?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                If m<sub>1</sub> = 1 and m<sub>2</sub> = 1, the denominator of the external formula becomes (m<sub>1</sub> - m<sub>2</sub>) = (1 - 1) = <strong>0</strong>. <br><br>
+                Division by zero is undefined! Geometrically, an external ratio of 1:1 implies the point P is at an equal distance from A and B, but also lies outside the segment AB. This is impossible unless P is pushed to infinity!
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="topic7_1.html" class="nav-btn chapter-btn">⬅️ Prev Topic</a>
+        <a href="../chapters/chapter7.html" class="nav-btn">📑 Chapter Index</a>
+		<a href="../minigames/m7_2.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="../chapters/chapter8.html" class="nav-btn">Next Chapter ➡️</a>
+    </div>
+
+    <script>
+        // --- DRAW SVG GRID (For both visualizers) ---
+        function drawGrid(containerId) {
+            const gridGroup = document.getElementById(containerId);
+            const scale = 20; // 20px = 1 unit
+            for (let i = 0; i <= 400; i += scale) {
+                if(i !== 200) gridGroup.innerHTML += `<line x1="${i}" y1="0" x2="${i}" y2="400" class="grid-line"/>`;
+                if(i !== 200) gridGroup.innerHTML += `<line x1="0" y1="${i}" x2="400" y2="${i}" class="grid-line"/>`;
+            }
+        }
+        drawGrid('grid-lines-int');
+        drawGrid('grid-lines-ext');
+
+        // --- LOGIC 1: INTERNAL VISUALIZER ---
+        function updateVisualizerInt() {
+            let m1 = parseInt(document.getElementById('sim1-m1').value);
+            let m2 = parseInt(document.getElementById('sim1-m2').value);
+
+            document.getElementById('lbl-int-m1').textContent = m1;
+            document.getElementById('lbl-int-m2').textContent = m2;
+            document.getElementById('val-int-m1').textContent = m1;
+            document.getElementById('val-int-m2').textContent = m2;
+
+            // Fixed points A(-8, -4) and B(8, 6)
+            let ax = -8, ay = -4;
+            let bx = 8, by = 6;
+
+            // Mathematical P coordinates
+            let px_math = (m1 * bx + m2 * ax) / (m1 + m2);
+            let py_math = (m1 * by + m2 * ay) / (m1 + m2);
+
+            // Display math values
+            document.getElementById('val-int-px').textContent = Number.isInteger(px_math) ? px_math : px_math.toFixed(2);
+            document.getElementById('val-int-py').textContent = Number.isInteger(py_math) ? py_math : py_math.toFixed(2);
+
+            // Map to SVG Coordinates
+            const scale = 20;
+            let svg_ax = 200 + (ax * scale);
+            let svg_ay = 200 - (ay * scale);
+            let svg_bx = 200 + (bx * scale);
+            let svg_by = 200 - (by * scale);
+            let svg_px = 200 + (px_math * scale);
+            let svg_py = 200 - (py_math * scale);
+
+            // Update SVG Elements
+            document.getElementById('pt-a-int').setAttribute('cx', svg_ax);
+            document.getElementById('pt-a-int').setAttribute('cy', svg_ay);
+            document.getElementById('pt-b-int').setAttribute('cx', svg_bx);
+            document.getElementById('pt-b-int').setAttribute('cy', svg_by);
+            document.getElementById('pt-p-int').setAttribute('cx', svg_px);
+            document.getElementById('pt-p-int').setAttribute('cy', svg_py);
+
+            // Lines
+            document.getElementById('line-int-ap').setAttribute('x1', svg_ax);
+            document.getElementById('line-int-ap').setAttribute('y1', svg_ay);
+            document.getElementById('line-int-ap').setAttribute('x2', svg_px);
+            document.getElementById('line-int-ap').setAttribute('y2', svg_py);
+
+            document.getElementById('line-int-pb').setAttribute('x1', svg_px);
+            document.getElementById('line-int-pb').setAttribute('y1', svg_py);
+            document.getElementById('line-int-pb').setAttribute('x2', svg_bx);
+            document.getElementById('line-int-pb').setAttribute('y2', svg_by);
+
+            // Labels positioning
+            document.getElementById('txt-pt-a-int').setAttribute('x', svg_ax - 20);
+            document.getElementById('txt-pt-a-int').setAttribute('y', svg_ay + 25);
+            document.getElementById('txt-pt-b-int').setAttribute('x', svg_bx - 15);
+            document.getElementById('txt-pt-b-int').setAttribute('y', svg_by - 15);
+            document.getElementById('txt-pt-p-int').setAttribute('x', svg_px - 20);
+            document.getElementById('txt-pt-p-int').setAttribute('y', svg_py - 15);
+        }
+
+        // --- LOGIC 2: EXTERNAL VISUALIZER ---
+        function updateVisualizerExt() {
+            let m1 = parseInt(document.getElementById('sim2-m1').value);
+            let m2 = parseInt(document.getElementById('sim2-m2').value);
+
+            document.getElementById('lbl-ext-m1').textContent = m1;
+            document.getElementById('lbl-ext-m2').textContent = m2;
+            document.getElementById('val-ext-m1').textContent = m1;
+            document.getElementById('val-ext-m2').textContent = m2;
+
+            // Handle 1:1 error
+            if (m1 === m2) {
+                document.getElementById('ext-error-box').style.display = 'block';
+                document.getElementById('ext-normal-box').style.display = 'none';
+                
+                // Hide P and extension line
+                document.getElementById('pt-p-ext').style.display = 'none';
+                document.getElementById('txt-pt-p-ext').style.display = 'none';
+                document.getElementById('line-ext-p').style.display = 'none';
+                return;
+            }
+
+            // Restore visibility
+            document.getElementById('ext-error-box').style.display = 'none';
+            document.getElementById('ext-normal-box').style.display = 'block';
+            document.getElementById('pt-p-ext').style.display = 'inline';
+            document.getElementById('txt-pt-p-ext').style.display = 'inline';
+            document.getElementById('line-ext-p').style.display = 'inline';
+
+            // Fixed points A(-2, -2) and B(2, 2) (Smaller gap keeps P inside the grid)
+            let ax = -2, ay = -2;
+            let bx = 2, by = 2;
+
+            // Mathematical P coordinates
+            let px_math = (m1 * bx - m2 * ax) / (m1 - m2);
+            let py_math = (m1 * by - m2 * ay) / (m1 - m2);
+
+            // Display math values
+            document.getElementById('val-ext-px').textContent = Number.isInteger(px_math) ? px_math : px_math.toFixed(2);
+            document.getElementById('val-ext-py').textContent = Number.isInteger(py_math) ? py_math : py_math.toFixed(2);
+
+            // Map to SVG Coordinates
+            const scale = 20;
+            let svg_ax = 200 + (ax * scale);
+            let svg_ay = 200 - (ay * scale);
+            let svg_bx = 200 + (bx * scale);
+            let svg_by = 200 - (by * scale);
+            let svg_px = 200 + (px_math * scale);
+            let svg_py = 200 - (py_math * scale);
+
+            // Update SVG Elements
+            document.getElementById('pt-a-ext').setAttribute('cx', svg_ax);
+            document.getElementById('pt-a-ext').setAttribute('cy', svg_ay);
+            document.getElementById('pt-b-ext').setAttribute('cx', svg_bx);
+            document.getElementById('pt-b-ext').setAttribute('cy', svg_by);
+            document.getElementById('pt-p-ext').setAttribute('cx', svg_px);
+            document.getElementById('pt-p-ext').setAttribute('cy', svg_py);
+
+            // Lines
+            document.getElementById('line-ext-ab').setAttribute('x1', svg_ax);
+            document.getElementById('line-ext-ab').setAttribute('y1', svg_ay);
+            document.getElementById('line-ext-ab').setAttribute('x2', svg_bx);
+            document.getElementById('line-ext-ab').setAttribute('y2', svg_by);
+
+            // Extension line starts from A or B depending on ratio
+            let start_x = m1 > m2 ? svg_bx : svg_ax;
+            let start_y = m1 > m2 ? svg_by : svg_ay;
+            
+            document.getElementById('line-ext-p').setAttribute('x1', start_x);
+            document.getElementById('line-ext-p').setAttribute('y1', start_y);
+            document.getElementById('line-ext-p').setAttribute('x2', svg_px);
+            document.getElementById('line-ext-p').setAttribute('y2', svg_py);
+
+            // Labels positioning
+            document.getElementById('txt-pt-a-ext').setAttribute('x', svg_ax - 30);
+            document.getElementById('txt-pt-a-ext').setAttribute('y', svg_ay + 25);
+            document.getElementById('txt-pt-b-ext').setAttribute('x', svg_bx - 30);
+            document.getElementById('txt-pt-b-ext').setAttribute('y', svg_by - 15);
+            document.getElementById('txt-pt-p-ext').setAttribute('x', svg_px - 10);
+            document.getElementById('txt-pt-p-ext').setAttribute('y', svg_py - 15);
+        }
+
+        // --- LOGIC 3: STEP-BY-STEP SOLVER ---
+        function solveSection() {
+            let x1 = parseFloat(document.getElementById('val-x1').value);
+            let y1 = parseFloat(document.getElementById('val-y1').value);
+            let x2 = parseFloat(document.getElementById('val-x2').value);
+            let y2 = parseFloat(document.getElementById('val-y2').value);
+            let m1 = parseFloat(document.getElementById('val-rm1').value);
+            let m2 = parseFloat(document.getElementById('val-rm2').value);
+            let type = document.getElementById('val-type').value;
+            
+            let container = document.getElementById('steps-container');
+            let sErr = document.getElementById('step-error');
+            let s1 = document.getElementById('step1');
+            let s2 = document.getElementById('step2');
+            let s3 = document.getElementById('step3');
+            let s4 = document.getElementById('step4');
+
+            container.style.display = 'block';
+
+            if (isNaN(x1) || isNaN(y1) || isNaN(x2) || isNaN(y2) || isNaN(m1) || isNaN(m2)) {
+                sErr.innerHTML = "Please enter valid numbers in all fields.";
+                sErr.style.display = 'block';
+                s1.style.display = 'none'; s2.style.display = 'none'; s3.style.display = 'none'; s4.style.display = 'none';
+                return;
+            }
+
+            if (type === 'external' && m1 === m2) {
+                sErr.innerHTML = "<strong>Error:</strong> For External Division, m<sub>1</sub> cannot equal m<sub>2</sub> because the denominator (m<sub>1</sub> - m<sub>2</sub>) becomes zero!";
+                sErr.style.display = 'block';
+                s1.style.display = 'none'; s2.style.display = 'none'; s3.style.display = 'none'; s4.style.display = 'none';
+                return;
+            }
+
+            if (m1 <= 0 || m2 <= 0) {
+                sErr.innerHTML = "<strong>Notice:</strong> Please use positive numbers for the ratio parts (m<sub>1</sub> and m<sub>2</sub>). The formula handles the direction via the Internal/External selection.";
+                sErr.style.display = 'block';
+                s1.style.display = 'none'; s2.style.display = 'none'; s3.style.display = 'none'; s4.style.display = 'none';
+                return;
+            }
+
+            sErr.style.display = 'none';
+
+            let sign = type === 'internal' ? '+' : '-';
+            let denom = type === 'internal' ? (m1 + m2) : (m1 - m2);
+
+            let m1x2 = m1 * x2;
+            let m2x1 = m2 * x1;
+            let m1y2 = m1 * y2;
+            let m2y1 = m2 * y1;
+
+            let numX = type === 'internal' ? (m1x2 + m2x1) : (m1x2 - m2x1);
+            let numY = type === 'internal' ? (m1y2 + m2y1) : (m1y2 - m2y1);
+
+            let px = numX / denom;
+            let py = numY / denom;
+
+            // Formatters
+            let fmt = (val) => Number.isInteger(val) ? val : val.toFixed(2);
+            let fmtNeg = (val) => val < 0 ? `(${val})` : val;
+
+            // Step 1: Formula Setup
+            setTimeout(() => {
+                s1.innerHTML = `<strong>Step 1: Set up the ${type} formula</strong><br>
+                                Denominator = m<sub>1</sub> ${sign} m<sub>2</sub> = ${m1} ${sign} ${m2} = <strong>${denom}</strong><br><br>
+                                x = [ (${m1})(${fmtNeg(x2)}) ${sign} (${m2})(${fmtNeg(x1)}) ] / ${denom}<br>
+                                y = [ (${m1})(${fmtNeg(y2)}) ${sign} (${m2})(${fmtNeg(y1)}) ] / ${denom}`;
+                s1.style.display = 'block';
+            }, 100);
+
+            // Step 2: Multiply
+            setTimeout(() => {
+                s2.innerHTML = `<strong>Step 2: Multiply the parts</strong><br>
+                                x = [ (${m1x2}) ${sign} (${m2x1}) ] / ${denom}<br>
+                                y = [ (${m1y2}) ${sign} (${m2y1}) ] / ${denom}`;
+                s2.style.display = 'block';
+            }, 800);
+
+            // Step 3: Numerator Sum
+            setTimeout(() => {
+                s3.innerHTML = `<strong>Step 3: Combine the numerators</strong><br>
+                                x = ${numX} / ${denom}<br>
+                                y = ${numY} / ${denom}`;
+                s3.style.display = 'block';
+            }, 1500);
+
+            // Step 4: Final coordinates
+            setTimeout(() => {
+                s4.innerHTML = `<strong>Step 4: Divide to find the final coordinates</strong><br>
+                                x = ${fmt(px)}<br>
+                                y = ${fmt(py)}<br><br>
+                                🎉 <strong>Point P is located at (${fmt(px)}, ${fmt(py)})</strong>`;
+                s4.style.display = 'block';
+            }, 2200);
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = id === 'ans1' ? 'Show Answer Step-by-Step' : 'Show Answer';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        // Init
+        window.onload = function() {
+            updateVisualizerInt();
+            updateVisualizerExt();
+        };
+    </script>
+</body>
+</html>

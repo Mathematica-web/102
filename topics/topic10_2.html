@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Number of Tangents & Theorem 10.2 - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.2em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; }
+        
+        .scene-element { transition: all 0.1s ease-out; }
+    </style>
+</head>
+<body class="theme-ch10">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>✂️ Number of Tangents from a Point</h1>
+    <p class="subtitle">How many tangents can you draw depending on where you stand?</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>Location is Everything</h2>
+        <p>If you pick a random point on a piece of paper that has a circle drawn on it, the number of tangents you can draw from that point to the circle depends entirely on where the point is located relative to the circle.</p>
+        
+        <table class="formula-table">
+            <tr>
+                <th style="width: 25%;">Location of Point</th>
+                <th>Result</th>
+                <th style="text-align: center;">Number of Tangents</th>
+            </tr>
+            <tr>
+                <td style="color: #c62828; font-weight: bold; text-align: center;">Inside the Circle</td>
+                <td>Any line drawn through a point inside the circle will automatically cut through the circle twice (becoming a secant).</td>
+                <td style="color: #c62828; font-weight: bold; font-size: 1.3em; text-align: center;">0</td>
+            </tr>
+            <tr>
+                <td style="color: #2e7d32; font-weight: bold; text-align: center;">On the Circle</td>
+                <td>There is exactly one line that perfectly grazes the circle at this specific point.</td>
+                <td style="color: #2e7d32; font-weight: bold; font-size: 1.3em; text-align: center;">1</td>
+            </tr>
+            <tr>
+                <td style="color: #1565c0; font-weight: bold; text-align: center;">Outside the Circle</td>
+                <td>You can draw exactly two lines that wrap around and graze the top and bottom of the circle.</td>
+                <td style="color: #1565c0; font-weight: bold; font-size: 1.3em; text-align: center;">2</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE TANGENT PROBE -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">📍 1. The Tangent Probe</h2>
+        <p style="text-align: center; color: #666;">Move Point P from inside the circle to the outside. Watch how the tangents mathematically pop into existence once you step outside the boundary!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div id="probe-container" class="slider-group" style="border-color: #c62828; background: #ffebee;">
+                    <label style="color: #333;">Distance of P from Center = <span id="lbl-probe-d">50</span></label>
+                    <input type="range" id="sim1-pos" min="0" max="250" value="50" step="1" oninput="updateProbe()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 700 300">
+                <!-- Background -->
+                <rect x="0" y="0" width="700" height="300" fill="#f8fcfc" />
+
+                <!-- The Circle (Radius = 100) -->
+                <circle cx="200" cy="150" r="100" fill="rgba(63, 81, 181, 0.05)" stroke="var(--btn-main)" stroke-width="3" />
+                <circle cx="200" cy="150" r="4" fill="var(--btn-main)" />
+                <text x="195" y="140" font-weight="bold" fill="var(--text-main)">O</text>
+
+                <!-- Dynamic Tangent Lines -->
+                <line id="probe-t1" class="scene-element" x1="0" y1="0" x2="0" y2="0" stroke="#1565c0" stroke-width="3" style="display: none;" />
+                <line id="probe-t2" class="scene-element" x1="0" y1="0" x2="0" y2="0" stroke="#1565c0" stroke-width="3" style="display: none;" />
+                <line id="probe-tsingle" class="scene-element" x1="300" y1="20" x2="300" y2="280" stroke="#2e7d32" stroke-width="3" style="display: none;" />
+
+                <!-- Tangent Contact Points -->
+                <circle id="probe-pt1" class="scene-element" cx="0" cy="0" r="6" fill="#fff" stroke="#1565c0" stroke-width="2" style="display: none;" />
+                <circle id="probe-pt2" class="scene-element" cx="0" cy="0" r="6" fill="#fff" stroke="#1565c0" stroke-width="2" style="display: none;" />
+
+                <!-- Center Distance Line -->
+                <line id="probe-dist-line" class="scene-element" x1="200" y1="150" x2="250" y2="150" stroke="#333" stroke-width="2" stroke-dasharray="4,4" />
+
+                <!-- Point P -->
+                <circle id="probe-pt" class="scene-element" cx="250" cy="150" r="8" fill="#c62828" stroke="#fff" stroke-width="2" />
+                <text id="txt-probe-p" class="scene-element" x="250" y="135" font-weight="bold" fill="#c62828" font-size="16" text-anchor="middle">P</text>
+
+                <!-- Dynamic Labels -->
+                <text id="txt-probe-status" x="530" y="150" font-weight="bold" font-size="20" fill="#c62828" text-anchor="middle">Inside Circle</text>
+                <text id="txt-probe-count" x="530" y="180" font-weight="bold" font-size="16" fill="#c62828" text-anchor="middle">0 Tangents</text>
+            </svg>
+
+            <div id="probe-verdict" class="step-box" style="border-color: #c62828; background: #ffebee; text-align: center;">
+                <strong style="color: #b71c1c; font-size: 1.2em;">Point P is trapped inside!</strong><br>
+                Every line you try to draw through P will inevitably puncture the circle, creating a secant.
+            </div>
+        </div>
+    </div>
+
+    <!-- THEOREM 10.2 -->
+    <div class="section-box">
+        <h2>Theorem 10.2: Equal Tangents</h2>
+        <div style="background: var(--bg-light); padding: 20px; border-left: 6px solid var(--btn-main); border-radius: 10px; margin-bottom: 20px;">
+            <p style="font-size: 1.2em; margin: 0; color: var(--text-main);"><strong>"The lengths of tangents drawn from an external point to a circle are exactly equal."</strong></p>
+        </div>
+        <p>When you draw the two tangents from an external point to the circle, you create a perfectly symmetrical kite shape. The math is simple to prove using <strong>RHS (Right Angle-Hypotenuse-Side) Congruence</strong>.</p>
+    </div>
+
+    <!-- INTERACTIVE 2: THEOREM 10.2 SIMULATOR -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">📐 2. The Theorem 10.2 Visualizer</h2>
+        <p style="text-align: center; color: #666;">Drag Point P around the outside of the circle. Notice how the two upper and lower right-angled triangles remain perfectly congruent, keeping the tangent lengths exactly equal at all times!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group" style="border-color: #c62828; background: #ffebee;">
+                    <label style="color: #b71c1c;">Distance OP = <span id="lbl-t2-d">200</span></label>
+                    <input type="range" id="sim2-dist" min="110" max="300" value="200" step="1" oninput="updateTheorem102()">
+                </div>
+                <div class="slider-group" style="border-color: var(--btn-main); background: var(--bg-light);">
+                    <label style="color: var(--text-main);">Orbit Angle = <span id="lbl-t2-ang">0</span>°</label>
+                    <input type="range" id="sim2-ang" min="-45" max="45" value="0" step="1" oninput="updateTheorem102()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 600 400">
+                <!-- Background -->
+                <rect x="0" y="0" width="600" height="400" fill="#f8fcfc" />
+
+                <!-- The Circle -->
+                <circle cx="200" cy="200" r="100" fill="rgba(63, 81, 181, 0.05)" stroke="var(--btn-main)" stroke-width="3" />
+                <circle cx="200" cy="200" r="4" fill="#333" />
+                <text x="180" y="205" font-weight="bold" fill="#333">O</text>
+
+                <!-- Triangles -->
+                <polygon id="t2-tri1" class="scene-element" points="200,200 400,200 200,100" fill="rgba(244, 67, 54, 0.1)" stroke="none" />
+                <polygon id="t2-tri2" class="scene-element" points="200,200 400,200 200,300" fill="rgba(33, 150, 243, 0.1)" stroke="none" />
+
+                <!-- Radii -->
+                <line id="t2-rad1" class="scene-element" x1="200" y1="200" x2="200" y2="100" stroke="#f44336" stroke-width="3" stroke-dasharray="4,4" />
+                <line id="t2-rad2" class="scene-element" x1="200" y1="200" x2="200" y2="300" stroke="#2196f3" stroke-width="3" stroke-dasharray="4,4" />
+
+                <!-- Central Distance Line -->
+                <line id="t2-dist-line" class="scene-element" x1="200" y1="200" x2="400" y2="200" stroke="#333" stroke-width="3" />
+
+                <!-- Tangents -->
+                <line id="t2-tan1" class="scene-element" x1="400" y1="200" x2="200" y2="100" stroke="#f44336" stroke-width="4" />
+                <line id="t2-tan2" class="scene-element" x1="400" y1="200" x2="200" y2="300" stroke="#2196f3" stroke-width="4" />
+
+                <!-- Contact Points A and B -->
+                <circle id="t2-ptA" class="scene-element" cx="200" cy="100" r="6" fill="#fff" stroke="#f44336" stroke-width="2" />
+                <text id="txt-t2-A" class="scene-element" x="190" y="85" font-weight="bold" fill="#c62828">A</text>
+
+                <circle id="t2-ptB" class="scene-element" cx="200" cy="300" r="6" fill="#fff" stroke="#2196f3" stroke-width="2" />
+                <text id="txt-t2-B" class="scene-element" x="190" y="325" font-weight="bold" fill="#1565c0">B</text>
+
+                <!-- Point P -->
+                <circle id="t2-ptP" class="scene-element" cx="400" cy="200" r="8" fill="#333" stroke="#fff" stroke-width="2" />
+                <text id="txt-t2-P" class="scene-element" x="415" y="205" font-weight="bold" fill="#333" font-size="18">P</text>
+
+                <!-- Right Angle Markers -->
+                <polygon id="t2-sq1" class="scene-element" points="0,0 0,0 0,0 0,0" fill="rgba(244, 67, 54, 0.2)" stroke="#f44336" stroke-width="2" />
+                <polygon id="t2-sq2" class="scene-element" points="0,0 0,0 0,0 0,0" fill="rgba(33, 150, 243, 0.2)" stroke="#2196f3" stroke-width="2" />
+
+                <!-- Length Labels -->
+                <text id="lbl-len1" class="scene-element" x="300" y="140" font-weight="bold" fill="#c62828" font-size="16" text-anchor="middle">PA = 173.2</text>
+                <text id="lbl-len2" class="scene-element" x="300" y="270" font-weight="bold" fill="#1565c0" font-size="16" text-anchor="middle">PB = 173.2</text>
+            </svg>
+
+            <div class="step-box" style="border-color: var(--btn-main); background: var(--bg-light); text-align: center;">
+                <strong style="font-size: 1.2em; color: var(--text-main);">The Proof of Equality:</strong><br>
+                Look at the two triangles: <strong>ΔOAP</strong> and <strong>ΔOBP</strong>.<br>
+                1. <strong>Right Angle:</strong> ∠OAP = ∠OBP = 90° (Theorem 10.1)<br>
+                2. <strong>Hypotenuse:</strong> OP is the common side for both.<br>
+                3. <strong>Side:</strong> OA = OB (Radii of the same circle).<br>
+                Therefore, by <strong>RHS Congruence</strong>, ΔOAP ≅ ΔOBP. This perfectly guarantees that tangent <strong style="color: #c62828;">PA</strong> = tangent <strong style="color: #1565c0;">PB</strong>!
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: From a point P, the length of the tangent to a circle is 12 cm and the distance of P from the center is 13 cm. What is the radius of the circle?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Step 1: Visualize the right triangle.</strong><br>
+                The radius, the tangent, and the line from the center to P form a right-angled triangle. The line from the center to P is the Hypotenuse.<br><br>
+                <strong>Step 2: Assign values.</strong><br>
+                Hypotenuse (d) = 13 cm.<br>
+                Tangent (side) = 12 cm.<br>
+                Radius (side) = r.<br><br>
+                <strong>Step 3: Apply Pythagoras.</strong><br>
+                r² + 12² = 13²<br>
+                r² + 144 = 169<br>
+                r² = 169 - 144 = 25<br>
+                r = √25 = <strong>5 cm</strong>.
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: Tangents PA and PB are drawn from an external point P to a circle with center O. If the angle between the two tangents (∠APB) is 80°, what is the value of the central angle ∠AOB?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans2">
+                In quadrilateral OAPB, the angles at the tangent points (∠OAP and ∠OBP) are exactly 90° each. <br><br>
+                The sum of angles in a quadrilateral is 360°. <br>
+                90° + 90° + 80° + ∠AOB = 360°<br>
+                260° + ∠AOB = 360°<br>
+                ∠AOB = <strong>100°</strong>.<br><br>
+                <em>Shortcut Rule:</em> The angle between the two tangents and the central angle subtended by the points of contact are always <strong>supplementary</strong> (they add up to 180°).
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q3: True or False: If a point lies inside a circle, exactly one tangent can be drawn to the circle from that point.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans3')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans3">
+                <strong>False!</strong><br><br>
+                If a point lies inside the circle, <strong>zero</strong> tangents can be drawn. Any line drawn through that point will pass entirely through the circle, crossing it twice (creating a secant).
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="topic10_1.html" class="nav-btn chapter-btn">⬅️ Prev Topic</a>
+        <a href="../chapters/chapter10.html" class="nav-btn">📑 Chapter Index</a>
+        <a href="../minigames/m10_2.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+		<a href="../chapters/chapter11.html" class="nav-btn">Next Chapter ➡️</a>
+    </div>
+
+    <script>
+        // --- LOGIC 1: THE TANGENT PROBE ---
+        function updateProbe() {
+            let d = parseInt(document.getElementById('sim1-pos').value);
+            document.getElementById('lbl-probe-d').textContent = d;
+
+            let cx = 200;
+            let cy = 150;
+            let r = 100;
+
+            let ptP = document.getElementById('probe-pt');
+            let txtP = document.getElementById('txt-probe-p');
+            let distLine = document.getElementById('probe-dist-line');
+            
+            let t1 = document.getElementById('probe-t1');
+            let t2 = document.getElementById('probe-t2');
+            let tS = document.getElementById('probe-tsingle');
+            let pt1 = document.getElementById('probe-pt1');
+            let pt2 = document.getElementById('probe-pt2');
+
+            let txtStatus = document.getElementById('txt-probe-status');
+            let txtCount = document.getElementById('txt-probe-count');
+            let verdict = document.getElementById('probe-verdict');
+            let container = document.getElementById('probe-container');
+
+            let px = cx + d;
+            ptP.setAttribute('cx', px);
+            txtP.setAttribute('x', px);
+            distLine.setAttribute('x2', px);
+
+            if (d < r) {
+                // INSIDE
+                t1.style.display = 'none'; t2.style.display = 'none'; tS.style.display = 'none';
+                pt1.style.display = 'none'; pt2.style.display = 'none';
+
+                txtStatus.textContent = 'Inside Circle';
+                txtStatus.setAttribute('fill', '#c62828');
+                txtCount.textContent = '0 Tangents';
+                txtCount.setAttribute('fill', '#c62828');
+                
+                container.style.borderColor = '#c62828';
+                container.style.background = '#ffebee';
+
+                verdict.style.borderColor = '#c62828';
+                verdict.style.background = '#ffebee';
+                verdict.innerHTML = `<strong style="color: #b71c1c; font-size: 1.2em;">Point P is trapped inside!</strong><br>Every line you try to draw through P will inevitably puncture the circle, creating a secant.`;
+
+            } else if (d === r) {
+                // ON CIRCLE
+                t1.style.display = 'none'; t2.style.display = 'none'; 
+                tS.style.display = 'inline';
+                pt1.style.display = 'inline'; pt2.style.display = 'none';
+
+                pt1.setAttribute('cx', px);
+                pt1.setAttribute('cy', cy);
+                pt1.setAttribute('stroke', '#2e7d32');
+
+                txtStatus.textContent = 'On the Circle';
+                txtStatus.setAttribute('fill', '#2e7d32');
+                txtCount.textContent = '1 Tangent';
+                txtCount.setAttribute('fill', '#2e7d32');
+                
+                container.style.borderColor = '#2e7d32';
+                container.style.background = '#e8f5e9';
+
+                verdict.style.borderColor = '#2e7d32';
+                verdict.style.background = '#e8f5e9';
+                verdict.innerHTML = `<strong style="color: #1b5e20; font-size: 1.2em;">Right on the Edge!</strong><br>Exactly <strong>1</strong> tangent line perfectly balances on this point without crossing the boundary.`;
+
+            } else {
+                // OUTSIDE
+                t1.style.display = 'inline'; t2.style.display = 'inline'; tS.style.display = 'none';
+                pt1.style.display = 'inline'; pt2.style.display = 'inline';
+
+                let theta = Math.acos(r / d);
+                
+                let tx1 = cx + r * Math.cos(theta);
+                let ty1 = cy - r * Math.sin(theta);
+                let tx2 = cx + r * Math.cos(-theta);
+                let ty2 = cy - r * Math.sin(-theta);
+
+                pt1.setAttribute('cx', tx1); pt1.setAttribute('cy', ty1);
+                pt2.setAttribute('cx', tx2); pt2.setAttribute('cy', ty2);
+                pt1.setAttribute('stroke', '#1565c0');
+
+                let L = Math.sqrt(d*d - r*r);
+                let v1x = (tx1 - px) / L;
+                let v1y = (ty1 - cy) / L;
+
+                t1.setAttribute('x1', px - 20*v1x);
+                t1.setAttribute('y1', cy - 20*v1y);
+                t1.setAttribute('x2', tx1 + 30*v1x);
+                t1.setAttribute('y2', ty1 + 30*v1y);
+
+                let v2x = (tx2 - px) / L;
+                let v2y = (ty2 - cy) / L;
+
+                t2.setAttribute('x1', px - 20*v2x);
+                t2.setAttribute('y1', cy - 20*v2y);
+                t2.setAttribute('x2', tx2 + 30*v2x);
+                t2.setAttribute('y2', ty2 + 30*v2y);
+
+                txtStatus.textContent = 'Outside Circle';
+                txtStatus.setAttribute('fill', '#1565c0');
+                txtCount.textContent = '2 Tangents';
+                txtCount.setAttribute('fill', '#1565c0');
+                
+                container.style.borderColor = '#1565c0';
+                container.style.background = '#e3f2fd';
+
+                verdict.style.borderColor = '#1565c0';
+                verdict.style.background = '#e3f2fd';
+                verdict.innerHTML = `<strong style="color: #0d47a1; font-size: 1.2em;">External Freedom!</strong><br>You can now draw exactly <strong>2</strong> tangent lines reaching out to hug the top and bottom of the circle.`;
+            }
+        }
+
+        // --- LOGIC 2: THEOREM 10.2 VISUALIZER ---
+        function updateTheorem102() {
+            let d = parseInt(document.getElementById('sim2-dist').value);
+            let orbitDeg = parseInt(document.getElementById('sim2-ang').value);
+            
+            document.getElementById('lbl-t2-d').textContent = d;
+            document.getElementById('lbl-t2-ang').textContent = orbitDeg;
+
+            let cx = 200;
+            let cy = 200;
+            let r = 100;
+
+            let phi = orbitDeg * Math.PI / 180;
+            
+            let px = cx + d * Math.cos(phi);
+            let py = cy - d * Math.sin(phi);
+
+            document.getElementById('t2-ptP').setAttribute('cx', px);
+            document.getElementById('t2-ptP').setAttribute('cy', py);
+            document.getElementById('txt-t2-P').setAttribute('x', px + 15);
+            document.getElementById('txt-t2-P').setAttribute('y', py + 5);
+
+            document.getElementById('t2-dist-line').setAttribute('x2', px);
+            document.getElementById('t2-dist-line').setAttribute('y2', py);
+
+            let L = Math.sqrt(d*d - r*r);
+            let theta = Math.acos(r / d);
+
+            let txA = cx + r * Math.cos(phi + theta);
+            let tyA = cy - r * Math.sin(phi + theta);
+
+            let txB = cx + r * Math.cos(phi - theta);
+            let tyB = cy - r * Math.sin(phi - theta);
+
+            document.getElementById('t2-ptA').setAttribute('cx', txA);
+            document.getElementById('t2-ptA').setAttribute('cy', tyA);
+            document.getElementById('txt-t2-A').setAttribute('x', txA - 20 * Math.cos(phi + theta));
+            document.getElementById('txt-t2-A').setAttribute('y', tyA + 20 * Math.sin(phi + theta) + 5);
+
+            document.getElementById('t2-ptB').setAttribute('cx', txB);
+            document.getElementById('t2-ptB').setAttribute('cy', tyB);
+            document.getElementById('txt-t2-B').setAttribute('x', txB - 20 * Math.cos(phi - theta));
+            document.getElementById('txt-t2-B').setAttribute('y', tyB + 20 * Math.sin(phi - theta) + 5);
+
+            document.getElementById('t2-tri1').setAttribute('points', `${cx},${cy} ${px},${py} ${txA},${tyA}`);
+            document.getElementById('t2-tri2').setAttribute('points', `${cx},${cy} ${px},${py} ${txB},${tyB}`);
+
+            document.getElementById('t2-rad1').setAttribute('x2', txA);
+            document.getElementById('t2-rad1').setAttribute('y2', tyA);
+            document.getElementById('t2-rad2').setAttribute('x2', txB);
+            document.getElementById('t2-rad2').setAttribute('y2', tyB);
+
+            document.getElementById('t2-tan1').setAttribute('x1', px);
+            document.getElementById('t2-tan1').setAttribute('y1', py);
+            document.getElementById('t2-tan1').setAttribute('x2', txA);
+            document.getElementById('t2-tan1').setAttribute('y2', tyA);
+
+            document.getElementById('t2-tan2').setAttribute('x1', px);
+            document.getElementById('t2-tan2').setAttribute('y1', py);
+            document.getElementById('t2-tan2').setAttribute('x2', txB);
+            document.getElementById('t2-tan2').setAttribute('y2', tyB);
+
+            document.getElementById('lbl-len1').setAttribute('x', px + (txA - px)/2);
+            document.getElementById('lbl-len1').setAttribute('y', py + (tyA - py)/2 - 15);
+            document.getElementById('lbl-len1').textContent = `PA = ${L.toFixed(1)}`;
+            
+            document.getElementById('lbl-len2').setAttribute('x', px + (txB - px)/2);
+            document.getElementById('lbl-len2').setAttribute('y', py + (tyB - py)/2 + 25);
+            document.getElementById('lbl-len2').textContent = `PB = ${L.toFixed(1)}`;
+
+            let sq = 15;
+            
+            // Marker A
+            let vCa_x = (cx - txA) / r; let vCa_y = (cy - tyA) / r;
+            let vPa_x = (px - txA) / L; let vPa_y = (py - tyA) / L;
+            
+            let pA1 = `${txA},${tyA}`;
+            let pA2 = `${txA + sq*vPa_x},${tyA + sq*vPa_y}`;
+            let pA3 = `${txA + sq*vPa_x + sq*vCa_x},${tyA + sq*vPa_y + sq*vCa_y}`;
+            let pA4 = `${txA + sq*vCa_x},${tyA + sq*vCa_y}`;
+            document.getElementById('t2-sq1').setAttribute('points', `${pA1} ${pA2} ${pA3} ${pA4}`);
+
+            // Marker B
+            let vCb_x = (cx - txB) / r; let vCb_y = (cy - tyB) / r;
+            let vPb_x = (px - txB) / L; let vPb_y = (py - tyB) / L;
+            
+            let pB1 = `${txB},${tyB}`;
+            let pB2 = `${txB + sq*vPb_x},${tyB + sq*vPb_y}`;
+            let pB3 = `${txB + sq*vPb_x + sq*vCb_x},${tyB + sq*vPb_y + sq*vCb_y}`;
+            let pB4 = `${txB + sq*vCb_x},${tyB + sq*vCb_y}`;
+            document.getElementById('t2-sq2').setAttribute('points', `${pB1} ${pB2} ${pB3} ${pB4}`);
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer Step-by-Step';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        // Init
+        window.onload = function() {
+            updateProbe();
+            updateTheorem102();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trigonometric Ratios - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; width: auto; min-width: 100px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        .comparison-table th, .comparison-table td { padding: 15px; border: 2px solid var(--border-main); text-align: center; font-size: 1.05em; line-height: 1.4; }
+        .comparison-table th { background: var(--btn-main); color: white; }
+
+        .slider-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .slider-group { background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--border-main); flex: 1; min-width: 120px; text-align: center; }
+        .slider-group label { display: block; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        .svg-canvas { width: 100%; max-width: 600px; height: auto; background: #fff; border-radius: 10px; border: 2px solid #ddd; margin: 0 auto 20px auto; display: block; }
+        
+        .fraction { display: inline-block; vertical-align: middle; margin: 0 5px; text-align: center; font-size: 1.2em; font-weight: bold; }
+        .fraction span { display: block; padding: 4px 8px; }
+        .fraction span.fdn { border-top: 2px solid var(--text-main); }
+        
+        .ratio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px; margin: 20px 0; }
+        .ratio-card { background: var(--bg-light); padding: 15px; border-radius: 10px; border: 2px dashed var(--btn-main); text-align: center; }
+        
+        .toggle-container { display: flex; justify-content: center; margin-bottom: 20px; background: #eee; border-radius: 25px; padding: 5px; width: fit-content; margin: 0 auto 20px auto; }
+        .toggle-btn { padding: 10px 20px; border: none; background: none; font-size: 1.1em; font-weight: bold; cursor: pointer; border-radius: 20px; transition: all 0.3s; color: #555; }
+        .toggle-btn.active { background: var(--btn-main); color: white; box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+    </style>
+</head>
+<body class="theme-ch8">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>📐 Introduction to Trigonometric Ratios</h1>
+    <p class="subtitle">Unlocking the secret relationships between the angles and sides of a right triangle!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>What is Trigonometry?</h2>
+        <p>The word <em>trigonometry</em> comes from the Greek words <strong>tri</strong> (three), <strong>gon</strong> (sides), and <strong>metron</strong> (measure). It is the study of the relationships between the angles and the sides of a right-angled triangle.</p>
+        <p>In any right-angled triangle, there are three specific names for the sides relative to the angle you are looking at (let's call the angle <strong>&theta;</strong>):</p>
+        <ul>
+            <li><strong>Hypotenuse (H):</strong> The longest side, always directly across from the 90&deg; right angle.</li>
+            <li><strong>Opposite (O):</strong> The side directly across from your chosen reference angle &theta;.</li>
+            <li><strong>Adjacent (A):</strong> The side lying right next to your chosen reference angle &theta; (that isn't the hypotenuse).</li>
+        </ul>
+        
+        <table class="comparison-table">
+            <tr>
+                <th style="background: #1565c0;">Primary Ratios (SOH CAH TOA)</th>
+                <th style="background: #e65100;">Reciprocal Ratios (The Flippers)</th>
+            </tr>
+            <tr>
+                <td><strong>Sine (sin &theta;) = Opposite / Hypotenuse</strong></td>
+                <td><strong>Cosecant (csc &theta;) = Hypotenuse / Opposite</strong></td>
+            </tr>
+            <tr>
+                <td><strong>Cosine (cos &theta;) = Adjacent / Hypotenuse</strong></td>
+                <td><strong>Secant (sec &theta;) = Hypotenuse / Adjacent</strong></td>
+            </tr>
+            <tr>
+                <td><strong>Tangent (tan &theta;) = Opposite / Adjacent</strong></td>
+                <td><strong>Cotangent (cot &theta;) = Adjacent / Opposite</strong></td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE PERSPECTIVE SHIFTER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">👀 1. The Perspective Shifter</h2>
+        <p style="text-align: center; color: #666;">The most common mistake in trigonometry is identifying the wrong sides! The Hypotenuse never changes, but the <strong>Opposite</strong> and <strong>Adjacent</strong> sides swap depending on which angle you are looking from. Click the buttons below to shift your perspective!</p>
+
+        <div class="interactive-container">
+            <div class="toggle-container">
+                <button id="btn-ang-c" class="toggle-btn active" onclick="shiftPerspective('C')">Looking from Angle C</button>
+                <button id="btn-ang-a" class="toggle-btn" onclick="shiftPerspective('A')">Looking from Angle A</button>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 600 350">
+                <!-- Main Triangle Base: A(150, 50), B(150, 250), C(450, 250) -->
+                <polygon points="150,50 150,250 450,250" fill="rgba(33, 150, 243, 0.1)" stroke="#333" stroke-width="3"/>
+                
+                <!-- Right Angle Marker -->
+                <polyline points="150,230 170,230 170,250" fill="none" stroke="#333" stroke-width="2"/>
+                
+                <!-- Angle Arcs -->
+                <path id="arc-c" d="M 410,250 A 40,40 0 0,0 420,230" fill="none" stroke="#f44336" stroke-width="4" />
+                <path id="arc-a" d="M 150,100 A 50,50 0 0,0 175,90" fill="none" stroke="#f44336" stroke-width="4" style="display: none;" />
+
+                <!-- Vertices -->
+                <text x="140" y="40" font-weight="bold" fill="#333" font-size="18">A</text>
+                <text x="130" y="265" font-weight="bold" fill="#333" font-size="18">B</text>
+                <text x="465" y="265" font-weight="bold" fill="#333" font-size="18">C</text>
+                
+                <!-- Side Labels (Dynamic) -->
+                <text id="lbl-hyp" x="310" y="140" font-weight="bold" fill="#1565c0" font-size="16" transform="rotate(-33 310,140)">HYPOTENUSE (H)</text>
+                
+                <text id="lbl-left" x="135" y="150" font-weight="bold" fill="#e65100" font-size="16" text-anchor="end" transform="rotate(-90 135,150)">OPPOSITE (O)</text>
+                
+                <text id="lbl-bottom" x="300" y="275" font-weight="bold" fill="#2e7d32" font-size="16" text-anchor="middle">ADJACENT (A)</text>
+            </svg>
+
+            <div id="perspective-verdict" class="step-box" style="border-color: #2196f3; background: #e3f2fd; color: #0d47a1; text-align: center; font-size: 1.1em;">
+                When standing at <strong>Angle C</strong>, the side directly across from you (AB) is the <strong>Opposite</strong>, and the side next to you (BC) is the <strong>Adjacent</strong>.
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: THE RATIO CALCULATOR -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🧮 2. The Ratio Calculator</h2>
+        <p style="text-align: center; color: #666;">Adjust the Base and Perpendicular lengths of the right triangle below. The engine will automatically calculate the Hypotenuse using the Pythagorean Theorem and instantly generate all 6 trigonometric ratios for Angle &theta;!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group" style="border-color: #2e7d32; background: #e8f5e9;">
+                    <label style="color: #1b5e20;">Base (Adjacent) = <span id="lbl-base">4</span></label>
+                    <input type="range" id="sim2-base" min="1" max="15" value="4" step="1" oninput="updateCalculator()">
+                </div>
+                <div class="slider-group" style="border-color: #e65100; background: #fff3e0;">
+                    <label style="color: #bf360c;">Perp. (Opposite) = <span id="lbl-perp">3</span></label>
+                    <input type="range" id="sim2-perp" min="1" max="15" value="3" step="1" oninput="updateCalculator()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 600 350">
+                <!-- Dynamic Triangle -->
+                <polygon id="poly-calc" points="100,280 100,100 400,280" fill="rgba(156, 39, 176, 0.1)" stroke="#9c27b0" stroke-width="3"/>
+                <polyline id="right-angle-calc" points="100,260 120,260 120,280" fill="none" stroke="#333" stroke-width="2"/>
+                <path id="arc-theta" d="M 360,280 A 40,40 0 0,0 370,260" fill="none" stroke="#f44336" stroke-width="3" />
+                
+                <!-- Theta Symbol -->
+                <text id="txt-theta" x="345" y="275" font-weight="bold" fill="#f44336" font-size="20">θ</text>
+
+                <!-- Dynamic Labels -->
+                <text id="lbl-calc-base" x="250" y="305" font-weight="bold" fill="#2e7d32" text-anchor="middle">Base = 4</text>
+                <text id="lbl-calc-perp" x="85" y="190" font-weight="bold" fill="#e65100" text-anchor="end">Perp = 3</text>
+                <text id="lbl-calc-hyp" x="250" y="170" font-weight="bold" fill="#1565c0" text-anchor="middle">Hyp = 5.00</text>
+            </svg>
+
+            <!-- Six Ratios Dashboard -->
+            <div class="ratio-grid">
+                <div class="ratio-card" style="border-color: #1976d2; background: #e3f2fd;">
+                    <div style="color: #1565c0; font-weight: bold; margin-bottom: 10px;">sin &theta; = Opp / Hyp</div>
+                    <div class="fraction">
+                        <span id="val-sin-o" style="color: #e65100;">3</span>
+                        <span id="val-sin-h" class="fdn" style="color: #1565c0;">5</span>
+                    </div>
+                    <span style="font-weight: bold; color: #1565c0; margin-left: 10px;">= <span id="dec-sin">0.60</span></span>
+                </div>
+                <div class="ratio-card" style="border-color: #388e3c; background: #e8f5e9;">
+                    <div style="color: #2e7d32; font-weight: bold; margin-bottom: 10px;">cos &theta; = Adj / Hyp</div>
+                    <div class="fraction">
+                        <span id="val-cos-a" style="color: #2e7d32;">4</span>
+                        <span id="val-cos-h" class="fdn" style="color: #1565c0;">5</span>
+                    </div>
+                    <span style="font-weight: bold; color: #2e7d32; margin-left: 10px;">= <span id="dec-cos">0.80</span></span>
+                </div>
+                <div class="ratio-card" style="border-color: #f57c00; background: #fff3e0;">
+                    <div style="color: #e65100; font-weight: bold; margin-bottom: 10px;">tan &theta; = Opp / Adj</div>
+                    <div class="fraction">
+                        <span id="val-tan-o" style="color: #e65100;">3</span>
+                        <span id="val-tan-a" class="fdn" style="color: #2e7d32;">4</span>
+                    </div>
+                    <span style="font-weight: bold; color: #e65100; margin-left: 10px;">= <span id="dec-tan">0.75</span></span>
+                </div>
+                
+                <!-- Reciprocals -->
+                <div class="ratio-card" style="border-color: #9c27b0; background: #f3e5f5;">
+                    <div style="color: #7b1fa2; font-weight: bold; margin-bottom: 10px;">csc &theta; = Hyp / Opp</div>
+                    <div class="fraction">
+                        <span id="val-csc-h" style="color: #1565c0;">5</span>
+                        <span id="val-csc-o" class="fdn" style="color: #e65100;">3</span>
+                    </div>
+                    <span style="font-weight: bold; color: #7b1fa2; margin-left: 10px;">= <span id="dec-csc">1.67</span></span>
+                </div>
+                <div class="ratio-card" style="border-color: #009688; background: #e0f2f1;">
+                    <div style="color: #00796b; font-weight: bold; margin-bottom: 10px;">sec &theta; = Hyp / Adj</div>
+                    <div class="fraction">
+                        <span id="val-sec-h" style="color: #1565c0;">5</span>
+                        <span id="val-sec-a" class="fdn" style="color: #2e7d32;">4</span>
+                    </div>
+                    <span style="font-weight: bold; color: #00796b; margin-left: 10px;">= <span id="dec-sec">1.25</span></span>
+                </div>
+                <div class="ratio-card" style="border-color: #d32f2f; background: #ffebee;">
+                    <div style="color: #c62828; font-weight: bold; margin-bottom: 10px;">cot &theta; = Adj / Opp</div>
+                    <div class="fraction">
+                        <span id="val-cot-a" style="color: #2e7d32;">4</span>
+                        <span id="val-cot-o" class="fdn" style="color: #e65100;">3</span>
+                    </div>
+                    <span style="font-weight: bold; color: #c62828; margin-left: 10px;">= <span id="dec-cot">1.33</span></span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: In a right triangle, if sin(&theta;) = 5/13, what is the length of the Hypotenuse?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer</button>
+            <div class="qa-answer" id="ans1">
+                Because <strong>sin(&theta;) = Opposite / Hypotenuse</strong>, the fraction 5/13 tells us that the Opposite side is 5 units (or a multiple of 5), and the <strong>Hypotenuse is 13 units</strong> (or a multiple of 13).
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: If tan(&theta;) = 3/4, how would you find cos(&theta;)?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans2">
+                <strong>Step 1: Identify known sides.</strong><br>
+                tan(&theta;) = Opposite / Adjacent. So, Opposite = 3, Adjacent = 4.<br><br>
+                <strong>Step 2: Find the missing Hypotenuse.</strong><br>
+                Using Pythagoras: H² = O² + A²<br>
+                H² = 3² + 4² = 9 + 16 = 25<br>
+                H = √25 = 5.<br><br>
+                <strong>Step 3: Calculate the requested ratio.</strong><br>
+                cos(&theta;) = Adjacent / Hypotenuse<br>
+                <strong>cos(&theta;) = 4/5</strong>
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q3: Why can sin(&theta;) and cos(&theta;) never be greater than 1?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans3')">Show Answer</button>
+            <div class="qa-answer" id="ans3">
+                Both Sine and Cosine divide a leg of the triangle (Opposite or Adjacent) by the <strong>Hypotenuse</strong>. Since the Hypotenuse is <em>always</em> the longest side of a right triangle, you are always dividing a smaller number by a larger number. Therefore, the result must always be a fraction less than (or equal to) 1!
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="../chapters/chapter8.html" class="nav-btn chapter-btn">📑 Chapter Index</a>
+        <a href="../minigames/m8_1.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="topic8_2.html" class="nav-btn">Next Topic ➡️</a>
+    </div>
+
+    <script>
+        // --- LOGIC 1: THE PERSPECTIVE SHIFTER ---
+        function shiftPerspective(angle) {
+            let btnC = document.getElementById('btn-ang-c');
+            let btnA = document.getElementById('btn-ang-a');
+            
+            let arcC = document.getElementById('arc-c');
+            let arcA = document.getElementById('arc-a');
+            
+            let lblLeft = document.getElementById('lbl-left');
+            let lblBottom = document.getElementById('lbl-bottom');
+            
+            let verdict = document.getElementById('perspective-verdict');
+
+            if (angle === 'C') {
+                btnC.classList.add('active');
+                btnA.classList.remove('active');
+                
+                arcC.style.display = 'inline';
+                arcA.style.display = 'none';
+
+                lblLeft.textContent = 'OPPOSITE (O)';
+                lblLeft.setAttribute('fill', '#e65100');
+                
+                lblBottom.textContent = 'ADJACENT (A)';
+                lblBottom.setAttribute('fill', '#2e7d32');
+                
+                verdict.style.borderColor = "#2196f3";
+                verdict.style.background = "#e3f2fd";
+                verdict.style.color = "#0d47a1";
+                verdict.innerHTML = `When standing at <strong>Angle C</strong>, the side directly across from you (AB) is the <strong>Opposite</strong>, and the side next to you (BC) is the <strong>Adjacent</strong>.`;
+            } else {
+                btnA.classList.add('active');
+                btnC.classList.remove('active');
+                
+                arcA.style.display = 'inline';
+                arcC.style.display = 'none';
+
+                lblLeft.textContent = 'ADJACENT (A)';
+                lblLeft.setAttribute('fill', '#2e7d32');
+                
+                lblBottom.textContent = 'OPPOSITE (O)';
+                lblBottom.setAttribute('fill', '#e65100');
+                
+                verdict.style.borderColor = "#f44336";
+                verdict.style.background = "#ffebee";
+                verdict.style.color = "#b71c1c";
+                verdict.innerHTML = `When standing at <strong>Angle A</strong>, the perspective flips! The side directly across from you (BC) is now the <strong>Opposite</strong>, and the side next to you (AB) is the <strong>Adjacent</strong>.`;
+            }
+        }
+
+        // --- LOGIC 2: RATIO CALCULATOR ---
+        function updateCalculator() {
+            let base = parseFloat(document.getElementById('sim2-base').value);
+            let perp = parseFloat(document.getElementById('sim2-perp').value);
+
+            // Calculate Hypotenuse
+            let hyp = Math.sqrt(base*base + perp*perp);
+            let hyp_fmt = Number.isInteger(hyp) ? hyp.toString() : hyp.toFixed(2);
+
+            // Update Labels
+            document.getElementById('lbl-base').textContent = base;
+            document.getElementById('lbl-perp').textContent = perp;
+
+            document.getElementById('lbl-calc-base').textContent = `Base = ${base}`;
+            document.getElementById('lbl-calc-perp').textContent = `Perp = ${perp}`;
+            document.getElementById('lbl-calc-hyp').textContent = `Hyp = ${hyp_fmt}`;
+
+            // Scale SVG drawing (Fixed Right Angle at 100, 280)
+            let scale = 18; // Max side is 15. 15 * 18 = 270px (fits nicely)
+            let draw_base = base * scale;
+            let draw_perp = perp * scale;
+
+            let bx = 100;
+            let by = 280;
+            let cx = bx + draw_base;
+            let cy = by;
+            let ax = bx;
+            let ay = by - draw_perp;
+
+            document.getElementById('poly-calc').setAttribute('points', `${bx},${by} ${ax},${ay} ${cx},${cy}`);
+            
+            // Move theta arc and text
+            let rad = Math.atan(perp / base);
+            let arc_start_x = cx - 30;
+            let arc_start_y = cy;
+            let arc_end_x = cx - 30 * Math.cos(rad);
+            let arc_end_y = cy - 30 * Math.sin(rad);
+
+            document.getElementById('arc-theta').setAttribute('d', `M ${arc_start_x},${arc_start_y} A 30,30 0 0,1 ${arc_end_x},${arc_end_y}`);
+            
+            document.getElementById('txt-theta').setAttribute('x', cx - 45);
+            document.getElementById('txt-theta').setAttribute('y', cy - 10);
+
+            // Move side text labels to middle of segments
+            document.getElementById('lbl-calc-base').setAttribute('x', bx + draw_base / 2);
+            document.getElementById('lbl-calc-perp').setAttribute('y', by - draw_perp / 2 + 5);
+            document.getElementById('lbl-calc-hyp').setAttribute('x', bx + draw_base / 2 - 15);
+            document.getElementById('lbl-calc-hyp').setAttribute('y', by - draw_perp / 2 - 10);
+
+            // Update Ratios in Dashboard
+            let f = (v) => v.toFixed(2);
+            
+            // Sine
+            document.getElementById('val-sin-o').textContent = perp;
+            document.getElementById('val-sin-h').textContent = hyp_fmt;
+            document.getElementById('dec-sin').textContent = f(perp/hyp);
+
+            // Cosine
+            document.getElementById('val-cos-a').textContent = base;
+            document.getElementById('val-cos-h').textContent = hyp_fmt;
+            document.getElementById('dec-cos').textContent = f(base/hyp);
+
+            // Tangent
+            document.getElementById('val-tan-o').textContent = perp;
+            document.getElementById('val-tan-a').textContent = base;
+            document.getElementById('dec-tan').textContent = f(perp/base);
+
+            // Cosecant
+            document.getElementById('val-csc-h').textContent = hyp_fmt;
+            document.getElementById('val-csc-o').textContent = perp;
+            document.getElementById('dec-csc').textContent = f(hyp/perp);
+
+            // Secant
+            document.getElementById('val-sec-h').textContent = hyp_fmt;
+            document.getElementById('val-sec-a').textContent = base;
+            document.getElementById('dec-sec').textContent = f(hyp/base);
+
+            // Cotangent
+            document.getElementById('val-cot-a').textContent = base;
+            document.getElementById('val-cot-o').textContent = perp;
+            document.getElementById('dec-cot').textContent = f(base/perp);
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = id === 'ans2' ? 'Show Answer Step-by-Step' : 'Show Answer';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        window.onload = function() {
+            updateCalculator();
+        };
+    </script>
+</body>
+</html>

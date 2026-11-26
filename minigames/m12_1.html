@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paint-Bot 3D - Minigame 12.1</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .paint-banner {
+            background: #141a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .rule-hint {
+            font-family: monospace;
+            font-size: 0.92em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .paint-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 335px;
+            background: #0a1018;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.9em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .paint-controls {
+            background: #141a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .opt-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .paint-btn {
+            flex: 1;
+            min-width: 145px;
+            padding: 13px 8px;
+            border: 2px solid var(--border-main);
+            border-radius: 12px;
+            background: #1d2738;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.08em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0d131c;
+            line-height: 1.25;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .paint-btn:hover { background: var(--btn-main); }
+        .paint-btn:active { transform: translateY(3px); box-shadow: none; }
+        .paint-btn span {
+            display: block;
+            font-family: inherit;
+            font-size: 0.62em;
+            font-weight: 600;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .paint-btn { min-width: 100%; font-size: 0.94em; padding: 10px 6px; }
+            .rule-hint { font-size: 0.8em; }
+        }
+    </style>
+</head>
+<body class="theme-ch12">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter12.html" class="nav-btn">⬅️ Chapter 12</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">🎨 Paint-Bot 3D</h1>
+    <p class="subtitle" style="text-align: center;">Only <strong>exposed surfaces</strong> get painted! Dodge hidden glued-face traps and master 3D Surface Area formulas.</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 625px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">PAINT-BOT 3D</div>
+            <p style="font-size: 1.04em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Your Paint-Bot sprays every <strong>visible</strong> outer and inner surface of 3D combined solids:<br><br>
+                • <strong>🎨 FORMULA SCANNER:</strong> Pick the exact exposed Surface Area formula — never count hidden glued joints!<br>
+                • <strong>👻 SEAM &amp; SCOOP CHECK:</strong> Gluing solids hides faces, while <strong>scooping a cavity</strong> exposes a brand-new inner surface to paint!<br>
+                • <strong>⚡ CLEAN π-PAINT:</strong> Calculate exact painted areas in crisp π-multiples!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ START PAINT-BOT</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">OUT OF PAINT</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Solids Painted: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REFILL</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Solid: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="paint-banner">
+            <span class="mode-pill" id="mode-pill">🎨 EXPOSED FORMULA</span>
+            <span class="rule-hint" id="rule-hint">Count ONLY the surfaces a paintbrush can touch!</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="paint-arena">
+            <canvas id="game-canvas" width="800" height="345"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="paint-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+            <div class="opt-row" id="opt-controls"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let isPlaying = false;
+        let roundActive = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let mission = null;
+        let paintSweep = 0; // Animated green/gold paint coat sweeping across solid on hit!
+        let seamPulse = 0;
+        let roundTime = 14;
+        let maxRoundTime = 14;
+        let lastTime = 0;
+        let animId = null;
+        let particles = [];
+        let toastTimer = null;
+        let lastIdx = { formula: -1, seam: -1, calc: -1 };
+
+        let highScore = parseInt(localStorage.getItem('math102_m12_1_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function shuffleArr(arr) {
+            const c = [...arr];
+            for (let i = c.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [c[i], c[j]] = [c[j], c[i]];
+            }
+            return c;
+        }
+
+        // Mode 1: Exposed Surface Area Formula Bank (NCERT Ex 12.1 Classics!)
+        const FORMULA_BANK = [
+            {
+                solid: 'capsule',
+                title: 'MEDICINE CAPSULE',
+                sub: 'Cylinder + 2 Hemispheres',
+                dims: 'Radius r, Cyl. Length h',
+                answer: '2πrh + 4πr²',
+                options: ['2πrh + 4πr²', '2πrh + 6πr²', 'πr²h + 4πr²'],
+                lesson: 'Capsule = CSA(Cyl) + 2×CSA(Hemi) = 2πrh + 4πr² (2 flat bases hidden)!'
+            },
+            {
+                solid: 'toy',
+                title: 'CONE ON HEMISPHERE',
+                sub: 'Spinning Top / Ice-Cream Toy',
+                dims: 'Radius r, Slant Height l',
+                answer: 'πrl + 2πr²',
+                options: ['πrl + 2πr²', 'πrl + 3πr²', 'πrl + 4πr²'],
+                lesson: 'Glued base vanishes! Painted area = CSA(Cone) + CSA(Hemi) = πrl + 2πr²!'
+            },
+            {
+                solid: 'tent',
+                title: 'CIRCUS TENT (OPEN BASE)',
+                sub: 'Cone on Cylinder (No Floor)',
+                dims: 'Radius r, Cyl. h, Slant l',
+                answer: '2πrh + πrl',
+                options: ['2πrh + πrl', '2πrh + πrl + 2πr²', 'πr²h + πrl'],
+                lesson: 'Open floor & hidden middle joint → Canvas Area = 2πrh + πrl!'
+            },
+            {
+                solid: 'rocket',
+                title: 'CLOSED ROCKET',
+                sub: 'Cone + Cylinder + Bottom Base',
+                dims: 'Radius r, Cyl. h, Slant l',
+                answer: 'πrl + 2πrh + πr²',
+                options: ['πrl + 2πrh + πr²', 'πrl + 2πrh + 3πr²', 'πrl + 2πrh'],
+                lesson: 'Middle joint hidden, bottom floor exposed → πrl + 2πrh + πr²!'
+            },
+            {
+                solid: 'scooped_cyl',
+                title: 'SCOOPED CYLINDER',
+                sub: 'Hemisphere Scooped Out of Top',
+                dims: 'Radius r, Height h (Closed Base)',
+                answer: '2πrh + 3πr²',
+                options: ['2πrh + 3πr²', '2πrh − πr²', '2πrh + πr²'],
+                lesson: 'Outer Cyl (2πrh) + Bottom Base (πr²) + Inner Scoop (2πr²) = 2πrh + 3πr²!'
+            },
+            {
+                solid: 'cube_dome',
+                title: 'HEMISPHERE ON CUBE',
+                sub: 'Dome Mounted on Top Face',
+                dims: 'Cube side a, Dome radius r',
+                answer: '6a² + πr²',
+                options: ['6a² + πr²', '6a² + 2πr²', '6a² − πr²'],
+                lesson: '6a² − πr²(covered circle) + 2πr²(dome) = 6a² + πr²!'
+            }
+        ];
+
+        // Mode 2: Hidden Seam & Scoop Intuition Check (Zero calculation!)
+        const SEAM_BANK = [
+            {
+                solid: 'two_cubes',
+                title: '2 CUBES GLUED TOGETHER',
+                sub: 'Joined face-to-face into a cuboid',
+                dims: 'Each cube has 6 faces (side a)',
+                prompt: 'How many square faces remain EXPOSED to paint?',
+                answer: '10 faces (10a²)',
+                options: ['10 faces (10a²)', '12 faces (12a²)', '11 faces (11a²)'],
+                lesson: '12 total faces − 2 glued hidden faces = 10 exposed faces (10a²)!'
+            },
+            {
+                solid: 'scooped_cyl',
+                title: 'HEMISPHERICAL SCOOP',
+                sub: 'Scooped out of a solid cylinder top',
+                dims: 'Removes flat top (πr²), adds bowl (2πr²)',
+                prompt: 'Compared to the original cylinder, Total Surface Area...',
+                answer: 'INCREASES (+πr²)',
+                options: ['INCREASES (+πr²)', 'DECREASES (−πr²)', 'STAYS SAME'],
+                lesson: 'Flat top (−πr²) is replaced by a curved inner bowl (+2πr²) → Net +πr²!'
+            },
+            {
+                solid: 'capsule',
+                title: 'MEDICINE CAPSULE',
+                sub: 'Cylinder + 2 Hemispherical Ends',
+                dims: 'Both circular ends are glued inside',
+                prompt: 'How many flat circular bases are HIDDEN inside?',
+                answer: '4 hidden circles',
+                options: ['4 hidden circles', '2 hidden circles', '0 hidden circles'],
+                lesson: '2 cylinder ends + 2 hemisphere bases = 4 flat circles hidden inside!'
+            },
+            {
+                solid: 'cube_scoop',
+                title: 'CUBE WITH BOWL SCOOP',
+                sub: 'Hemisphere carved into top of cube',
+                dims: 'Removes circle (πr²), adds bowl (2πr²)',
+                prompt: 'Total exposed Surface Area of the carved cube is:',
+                answer: '6a² + πr²',
+                options: ['6a² + πr²', '6a² − 2πr²', '6a² − πr²'],
+                lesson: '6a² − πr²(hole) + 2πr²(inner bowl) = 6a² + πr² — identical to a dome on top!'
+            },
+            {
+                solid: 'three_cubes',
+                title: '3 CUBES IN A ROW',
+                sub: 'Three identical cubes glued in a line',
+                dims: '2 glued seams hide 4 faces',
+                prompt: 'How many square faces are EXPOSED to paint?',
+                answer: '14 faces (14a²)',
+                options: ['14 faces (14a²)', '18 faces (18a²)', '16 faces (16a²)'],
+                lesson: '18 total faces − 4 hidden faces (2 seams × 2) = 14 exposed faces (14a²)!'
+            }
+        ];
+
+        // Mode 3: Clean π-Multiple Paint Orders (100% verified small integer math!)
+        const CALC_BANK = [
+            {
+                solid: 'capsule',
+                title: 'CAPSULE PAINT ORDER',
+                sub: 'r = 2 cm,  Cylinder h = 5 cm',
+                dims: 'Formula: 2πrh + 4πr²',
+                answer: '36π cm²',
+                options: ['36π cm²', '28π cm²', '44π cm²'],
+                lesson: '2π(2)(5) + 4π(2²) = 20π + 16π = 36π cm²!'
+            },
+            {
+                solid: 'capsule',
+                title: 'CAPSULE PAINT ORDER',
+                sub: 'r = 3 cm,  Cylinder h = 4 cm',
+                dims: 'Formula: 2πrh + 4πr²',
+                answer: '60π cm²',
+                options: ['60π cm²', '42π cm²', '78π cm²'],
+                lesson: '2π(3)(4) + 4π(3²) = 24π + 36π = 60π cm²!'
+            },
+            {
+                solid: 'toy',
+                title: 'SPINNING TOP ORDER',
+                sub: 'r = 3 cm,  Cone Slant l = 5 cm',
+                dims: 'Formula: πrl + 2πr²',
+                answer: '33π cm²',
+                options: ['33π cm²', '42π cm²', '24π cm²'],
+                lesson: 'π(3)(5) + 2π(3²) = 15π + 18π = 33π cm²!'
+            },
+            {
+                solid: 'toy',
+                title: 'SPINNING TOP ORDER',
+                sub: 'r = 4 cm,  Cone Slant l = 5 cm',
+                dims: 'Formula: πrl + 2πr²',
+                answer: '52π cm²',
+                options: ['52π cm²', '68π cm²', '36π cm²'],
+                lesson: 'π(4)(5) + 2π(4²) = 20π + 32π = 52π cm²!'
+            },
+            {
+                solid: 'tent',
+                title: 'TENT CANVAS ORDER',
+                sub: 'r = 4 cm,  h = 5 cm,  l = 5 cm',
+                dims: 'Open base: 2πrh + πrl',
+                answer: '60π cm²',
+                options: ['60π cm²', '76π cm²', '40π cm²'],
+                lesson: '2π(4)(5) + π(4)(5) = 40π + 20π = 60π cm²!'
+            },
+            {
+                solid: 'rocket',
+                title: 'CLOSED ROCKET ORDER',
+                sub: 'r = 3 cm,  h = 4 cm,  l = 5 cm',
+                dims: 'πrl + 2πrh + πr²',
+                answer: '48π cm²',
+                options: ['48π cm²', '39π cm²', '57π cm²'],
+                lesson: '15π (Cone) + 24π (Cyl) + 9π (Base) = 48π cm²!'
+            },
+            {
+                solid: 'two_cubes',
+                title: 'TWIN CUBES ORDER',
+                sub: 'Two cubes of side a = 2 cm joined',
+                dims: '10 exposed faces (10a²)',
+                answer: '40 cm²',
+                options: ['40 cm²', '48 cm²', '32 cm²'],
+                lesson: '10 × 2² = 40 cm² (2 glued faces of 4 cm² are hidden)!'
+            },
+            {
+                solid: 'two_cubes',
+                title: 'TWIN CUBES ORDER',
+                sub: 'Two cubes of side a = 3 cm joined',
+                dims: '10 exposed faces (10a²)',
+                answer: '90 cm²',
+                options: ['90 cm²', '108 cm²', '72 cm²'],
+                lesson: '10 × 3² = 90 cm² (2 glued faces of 9 cm² are hidden)!'
+            }
+        ];
+
+        function pickFresh(bank, key) {
+            let idx;
+            do { idx = Math.floor(Math.random() * bank.length); } while (idx === lastIdx[key]);
+            lastIdx[key] = idx;
+            return bank[idx];
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            lastIdx = { formula: -1, seam: -1, calc: -1 };
+            particles = [];
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            roundActive = true;
+            paintSweep = 0;
+
+            const mod = wave % 3;
+            if (mod === 1) {
+                const base = pickFresh(FORMULA_BANK, 'formula');
+                mission = { mode: 'formula', ...base, shuffled: shuffleArr(base.options) };
+                document.getElementById('mode-pill').textContent = "🎨 EXPOSED FORMULA";
+                document.getElementById('rule-hint').textContent = `${mission.title}: Pick the exact exposed Surface Area formula!`;
+            } else if (mod === 2) {
+                const base = pickFresh(SEAM_BANK, 'seam');
+                mission = { mode: 'seam', ...base, shuffled: shuffleArr(base.options) };
+                document.getElementById('mode-pill').textContent = "👻 SEAM & SCOOP CHECK";
+                document.getElementById('rule-hint').textContent = mission.prompt;
+            } else {
+                const base = pickFresh(CALC_BANK, 'calc');
+                mission = { mode: 'calc', ...base, shuffled: shuffleArr(base.options) };
+                document.getElementById('mode-pill').textContent = "⚡ CLEAN π-PAINT";
+                document.getElementById('rule-hint').textContent = `${mission.title} (${mission.sub}) → Total Painted Area?`;
+            }
+
+            maxRoundTime = Math.max(9, 15.5 - wave * 0.3);
+            roundTime = maxRoundTime;
+
+            const box = document.getElementById('opt-controls');
+            box.innerHTML = '';
+            mission.shuffled.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'paint-btn';
+                btn.innerHTML = `${opt}<span>Key ${i + 1}</span>`;
+                btn.onclick = () => submitAnswer(opt);
+                box.appendChild(btn);
+            });
+
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function submitAnswer(choice) {
+            if (!isPlaying || !roundActive || !mission) return;
+            roundActive = false;
+
+            const hit = choice === mission.answer;
+            if (hit) {
+                const timeBonus = Math.round((roundTime / maxRoundTime) * 65);
+                const pts = (100 + timeBonus) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(275, 175, "#4caf50", 30);
+                spawnParticles(275, 175, "#ffd54f", 18);
+                showToast(`✓ ${mission.lesson} (+${pts})`, "#4caf50");
+                setTimeout(() => { if (isPlaying) loadWave(); }, 1350);
+            } else {
+                lives--;
+                combo = 1;
+                updateHUD();
+                triggerShake();
+                spawnParticles(275, 175, "#f44336", 24);
+                showToast(`✗ ${mission.lesson}`, "#f44336");
+
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m12_1_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    }, 1050);
+                } else {
+                    setTimeout(() => { if (isPlaying) loadWave(); }, 1700);
+                }
+            }
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            seamPulse += dt * 4.2;
+            if (!roundActive && paintSweep < 1) {
+                paintSweep = Math.min(1, paintSweep + dt * 3.2);
+            }
+
+            if (isPlaying && roundActive) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+                if (roundTime <= 0) {
+                    submitAnswer('__TIMEOUT__');
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0 || (!roundActive && paintSweep < 1)) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        // Crisp 3D Isometric / Blueprint Solid Renderer
+        function draw3DSolid(kind) {
+            const cx = 275, cy = 178;
+            const painted = !roundActive;
+            const fillMain = painted ? "rgba(76, 175, 80, 0.34)" : "rgba(41, 182, 246, 0.2)";
+            const strokeMain = painted ? "#66bb6a" : "#42a5f5";
+            const seamCol = `rgba(239, 83, 80, ${0.45 + Math.sin(seamPulse) * 0.3})`;
+
+            ctx.lineWidth = 3;
+            ctx.lineJoin = "round";
+
+            if (kind === 'capsule') {
+                const r = 48, halfL = 74;
+                ctx.fillStyle = fillMain;
+                ctx.strokeStyle = strokeMain;
+                ctx.beginPath();
+                ctx.arc(cx - halfL, cy, r, Math.PI / 2, -Math.PI / 2);
+                ctx.lineTo(cx + halfL, cy - r);
+                ctx.arc(cx + halfL, cy, r, -Math.PI / 2, Math.PI / 2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Hidden glued circular seams (pulsing dashed red!)
+                ctx.strokeStyle = seamCol;
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([5, 4]);
+                [-halfL, halfL].forEach(dx => {
+                    ctx.beginPath();
+                    ctx.ellipse(cx + dx, cy, 13, r, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                });
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = "#ef9a9a";
+                ctx.font = "bold 11px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText("HIDDEN SEAMS", cx, cy + r + 22);
+            } else if (kind === 'toy') {
+                const r = 64, coneH = 112;
+                const joinY = cy + 16;
+
+                ctx.fillStyle = fillMain;
+                ctx.strokeStyle = strokeMain;
+                ctx.beginPath();
+                ctx.moveTo(cx, joinY - coneH);
+                ctx.lineTo(cx + r, joinY);
+                ctx.arc(cx, joinY, r, 0, Math.PI);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Hidden circular joint
+                ctx.strokeStyle = seamCol;
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.ellipse(cx, joinY, r, 16, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Slant height l & radius r labels
+                ctx.fillStyle = "#ffd54f";
+                ctx.font = "bold 13px monospace";
+                ctx.textAlign = "left";
+                ctx.fillText("l", cx + r / 2 + 12, joinY - coneH / 2);
+                ctx.fillText("r", cx + r / 2, joinY + 3);
+            } else if (kind === 'tent' || kind === 'rocket') {
+                const r = 62, cylH = 88, coneH = 84;
+                const topCylY = cy - 12;
+                const botCylY = topCylY + cylH;
+
+                ctx.fillStyle = fillMain;
+                ctx.strokeStyle = strokeMain;
+                ctx.beginPath();
+                ctx.moveTo(cx, topCylY - coneH);
+                ctx.lineTo(cx + r, topCylY);
+                ctx.lineTo(cx + r, botCylY);
+                ctx.ellipse(cx, botCylY, r, 16, 0, 0, Math.PI);
+                ctx.lineTo(cx - r, topCylY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Hidden cone-cylinder seam
+                ctx.strokeStyle = seamCol;
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.ellipse(cx, topCylY, r, 15, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Bottom base highlight (Closed for rocket, Open dashed for tent!)
+                if (kind === 'rocket') {
+                    ctx.fillStyle = "rgba(255, 213, 79, 0.3)";
+                    ctx.strokeStyle = "#ffd54f";
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, botCylY, r, 16, 0, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+                    ctx.fillStyle = "#ffd54f";
+                    ctx.font = "bold 11px monospace";
+                    ctx.textAlign = "center";
+                    ctx.fillText("CLOSED BASE (+πr²)", cx, botCylY + 34);
+                } else {
+                    ctx.strokeStyle = "#90a4ae";
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.ellipse(cx, botCylY, r, 16, 0, Math.PI, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    ctx.fillStyle = "#90a4ae";
+                    ctx.font = "bold 11px monospace";
+                    ctx.textAlign = "center";
+                    ctx.fillText("OPEN FLOOR (NO BASE)", cx, botCylY + 34);
+                }
+            } else if (kind === 'scooped_cyl') {
+                const r = 64, h = 128;
+                const topY = cy - h / 2;
+                const botY = cy + h / 2;
+
+                // Outer cylinder body
+                ctx.fillStyle = fillMain;
+                ctx.strokeStyle = strokeMain;
+                ctx.beginPath();
+                ctx.moveTo(cx - r, topY);
+                ctx.lineTo(cx - r, botY);
+                ctx.ellipse(cx, botY, r, 16, 0, Math.PI, 0, true);
+                ctx.lineTo(cx + r, topY);
+                ctx.stroke();
+                ctx.fill();
+
+                // Top rim ellipse
+                ctx.strokeStyle = strokeMain;
+                ctx.beginPath();
+                ctx.ellipse(cx, topY, r, 16, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Scooped-out inner hemispherical bowl (glowing gold — exposed to paint!)
+                ctx.fillStyle = "rgba(255, 213, 79, 0.25)";
+                ctx.strokeStyle = "#ffd54f";
+                ctx.lineWidth = 3;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.arc(cx, topY, r, 0, Math.PI);
+                ctx.fill();
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = "#ffd54f";
+                ctx.font = "bold 11px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText("INNER BOWL (+2πr²)", cx, topY + 42);
+            } else if (kind === 'cube_dome' || kind === 'cube_scoop') {
+                const s = 104, ox = 36, oy = -26;
+                const x0 = cx - s / 2 - ox / 2;
+                const y0 = cy - s / 2 + 22;
+
+                // Front, Top, Right isometric cube faces
+                ctx.fillStyle = fillMain;
+                ctx.strokeStyle = strokeMain;
+                ctx.beginPath();
+                ctx.rect(x0, y0, s, s);
+                ctx.fill(); ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x0, y0); ctx.lineTo(x0 + ox, y0 + oy);
+                ctx.lineTo(x0 + s + ox, y0 + oy); ctx.lineTo(x0 + s, y0);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x0 + s, y0); ctx.lineTo(x0 + s + ox, y0 + oy);
+                ctx.lineTo(x0 + s + ox, y0 + s + oy); ctx.lineTo(x0 + s, y0 + s);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+
+                // Hemisphere on top (dome up or scoop down!)
+                const dcx = x0 + s / 2 + ox / 2;
+                const dcy = y0 + oy / 2;
+                const dr = 38;
+                ctx.fillStyle = "rgba(255, 213, 79, 0.34)";
+                ctx.strokeStyle = "#ffd54f";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                if (kind === 'cube_dome') ctx.arc(dcx, dcy, dr, Math.PI, 0);
+                else ctx.arc(dcx, dcy, dr, 0, Math.PI);
+                ctx.fill(); ctx.stroke();
+
+                ctx.beginPath();
+                ctx.ellipse(dcx, dcy, dr, 11, 0, 0, Math.PI * 2);
+                ctx.stroke();
+            } else {
+                // two_cubes or three_cubes joined end-to-end
+                const count = kind === 'three_cubes' ? 3 : 2;
+                const s = count === 3 ? 68 : 84;
+                const ox = 28, oy = -22;
+                const startX = cx - (count * s) / 2 - ox / 2;
+                const startY = cy - s / 2 + 16;
+
+                for (let k = 0; k < count; k++) {
+                    const bx = startX + k * s;
+                    ctx.fillStyle = fillMain;
+                    ctx.strokeStyle = strokeMain;
+                    ctx.beginPath();
+                    ctx.rect(bx, startY, s, s);
+                    ctx.fill(); ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(bx, startY); ctx.lineTo(bx + ox, startY + oy);
+                    ctx.lineTo(bx + s + ox, startY + oy); ctx.lineTo(bx + s, startY);
+                    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+                    if (k === count - 1) {
+                        ctx.beginPath();
+                        ctx.moveTo(bx + s, startY); ctx.lineTo(bx + s + ox, startY + oy);
+                        ctx.lineTo(bx + s + ox, startY + s + oy); ctx.lineTo(bx + s, startY + s);
+                        ctx.closePath(); ctx.fill(); ctx.stroke();
+                    }
+                }
+
+                // Highlight hidden glued interior seam(s)
+                ctx.strokeStyle = seamCol;
+                ctx.lineWidth = 3;
+                ctx.setLineDash([5, 4]);
+                for (let k = 1; k < count; k++) {
+                    const sx = startX + k * s;
+                    ctx.beginPath();
+                    ctx.moveTo(sx, startY);
+                    ctx.lineTo(sx, startY + s);
+                    ctx.lineTo(sx + ox, startY + s + oy);
+                    ctx.lineTo(sx + ox, startY + oy);
+                    ctx.closePath();
+                    ctx.stroke();
+                }
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = "#ef9a9a";
+                ctx.font = "bold 11px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText(count === 2 ? "1 GLUED SEAM (2 HIDDEN FACES)" : "2 GLUED SEAMS (4 HIDDEN FACES)", cx, startY + s + 24);
+            }
+        }
+
+        function drawInfoCard() {
+            const x = 468, y = 74, w = 294, h = 196;
+            ctx.fillStyle = "#162030";
+            ctx.strokeStyle = "#ffd54f";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#90caf9";
+            ctx.font = "bold 12px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText(mission.mode === 'formula' ? "🎨 EXPOSED SURFACE AREA" : (mission.mode === 'seam' ? "👻 SEAM & SCOOP LOGIC" : "⚡ CLEAN π-PAINT ORDER"), x + w / 2, y + 34);
+
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "900 20px monospace";
+            ctx.fillText(mission.title, x + w / 2, y + 80);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 13px monospace";
+            ctx.fillText(mission.sub, x + w / 2, y + 122);
+
+            ctx.fillStyle = "#a5d6a7";
+            ctx.font = "bold 13px monospace";
+            ctx.fillText(mission.dims, x + w / 2, y + 158);
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Blueprint Grid
+            ctx.strokeStyle = "rgba(255,255,255,0.04)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x += 36) { ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); }
+            for (let y = 0; y < canvas.height; y += 36) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+            ctx.stroke();
+
+            if (mission) {
+                draw3DSolid(mission.solid);
+                drawInfoCard();
+            }
+
+            // Particles (strictly guarded against negative radius)
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || !roundActive || !mission) return;
+            const idx = ['1', '2', '3'].indexOf(e.key);
+            if (idx !== -1 && mission.shuffled[idx]) submitAnswer(mission.shuffled[idx]);
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

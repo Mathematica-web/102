@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Angle Blaster - Minigame 8.2</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .angle-banner {
+            background: #141a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .hint-pill {
+            font-family: monospace;
+            font-size: 0.94em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .blaster-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 330px;
+            background: #0b1018;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.9em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .blaster-controls {
+            background: #141a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .val-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .val-btn {
+            padding: 13px 6px;
+            border: 2px solid var(--border-main);
+            border-radius: 12px;
+            background: #1d2738;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.25em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0d131c;
+            line-height: 1.2;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .val-btn:hover { background: var(--btn-main); }
+        .val-btn:active { transform: translateY(3px); box-shadow: none; }
+        .val-btn span {
+            display: block;
+            font-family: inherit;
+            font-size: 0.56em;
+            font-weight: 600;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+        .deg-row {
+            display: none;
+            gap: 8px;
+        }
+        .deg-btn {
+            flex: 1;
+            padding: 13px 4px;
+            border: 2px solid #ffd54f;
+            border-radius: 12px;
+            background: #1d2738;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.25em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0d131c;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .deg-btn:hover { background: var(--btn-main); }
+        .deg-btn:active { transform: translateY(3px); box-shadow: none; }
+
+        @media (max-width: 600px) {
+            .val-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .val-btn { font-size: 1.05em; padding: 10px 6px; }
+            .deg-btn { font-size: 1em; padding: 11px 4px; }
+            .hint-pill { font-size: 0.8em; }
+        }
+    </style>
+</head>
+<body class="theme-ch8">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter8.html" class="nav-btn">⬅️ Chapter 8</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">⚡ Angle Blaster</h1>
+    <p class="subtitle" style="text-align: center;">Master the exact trig table for <strong>0°, 30°, 45°, 60°, and 90°</strong> with rapid-fire lasers and elevation cannon locks!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 620px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">ANGLE BLASTER</div>
+            <p style="font-size: 1.04em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Two fast-paced modes lock the Class 10 Trig Table into muscle memory:<br><br>
+                • <strong>⚡ VALUE BLASTER:</strong> Pods drop with expressions like <strong>sin 60°</strong>, <strong>tan 30°</strong>, or <strong>sec 60°</strong> — fire the exact matching value (keys <strong>1–4</strong>) before they hit the shield!<br>
+                • <strong>🎯 ELEVATION LOCK:</strong> Every 3rd wave, a drone broadcasts a value like <strong>cos θ = 1/2</strong> — fire the exact angle (<strong>0°, 30°, 45°, 60°, 90°</strong>) to shoot it out of the sky!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ ARM CANNONS</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">SHIELD BREACHED</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Targets Cleared: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REPLAY</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Wave: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="angle-banner">
+            <span class="mode-pill" id="mode-pill">⚡ VALUE BLASTER</span>
+            <span class="hint-pill" id="hint-pill">Standard Angles: 0°, 30°, 45°, 60°, 90°</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="blaster-arena">
+            <canvas id="game-canvas" width="800" height="350"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="blaster-controls">
+            <!-- Value Blaster 4 Bays -->
+            <div class="val-grid" id="val-controls"></div>
+
+            <!-- Elevation Lock 5 Angle Buttons -->
+            <div class="deg-row" id="deg-controls">
+                <button class="deg-btn" onclick="fireAngle(0)">0°</button>
+                <button class="deg-btn" onclick="fireAngle(30)">30°</button>
+                <button class="deg-btn" onclick="fireAngle(45)">45°</button>
+                <button class="deg-btn" onclick="fireAngle(60)">60°</button>
+                <button class="deg-btn" onclick="fireAngle(90)">90°</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const SHIELD_Y = 315;
+        const CANNON_X = 115;
+        const CANNON_Y = 292;
+        const ARC_RADIUS = 235;
+
+        // 100% verified NCERT Class 10 Ex 8.2 Trig Table
+        const CORE_TABLE = [
+            { fn: 'sin', deg: 0,  val: '0',     tip: 'sin 0° = 0 (starts at 0 and climbs to 1)' },
+            { fn: 'sin', deg: 30, val: '1/2',   tip: 'sin 30° = 1/2 (1 : √3 : 2 triangle)' },
+            { fn: 'sin', deg: 45, val: '1/√2',  tip: 'sin 45° = 1/√2 (1 : 1 : √2 triangle)' },
+            { fn: 'sin', deg: 60, val: '√3/2',  tip: 'sin 60° = √3/2 (1 : √3 : 2 triangle)' },
+            { fn: 'sin', deg: 90, val: '1',     tip: 'sin 90° = 1 (maximum sine value!)' },
+
+            { fn: 'cos', deg: 0,  val: '1',     tip: 'cos 0° = 1 (cos runs reverse of sin!)' },
+            { fn: 'cos', deg: 30, val: '√3/2',  tip: 'cos 30° = √3/2 = sin 60°' },
+            { fn: 'cos', deg: 45, val: '1/√2',  tip: 'cos 45° = 1/√2 = sin 45°' },
+            { fn: 'cos', deg: 60, val: '1/2',   tip: 'cos 60° = 1/2 = sin 30°' },
+            { fn: 'cos', deg: 90, val: '0',     tip: 'cos 90° = 0' },
+
+            { fn: 'tan', deg: 0,  val: '0',     tip: 'tan 0° = 0/1 = 0' },
+            { fn: 'tan', deg: 30, val: '1/√3',  tip: 'tan 30° = (1/2) ÷ (√3/2) = 1/√3' },
+            { fn: 'tan', deg: 45, val: '1',     tip: 'tan 45° = 1 (Opposite = Adjacent!)' },
+            { fn: 'tan', deg: 60, val: '√3',    tip: 'tan 60° = (√3/2) ÷ (1/2) = √3' },
+            { fn: 'tan', deg: 90, val: 'N.D.',  tip: 'tan 90° = 1/0 → Not Defined!' }
+        ];
+
+        const RECIP_TABLE = [
+            { fn: 'cosec', deg: 0,  val: 'N.D.', tip: 'cosec 0° = 1/sin 0° = 1/0 → Not Defined!' },
+            { fn: 'cosec', deg: 30, val: '2',    tip: 'cosec 30° = 1/sin 30° = 2' },
+            { fn: 'cosec', deg: 45, val: '√2',   tip: 'cosec 45° = 1/sin 45° = √2' },
+            { fn: 'cosec', deg: 60, val: '2/√3', tip: 'cosec 60° = 1/sin 60° = 2/√3' },
+            { fn: 'cosec', deg: 90, val: '1',    tip: 'cosec 90° = 1/sin 90° = 1' },
+
+            { fn: 'sec', deg: 0,  val: '1',    tip: 'sec 0° = 1/cos 0° = 1' },
+            { fn: 'sec', deg: 30, val: '2/√3', tip: 'sec 30° = 1/cos 30° = 2/√3' },
+            { fn: 'sec', deg: 45, val: '√2',   tip: 'sec 45° = 1/cos 45° = √2' },
+            { fn: 'sec', deg: 60, val: '2',    tip: 'sec 60° = 1/cos 60° = 2' },
+            { fn: 'sec', deg: 90, val: 'N.D.', tip: 'sec 90° = 1/cos 90° = 1/0 → Not Defined!' },
+
+            { fn: 'cot', deg: 0,  val: 'N.D.', tip: 'cot 0° = 1/tan 0° → Not Defined!' },
+            { fn: 'cot', deg: 30, val: '√3',   tip: 'cot 30° = 1/tan 30° = √3' },
+            { fn: 'cot', deg: 45, val: '1',    tip: 'cot 45° = 1/tan 45° = 1' },
+            { fn: 'cot', deg: 60, val: '1/√3', tip: 'cot 60° = 1/tan 60° = 1/√3' },
+            { fn: 'cot', deg: 90, val: '0',    tip: 'cot 90° = cos 90°/sin 90° = 0' }
+        ];
+
+        const DISTRACTOR_POOLS = {
+            sin:   ['0', '1/2', '1/√2', '√3/2', '1'],
+            cos:   ['0', '1/2', '1/√2', '√3/2', '1'],
+            tan:   ['0', '1/√3', '1', '√3', 'N.D.'],
+            cosec: ['1', '2/√3', '√2', '2', 'N.D.'],
+            sec:   ['1', '2/√3', '√2', '2', 'N.D.'],
+            cot:   ['0', '1/√3', '1', '√3', 'N.D.']
+        };
+
+        let isPlaying = false;
+        let roundActive = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let mission = null;
+        let podY = 50;
+        let podSpeed = 24;
+        let cannonDeg = 45;
+        let roundTime = 11;
+        let maxRoundTime = 11;
+        let lastTime = 0;
+        let animId = null;
+
+        let laser = null; // { x1, y1, x2, y2, color, life }
+        let echoTri = null; // { deg, life } — flashes 30/45/60 right-triangle visual on hit!
+        let particles = [];
+        let toastTimer = null;
+
+        let stars = Array.from({ length: 42 }, () => ({
+            x: Math.random() * 800,
+            y: Math.random() * 310,
+            r: Math.random() * 1.6 + 0.5,
+            a: Math.random() * 0.5 + 0.2
+        }));
+
+        let highScore = parseInt(localStorage.getItem('math102_m8_2_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function buildValOptions(entry) {
+            const set = new Set([entry.val]);
+            const pool = [...DISTRACTOR_POOLS[entry.fn]];
+            // Shuffle pool
+            for (let i = pool.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [pool[i], pool[j]] = [pool[j], pool[i]];
+            }
+            for (const cand of pool) {
+                if (set.size < 4) set.add(cand);
+            }
+            const arr = Array.from(set);
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function generateMission(waveNum) {
+            // Every 3rd wave is an Elevation Lock ("Find θ!") wave!
+            if (waveNum % 3 === 0) {
+                const pool = waveNum <= 4 ? CORE_TABLE : [...CORE_TABLE, ...RECIP_TABLE];
+                const entry = pool[Math.floor(Math.random() * pool.length)];
+                return {
+                    mode: 'find_angle',
+                    entry,
+                    prompt: `${entry.fn} θ = ${entry.val === 'N.D.' ? 'Not Defined' : entry.val}`,
+                    lesson: `θ = ${entry.deg}° because ${entry.tip}`
+                };
+            }
+
+            // Standard Value Blaster wave (waves 1–2: sin/cos/tan; wave 3+: all 6 ratios!)
+            const pool = waveNum <= 2 ? CORE_TABLE : [...CORE_TABLE, ...RECIP_TABLE];
+            const entry = pool[Math.floor(Math.random() * pool.length)];
+            return {
+                mode: 'find_val',
+                entry,
+                options: buildValOptions(entry),
+                prompt: `${entry.fn} ${entry.deg}°`,
+                lesson: entry.tip
+            };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            particles = [];
+            laser = null;
+            echoTri = null;
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            roundActive = true;
+            laser = null;
+            mission = generateMission(wave);
+
+            const valBox = document.getElementById('val-controls');
+            const degBox = document.getElementById('deg-controls');
+
+            if (mission.mode === 'find_val') {
+                podY = 48;
+                podSpeed = Math.min(54, 21 + wave * 1.7);
+                document.getElementById('mode-pill').textContent = "⚡ VALUE BLASTER";
+                document.getElementById('hint-pill').textContent = "Blast the pod with its exact value before shield breach!";
+                valBox.style.display = 'grid';
+                degBox.style.display = 'none';
+                valBox.innerHTML = '';
+
+                mission.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'val-btn';
+                    const disp = opt === 'N.D.' ? 'Not Def.' : opt;
+                    btn.innerHTML = `${disp}<span>Key ${idx + 1}</span>`;
+                    btn.onclick = () => fireValue(opt, idx);
+                    valBox.appendChild(btn);
+                });
+            } else {
+                maxRoundTime = Math.max(7, 12.5 - wave * 0.25);
+                roundTime = maxRoundTime;
+                cannonDeg = 45;
+                document.getElementById('mode-pill').textContent = "🎯 ELEVATION LOCK";
+                document.getElementById('hint-pill').textContent = `Aim cannon at θ where ${mission.prompt}!`;
+                valBox.style.display = 'none';
+                degBox.style.display = 'flex';
+            }
+
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function resolveRound(isCorrect, burstX, burstY, msg) {
+            roundActive = false;
+            const deg = mission.entry.deg;
+            if (deg === 30 || deg === 45 || deg === 60) {
+                echoTri = { deg, life: 1.15 };
+            }
+
+            if (isCorrect) {
+                const speedFactor = mission.mode === 'find_val'
+                    ? Math.max(0, (SHIELD_Y - podY) / SHIELD_Y)
+                    : Math.max(0, roundTime / maxRoundTime);
+                const pts = (100 + Math.round(speedFactor * 70)) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(burstX, burstY, "#4caf50", 28);
+                spawnParticles(burstX, burstY, "#ffd54f", 16);
+                showToast(`✓ ${msg} (+${pts})`, "#4caf50");
+                setTimeout(() => { if (isPlaying) loadWave(); }, 1150);
+            } else {
+                lives--;
+                combo = 1;
+                updateHUD();
+                triggerShake();
+                spawnParticles(burstX, burstY, "#f44336", 24);
+                showToast(`✗ ${msg}`, "#f44336");
+
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m8_2_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    }, 1000);
+                } else {
+                    setTimeout(() => { if (isPlaying) loadWave(); }, 1500);
+                }
+            }
+        }
+
+        function fireValue(opt, bayIdx) {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'find_val') return;
+            const bayX = 115 + bayIdx * 190;
+            const hit = opt === mission.entry.val;
+            laser = {
+                x1: bayX, y1: canvas.height,
+                x2: 400, y2: podY,
+                color: hit ? "#4caf50" : "#ef5350",
+                life: 1.0
+            };
+            resolveRound(hit, 400, podY, hit ? mission.lesson : `Wrong! ${mission.lesson}`);
+        }
+
+        function getAnglePos(deg) {
+            const rad = (deg * Math.PI) / 180;
+            return {
+                x: CANNON_X + Math.cos(rad) * ARC_RADIUS,
+                y: CANNON_Y - Math.sin(rad) * ARC_RADIUS
+            };
+        }
+
+        function fireAngle(deg) {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'find_angle') return;
+            cannonDeg = deg;
+            const hit = deg === mission.entry.deg;
+            const endPt = getAnglePos(deg);
+            laser = {
+                x1: CANNON_X, y1: CANNON_Y,
+                x2: endPt.x, y2: endPt.y,
+                color: hit ? "#4caf50" : "#ef5350",
+                life: 1.0
+            };
+            resolveRound(hit, endPt.x, endPt.y, hit ? mission.lesson : `Missed at ${deg}°! ${mission.lesson}`);
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (laser) {
+                laser.life -= dt * 3.2;
+                if (laser.life <= 0) laser = null;
+            }
+            if (echoTri) {
+                echoTri.life -= dt;
+                if (echoTri.life <= 0) echoTri = null;
+            }
+
+            if (isPlaying && roundActive && mission) {
+                if (mission.mode === 'find_val') {
+                    podY += podSpeed * dt;
+                    if (podY + 40 >= SHIELD_Y) {
+                        resolveRound(false, 400, SHIELD_Y, `💥 Breach! ${mission.lesson}`);
+                    }
+                } else {
+                    roundTime -= dt;
+                    if (roundTime <= 0) {
+                        resolveRound(false, 400, 175, `⏱️ Time's up! ${mission.lesson}`);
+                    }
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0 || laser || echoTri) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        // Mini geometric right-triangle echo (1:√3:2 or 1:1:√2) so students see WHY!
+        function drawMiniTriangleEcho(deg, alpha) {
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, alpha);
+            const bx = 665, by = 225;
+            const w = deg === 60 ? 55 : (deg === 45 ? 72 : 95);
+            const h = deg === 60 ? 95 : (deg === 45 ? 72 : 55);
+
+            ctx.fillStyle = "rgba(76, 175, 80, 0.16)";
+            ctx.strokeStyle = "#66bb6a";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(bx - w, by);
+            ctx.lineTo(bx, by);
+            ctx.lineTo(bx, by - h);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "900 13px monospace";
+            ctx.textAlign = "center";
+            ctx.fillText(`${deg}°`, bx - w + 24, by - 8);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 12px monospace";
+            if (deg === 45) {
+                ctx.fillText("1", bx - w / 2, by + 15);
+                ctx.fillText("1", bx + 12, by - h / 2);
+                ctx.fillText("√2", bx - w / 2 - 14, by - h / 2 - 6);
+            } else if (deg === 30) {
+                ctx.fillText("√3", bx - w / 2, by + 15);
+                ctx.fillText("1", bx + 12, by - h / 2);
+                ctx.fillText("2", bx - w / 2 - 12, by - h / 2 - 8);
+            } else {
+                ctx.fillText("1", bx - w / 2, by + 15);
+                ctx.fillText("√3", bx + 14, by - h / 2);
+                ctx.fillText("2", bx - w / 2 - 12, by - h / 2 - 8);
+            }
+            ctx.restore();
+        }
+
+        function drawValueBlasterScene() {
+            // Shield line
+            ctx.strokeStyle = "#42a5f5";
+            ctx.lineWidth = 4;
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = "#42a5f5";
+            ctx.beginPath();
+            ctx.moveTo(0, SHIELD_Y);
+            ctx.lineTo(canvas.width, SHIELD_Y);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // 4 Laser Bay turrets along bottom
+            for (let i = 0; i < 4; i++) {
+                const bx = 115 + i * 190;
+                ctx.fillStyle = "#1c2536";
+                ctx.strokeStyle = "#64b5f6";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(bx, canvas.height, 22, Math.PI, 0);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = "#cfd8dc";
+                ctx.font = "bold 11px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText(`BAY ${i + 1}`, bx, canvas.height - 6);
+            }
+
+            // Descending Trig Pod
+            if (roundActive && mission) {
+                const pw = 250, ph = 82;
+                const px = 400 - pw / 2;
+                const py = podY - ph / 2;
+                const danger = Math.max(0, (podY - 48) / (SHIELD_Y - 88));
+
+                ctx.fillStyle = "#172233";
+                ctx.strokeStyle = danger > 0.72 ? "#ef5350" : "#ffd54f";
+                ctx.lineWidth = 3;
+                ctx.shadowBlur = 18;
+                ctx.shadowColor = danger > 0.72 ? "#f44336" : "#ffd54f";
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 16);
+                ctx.fill();
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "900 32px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(mission.prompt, 400, podY);
+            }
+        }
+
+        function drawElevationLockScene() {
+            // Timer strip inside top of canvas
+            const pct = Math.max(0, roundTime / maxRoundTime);
+            ctx.fillStyle = "#263238";
+            ctx.fillRect(460, 290, 290, 12);
+            ctx.fillStyle = pct < 0.3 ? "#ef5350" : "#ffd54f";
+            ctx.fillRect(460, 290, 290 * pct, 12);
+
+            // Protractor quarter-circle guide from cannon!
+            ctx.strokeStyle = "rgba(144, 202, 249, 0.28)";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([6, 6]);
+            ctx.beginPath();
+            ctx.arc(CANNON_X, CANNON_Y, ARC_RADIUS, -Math.PI / 2, 0);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Ground baseline & vertical 90° reference
+            ctx.strokeStyle = "rgba(255,255,255,0.22)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(CANNON_X, CANNON_Y); ctx.lineTo(CANNON_X + ARC_RADIUS + 20, CANNON_Y);
+            ctx.moveTo(CANNON_X, CANNON_Y); ctx.lineTo(CANNON_X, CANNON_Y - ARC_RADIUS - 15);
+            ctx.stroke();
+
+            // 5 Angle Target Beacons at 0°, 30°, 45°, 60°, 90°!
+            [0, 30, 45, 60, 90].forEach(d => {
+                const pt = getAnglePos(d);
+                const revealedAns = !roundActive && d === mission.entry.deg;
+                ctx.fillStyle = revealedAns ? "#4caf50" : "#1c2638";
+                ctx.strokeStyle = revealedAns ? "#a5d6a7" : "#ffd54f";
+                ctx.lineWidth = revealedAns ? 3.5 : 2;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 17, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "900 12px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(`${d}°`, pt.x, pt.y);
+            });
+
+            // Cannon Barrel aimed at cannonDeg
+            const rad = (cannonDeg * Math.PI) / 180;
+            ctx.strokeStyle = "#42a5f5";
+            ctx.lineWidth = 10;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(CANNON_X, CANNON_Y);
+            ctx.lineTo(CANNON_X + Math.cos(rad) * 44, CANNON_Y - Math.sin(rad) * 44);
+            ctx.stroke();
+
+            ctx.fillStyle = "#263238";
+            ctx.strokeStyle = "#ffd54f";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(CANNON_X, CANNON_Y, 22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Mission Command Box on right side
+            ctx.fillStyle = "#162030";
+            ctx.strokeStyle = "#ffd54f";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(450, 90, 310, 155, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#90caf9";
+            ctx.font = "bold 13px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText("🎯 ELEVATION LOCK — FIND θ", 605, 128);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "900 28px monospace";
+            ctx.fillText(mission.prompt, 605, 178);
+
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "bold 13px monospace";
+            ctx.fillText("Select the matching angle below!", 605, 220);
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Starfield
+            stars.forEach(s => {
+                ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            if (mission) {
+                if (mission.mode === 'find_val') drawValueBlasterScene();
+                else drawElevationLockScene();
+            }
+
+            // Laser beam
+            if (laser) {
+                ctx.strokeStyle = laser.color;
+                ctx.globalAlpha = laser.life;
+                ctx.lineWidth = 8 * laser.life;
+                ctx.shadowBlur = 16;
+                ctx.shadowColor = laser.color;
+                ctx.beginPath();
+                ctx.moveTo(laser.x1, laser.y1);
+                ctx.lineTo(laser.x2, laser.y2);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.globalAlpha = 1;
+            }
+
+            // Mini geometric triangle echo on value blaster hits
+            if (echoTri && mission && mission.mode === 'find_val') {
+                drawMiniTriangleEcho(echoTri.deg, echoTri.life);
+            }
+
+            // Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || !roundActive || !mission) return;
+            if (mission.mode === 'find_val') {
+                const idx = ['1', '2', '3', '4'].indexOf(e.key);
+                if (idx !== -1 && mission.options[idx] !== undefined) {
+                    fireValue(mission.options[idx], idx);
+                }
+            } else {
+                const degs = [0, 30, 45, 60, 90];
+                const idx = ['1', '2', '3', '4', '5'].indexOf(e.key);
+                if (idx !== -1) fireAngle(degs[idx]);
+            }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

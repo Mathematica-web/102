@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Surface Area of a Combination of Solids - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.2em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; }
+        .input-box.small { width: 100px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .formula-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
+        .formula-table th, .formula-table td { padding: 15px; border: 1px solid var(--border-main); text-align: center; font-size: 1.1em; line-height: 1.4; }
+        .formula-table th { background: var(--bg-dark); color: var(--text-main); }
+        
+        .slider-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .slider-group { background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--border-main); flex: 1; min-width: 150px; text-align: center; }
+        .slider-group label { display: block; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; margin-top: 10px; }
+
+        .svg-canvas { width: 100%; max-width: 600px; height: auto; background: #fff; border-radius: 10px; border: 2px solid #ddd; margin: 0 auto 20px auto; display: block; }
+        .scene-element { transition: all 0.1s ease-out; }
+        
+        .qa-box { background: var(--bg-light); padding: 20px; border-radius: 15px; margin: 15px 0; border-left: 6px solid var(--btn-main); text-align: left; }
+        .qa-question { font-weight: bold; color: var(--text-main); font-size: 1.1em; margin-bottom: 10px; }
+        .qa-answer { background: white; padding: 15px; border-radius: 8px; display: none; margin-top: 10px; color: #555; line-height: 1.5; }
+        .show-answer-btn { background: var(--btn-main); color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; margin-top: 10px; transition: transform 0.2s; }
+        .show-answer-btn:hover { background: var(--btn-hover); transform: scale(1.05); }
+    </style>
+</head>
+<body class="theme-ch12">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>📦 Surface Area of a Combination of Solids</h1>
+    <p class="subtitle">When shapes merge, their hidden faces disappear!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>The Rule of Hidden Surfaces</h2>
+        <p>In the real world, objects are rarely perfect spheres or simple cylinders; they are <strong>combinations</strong> of basic solids. A crucial rule applies when calculating the Total Surface Area (TSA) of a combined solid:</p>
+        <div style="background: var(--bg-light); padding: 15px; border-radius: 10px; text-align: center; font-weight: bold; color: var(--text-main); margin-bottom: 15px;">
+            TSA of New Solid ≠ Sum of individual TSAs!
+        </div>
+        <p>When two solids are joined together, the surfaces where they touch (their bases) become hidden inside the new solid. You must only calculate the <strong>Curved Surface Area (CSA)</strong> of the visible parts.</p>
+        
+        <table class="formula-table">
+            <tr>
+                <th style="width: 20%;">Solid</th>
+                <th>Curved Surface Area (CSA)</th>
+                <th>Total Surface Area (TSA)</th>
+            </tr>
+            <tr>
+                <td><strong>Cylinder</strong></td>
+                <td class="math-text">2πrh</td>
+                <td class="math-text">2πr(r + h)</td>
+            </tr>
+            <tr>
+                <td><strong>Cone</strong></td>
+                <td class="math-text">πrl <br><span style="font-size: 0.7em; color: #666;">(where l = √(r² + h²))</span></td>
+                <td class="math-text">πr(r + l)</td>
+            </tr>
+            <tr>
+                <td><strong>Hemisphere</strong></td>
+                <td class="math-text">2πr²</td>
+                <td class="math-text">3πr²</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE CAPSULE -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">💊 1. The Capsule Combiner</h2>
+        <p style="text-align: center; color: #666;">A capsule is formed by joining two hemispheres to the ends of a cylinder. Notice that the flat circular bases of the cylinder and hemispheres are completely hidden!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>Radius (r) = <span id="lbl-cap-r">14</span> mm</label>
+                    <input type="range" id="sim1-r" min="5" max="30" value="14" step="1" oninput="updateCapsule()">
+                </div>
+                <div class="slider-group">
+                    <label>Cylinder Length (h) = <span id="lbl-cap-h">40</span> mm</label>
+                    <input type="range" id="sim1-h" min="10" max="80" value="40" step="1" oninput="updateCapsule()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 600 300">
+                <!-- Dimensions -->
+                <line id="cap-dim-tot" class="scene-element" x1="0" y1="50" x2="0" y2="50" stroke="#333" stroke-width="2" />
+                <line id="cap-dim-l1" class="scene-element" x1="0" y1="40" x2="0" y2="60" stroke="#333" stroke-width="2" />
+                <line id="cap-dim-l2" class="scene-element" x1="0" y1="40" x2="0" y2="60" stroke="#333" stroke-width="2" />
+                <text id="txt-cap-tot" class="scene-element" x="300" y="40" font-weight="bold" fill="#333" text-anchor="middle">Total Length = 68 mm</text>
+
+                <!-- Cylinder Body -->
+                <rect id="cap-cyl" class="scene-element" x="200" y="100" width="200" height="100" fill="var(--bg-light)" stroke="var(--btn-main)" stroke-width="3" />
+                
+                <!-- Hidden Bases (Dashed) -->
+                <line id="cap-dash-1" class="scene-element" x1="200" y1="100" x2="200" y2="200" stroke="#888" stroke-width="2" stroke-dasharray="6,4" />
+                <line id="cap-dash-2" class="scene-element" x1="400" y1="100" x2="400" y2="200" stroke="#888" stroke-width="2" stroke-dasharray="6,4" />
+
+                <!-- Left Hemisphere -->
+                <path id="cap-hemi-l" class="scene-element" d="" fill="var(--bg-dark)" stroke="var(--btn-main)" stroke-width="3" />
+                <!-- Right Hemisphere -->
+                <path id="cap-hemi-r" class="scene-element" d="" fill="var(--bg-dark)" stroke="var(--btn-main)" stroke-width="3" />
+
+                <!-- Radius Label -->
+                <line id="cap-rad-line" class="scene-element" x1="400" y1="150" x2="400" y2="100" stroke="#c62828" stroke-width="2" />
+                <text id="txt-cap-r" class="scene-element" x="410" y="130" font-weight="bold" fill="#c62828">r</text>
+                
+                <!-- Cylinder Height Label -->
+                <text id="txt-cap-h" class="scene-element" x="300" y="155" font-weight="bold" fill="var(--text-main)" text-anchor="middle">h = 40</text>
+            </svg>
+
+            <div class="step-box">
+                <strong style="font-size: 1.1em;">Surface Area Breakdown (Using π = 22/7):</strong><br><br>
+                1. <strong>CSA of Cylinder:</strong> 2πrh = 2 × (22/7) × <span id="math-cap-r1">14</span> × <span id="math-cap-h">40</span> = <strong><span id="math-cap-csa">3520</span> mm²</strong><br><br>
+                2. <strong>CSA of Two Hemispheres:</strong> 2 × (2πr²) = 4πr² = 4 × (22/7) × <span id="math-cap-r2">14</span>² = <strong><span id="math-cap-hemi">2464</span> mm²</strong><br><br>
+                <div style="border-top: 2px dashed #ccc; margin: 10px 0;"></div>
+                <span class="math-text">Total Surface Area = <span id="math-cap-tot" style="color: var(--btn-main);">5984.00 mm²</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: THE TOY (CONE ON HEMISPHERE) -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🎪 2. The Mounted Toy Visualizer</h2>
+        <p style="text-align: center; color: #666;">A wooden toy is made by mounting a cone directly onto a hemisphere of the same radius. Watch how the slant height of the cone (l) automatically recalculates as dimensions change.</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>Radius (r) = <span id="lbl-toy-r">3.5</span> cm</label>
+                    <input type="range" id="sim2-r" min="1" max="10" value="3.5" step="0.5" oninput="updateToy()">
+                </div>
+                <div class="slider-group">
+                    <label>Cone Height (h) = <span id="lbl-toy-h">12</span> cm</label>
+                    <input type="range" id="sim2-h" min="5" max="25" value="12" step="1" oninput="updateToy()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 400 450" style="max-width: 400px;">
+                <!-- Cone -->
+                <polygon id="toy-cone" class="scene-element" points="" fill="var(--bg-light)" stroke="var(--btn-main)" stroke-width="3" />
+                
+                <!-- Hemisphere (Bottom) -->
+                <path id="toy-hemi" class="scene-element" d="" fill="var(--bg-dark)" stroke="var(--btn-main)" stroke-width="3" />
+                
+                <!-- Hidden Base -->
+                <line id="toy-base" class="scene-element" x1="0" y1="0" x2="0" y2="0" stroke="#888" stroke-width="2" stroke-dasharray="6,4" />
+
+                <!-- Height Line -->
+                <line id="toy-h-line" class="scene-element" x1="200" y1="0" x2="200" y2="0" stroke="#333" stroke-width="2" stroke-dasharray="4,4" />
+                <text id="txt-toy-h" class="scene-element" x="210" y="0" font-weight="bold" fill="#333">h</text>
+
+                <!-- Slant Height Label -->
+                <text id="txt-toy-l" class="scene-element" x="0" y="0" font-weight="bold" fill="var(--btn-main)">l = ?</text>
+            </svg>
+
+            <div class="step-box">
+                <strong style="font-size: 1.1em;">Surface Area Breakdown (Using π = 22/7):</strong><br><br>
+                1. <strong>Find Slant Height (l):</strong> √(r² + h²) = √(<span id="math-toy-r1">3.5</span>² + <span id="math-toy-h">12</span>²) = <strong><span id="math-toy-l">12.50</span> cm</strong><br><br>
+                2. <strong>CSA of Cone:</strong> πrl = (22/7) × <span id="math-toy-r2">3.5</span> × <span id="math-toy-l2">12.50</span> = <strong><span id="math-toy-cone">137.50</span> cm²</strong><br><br>
+                3. <strong>CSA of Hemisphere:</strong> 2πr² = 2 × (22/7) × <span id="math-toy-r3">3.5</span>² = <strong><span id="math-toy-hemi">77.00</span> cm²</strong><br><br>
+                <div style="border-top: 2px dashed #ccc; margin: 10px 0;"></div>
+                <span class="math-text">Total Area of Toy = <span id="math-toy-tot" style="color: var(--btn-main);">214.50 cm²</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: A decorative block is made of two solids — a cube and a hemisphere. The base of the block is a cube with edge 5 cm, and the hemisphere fixed on the top has a diameter of 4.2 cm. Find the total surface area of the block. (Take π = 22/7)</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Step 1: Understand the visible surfaces.</strong><br>
+                TSA of block = (TSA of Cube) - (Base Area of Hemisphere) + (CSA of Hemisphere).<br>
+                We subtract the base area of the hemisphere because that part of the cube is covered and hidden!<br><br>
+                <strong>Step 2: Calculate Cube Area.</strong><br>
+                TSA of Cube = 6a² = 6 × (5)² = 150 cm².<br><br>
+                <strong>Step 3: Calculate Hemisphere adjustments.</strong><br>
+                Radius r = 4.2 / 2 = 2.1 cm.<br>
+                Net addition to area = CSA of Hemi - Base Area = 2πr² - πr² = <strong>+πr²</strong>.<br>
+                πr² = (22/7) × 2.1 × 2.1 = 13.86 cm².<br><br>
+                <strong>Step 4: Final Total.</strong><br>
+                Total Area = 150 + 13.86 = <strong>163.86 cm²</strong>.
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: Why do we not use the Total Surface Area (TSA) formula for the individual shapes when calculating the surface area of a combined solid?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                When solids are joined together, the faces where they connect (like the flat circular base of a cone sitting on a cylinder) are stuck together and become <strong>internal</strong>. They are no longer part of the "surface" exposed to the outside. Using the TSA formulas for the individual shapes would mistakenly count these hidden, overlapping bases twice!
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="../chapters/chapter12.html" class="nav-btn">📑 Chapter Index</a>
+		<a href="../minigames/m12_1.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+		<a href="topic12_2.html" class="nav-btn">Next Topic ➡️</a>
+    </div>
+
+    <script>
+        // --- LOGIC 1: THE CAPSULE ---
+        function updateCapsule() {
+            let r = parseInt(document.getElementById('sim1-r').value);
+            let h = parseInt(document.getElementById('sim1-h').value);
+            
+            document.getElementById('lbl-cap-r').textContent = r;
+            document.getElementById('lbl-cap-h').textContent = h;
+
+            // Math (Using 22/7 approximation as standard in Indian curriculum)
+            let pi = 22 / 7;
+            let csa_cyl = 2 * pi * r * h;
+            let csa_hemis = 4 * pi * r * r;
+            let total = csa_cyl + csa_hemis;
+
+            document.getElementById('txt-cap-tot').textContent = `Total Length = ${h + 2*r} mm`;
+            
+            document.getElementById('math-cap-r1').textContent = r;
+            document.getElementById('math-cap-h').textContent = h;
+            document.getElementById('math-cap-r2').textContent = r;
+            
+            document.getElementById('math-cap-csa').textContent = csa_cyl.toFixed(2);
+            document.getElementById('math-cap-hemi').textContent = csa_hemis.toFixed(2);
+            document.getElementById('math-cap-tot').textContent = total.toFixed(2) + " mm²";
+
+            // Visual Mapping
+            let cx = 300, cy = 150;
+            let scale = 4; // pixels per mm
+            let svgH = h * scale;
+            let svgR = r * scale;
+
+            let cylX = cx - svgH / 2;
+            let cylY = cy - svgR;
+
+            // Update Cylinder
+            document.getElementById('cap-cyl').setAttribute('x', cylX);
+            document.getElementById('cap-cyl').setAttribute('y', cylY);
+            document.getElementById('cap-cyl').setAttribute('width', svgH);
+            document.getElementById('cap-cyl').setAttribute('height', svgR * 2);
+
+            // Update Hidden Dashes
+            document.getElementById('cap-dash-1').setAttribute('x1', cylX);
+            document.getElementById('cap-dash-1').setAttribute('x2', cylX);
+            document.getElementById('cap-dash-1').setAttribute('y1', cylY);
+            document.getElementById('cap-dash-1').setAttribute('y2', cylY + 2*svgR);
+            
+            document.getElementById('cap-dash-2').setAttribute('x1', cylX + svgH);
+            document.getElementById('cap-dash-2').setAttribute('x2', cylX + svgH);
+            document.getElementById('cap-dash-2').setAttribute('y1', cylY);
+            document.getElementById('cap-dash-2').setAttribute('y2', cylY + 2*svgR);
+
+            // Update Hemispheres
+            let pathL = `M ${cylX},${cylY} A ${svgR},${svgR} 0 0,0 ${cylX},${cylY + 2*svgR}`;
+            let pathR = `M ${cylX + svgH},${cylY} A ${svgR},${svgR} 0 0,1 ${cylX + svgH},${cylY + 2*svgR}`;
+            
+            document.getElementById('cap-hemi-l').setAttribute('d', pathL);
+            document.getElementById('cap-hemi-r').setAttribute('d', pathR);
+
+            // Labels
+            document.getElementById('cap-rad-line').setAttribute('x1', cylX + svgH);
+            document.getElementById('cap-rad-line').setAttribute('x2', cylX + svgH);
+            document.getElementById('cap-rad-line').setAttribute('y1', cy);
+            document.getElementById('cap-rad-line').setAttribute('y2', cylY);
+            document.getElementById('txt-cap-r').setAttribute('x', cylX + svgH + 10);
+            document.getElementById('txt-cap-r').setAttribute('y', cy - svgR/2 + 5);
+            
+            document.getElementById('txt-cap-h').textContent = "h = " + h;
+
+            // Dimensions
+            let dimY = cy + svgR + 30;
+            document.getElementById('cap-dim-tot').setAttribute('x1', cylX - svgR);
+            document.getElementById('cap-dim-tot').setAttribute('x2', cylX + svgH + svgR);
+            document.getElementById('cap-dim-tot').setAttribute('y1', dimY);
+            document.getElementById('cap-dim-tot').setAttribute('y2', dimY);
+            
+            document.getElementById('cap-dim-l1').setAttribute('x1', cylX - svgR);
+            document.getElementById('cap-dim-l1').setAttribute('x2', cylX - svgR);
+            document.getElementById('cap-dim-l1').setAttribute('y1', dimY - 10);
+            document.getElementById('cap-dim-l1').setAttribute('y2', dimY + 10);
+            
+            document.getElementById('cap-dim-l2').setAttribute('x1', cylX + svgH + svgR);
+            document.getElementById('cap-dim-l2').setAttribute('x2', cylX + svgH + svgR);
+            document.getElementById('cap-dim-l2').setAttribute('y1', dimY - 10);
+            document.getElementById('cap-dim-l2').setAttribute('y2', dimY + 10);
+            
+            document.getElementById('txt-cap-tot').setAttribute('y', dimY - 10);
+        }
+
+        // --- LOGIC 2: THE MOUNTED TOY ---
+        function updateToy() {
+            let r = parseFloat(document.getElementById('sim2-r').value);
+            let h = parseFloat(document.getElementById('sim2-h').value);
+            
+            document.getElementById('lbl-toy-r').textContent = r.toFixed(1);
+            document.getElementById('lbl-toy-h').textContent = h;
+
+            // Math
+            let l = Math.sqrt(r*r + h*h);
+            let pi = 22 / 7;
+            let csa_cone = pi * r * l;
+            let csa_hemi = 2 * pi * r * r;
+            let total = csa_cone + csa_hemi;
+
+            document.getElementById('math-toy-r1').textContent = r.toFixed(1);
+            document.getElementById('math-toy-h').textContent = h;
+            document.getElementById('math-toy-l').textContent = l.toFixed(2);
+            document.getElementById('math-toy-r2').textContent = r.toFixed(1);
+            document.getElementById('math-toy-l2').textContent = l.toFixed(2);
+            document.getElementById('math-toy-r3').textContent = r.toFixed(1);
+
+            document.getElementById('math-toy-cone').textContent = csa_cone.toFixed(2);
+            document.getElementById('math-toy-hemi').textContent = csa_hemi.toFixed(2);
+            document.getElementById('math-toy-tot').textContent = total.toFixed(2) + " cm²";
+
+            // Visual Mapping
+            let cx = 200, cy = 250; // Joint Base Center
+            let scale = 10; // pixels per cm
+            let svgR = r * scale;
+            let svgH = h * scale;
+
+            // Cone points
+            let topY = cy - svgH;
+            let pLeft = `${cx - svgR},${cy}`;
+            let pRight = `${cx + svgR},${cy}`;
+            let pTop = `${cx},${topY}`;
+            document.getElementById('toy-cone').setAttribute('points', `${pLeft} ${pRight} ${pTop}`);
+
+            // Hemisphere path
+            let hemiPath = `M ${cx - svgR},${cy} A ${svgR},${svgR} 0 0,0 ${cx + svgR},${cy}`;
+            document.getElementById('toy-hemi').setAttribute('d', hemiPath);
+
+            // Hidden Base
+            document.getElementById('toy-base').setAttribute('x1', cx - svgR);
+            document.getElementById('toy-base').setAttribute('x2', cx + svgR);
+            document.getElementById('toy-base').setAttribute('y1', cy);
+            document.getElementById('toy-base').setAttribute('y2', cy);
+
+            // Height Line
+            document.getElementById('toy-h-line').setAttribute('x1', cx);
+            document.getElementById('toy-h-line').setAttribute('x2', cx);
+            document.getElementById('toy-h-line').setAttribute('y1', cy);
+            document.getElementById('toy-h-line').setAttribute('y2', topY);
+            document.getElementById('txt-toy-h').setAttribute('x', cx + 10);
+            document.getElementById('txt-toy-h').setAttribute('y', cy - svgH/2 + 5);
+
+            // Slant Label
+            document.getElementById('txt-toy-l').textContent = `l = ${l.toFixed(1)}`;
+            document.getElementById('txt-toy-l').setAttribute('x', cx + svgR/2 + 10);
+            document.getElementById('txt-toy-l').setAttribute('y', cy - svgH/2 - 10);
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer Step-by-Step';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        // Init
+        window.onload = function() {
+            updateCapsule();
+            updateToy();
+        };
+    </script>
+</body>
+</html>

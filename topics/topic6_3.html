@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criteria for Similarity - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; width: auto; min-width: 150px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        .comparison-table th, .comparison-table td { padding: 15px; border: 2px solid var(--border-main); text-align: left; font-size: 1.05em; line-height: 1.4; }
+        .comparison-table th { background: var(--btn-main); color: white; text-align: center; }
+
+        .slider-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .slider-group { background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--border-main); flex: 1; min-width: 120px; text-align: center; }
+        .slider-group label { display: block; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        .svg-canvas { width: 100%; max-width: 750px; height: auto; background: #fff; border-radius: 10px; border: 2px solid #ddd; margin: 0 auto 20px auto; display: block; }
+        
+        .triangle-fixed { fill: rgba(33, 150, 243, 0.15); stroke: #2196f3; stroke-width: 2; }
+        .triangle-dynamic { fill: rgba(76, 175, 80, 0.25); stroke: #4caf50; stroke-width: 2.5; transition: all 0.1s ease-out; }
+        
+        .formula-card { background: var(--bg-light); padding: 20px; border-radius: 10px; border: 2px dashed var(--btn-main); text-align: center; margin: 20px 0; }
+        .formula-card h3 { color: var(--text-main); margin-top: 0; }
+        
+        .hide-element { display: none; }
+    </style>
+</head>
+<body class="theme-ch6">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>📐 Criteria for Similarity of Triangles</h1>
+    <p class="subtitle">Proving triangles share the same shape using angle and side shortcuts!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>The Three Golden Criteria</h2>
+        <p>Just like we have shortcut rules for triangle congruence, mathematicians have established shortcut criteria for triangle similarity. If two triangles satisfy any of these three conditions, they are guaranteed to be similar (~).</p>
+        
+        <table class="comparison-table">
+            <tr>
+                <th>Criterion</th>
+                <th>What it Means</th>
+                <th>Key Condition</th>
+            </tr>
+            <tr>
+                <td><strong>1. AAA / AA (Angle-Angle)</strong></td>
+                <td>Angle-Angle-Angle</td>
+                <td>If all three corresponding angles of two triangles are equal, their corresponding sides are automatically proportional. (Matching just <strong>two angles</strong> is enough!).</td>
+            </tr>
+            <tr>
+                <td><strong>2. SSS (Side-Side-Side)</strong></td>
+                <td>Side-Side-Side</td>
+                <td>If the three sides of one triangle are in the <strong>same proportion</strong> to the three sides of another triangle, their corresponding angles are equal.</td>
+            </tr>
+            <tr>
+                <td><strong>3. SAS (Side-Angle-Side)</strong></td>
+                <td>Side-Angle-Side</td>
+                <td>If one angle of a triangle equals one angle of another, and the sides including these angles are in the <strong>same ratio</strong>, the triangles are similar.</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE AAA / AA SIMULATOR -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">📐 1. The AA (Angle-Angle) Simulator</h2>
+        <p style="text-align: center; color: #666;">Adjust Angle A and Angle B. Notice how both triangles physically morph to match the exact angles, while the second triangle remains a perfect scaled copy of the first!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>Angle A: <span id="lbl-ang-a">60</span>°</label>
+                    <input type="range" id="sim1-a" min="30" max="75" value="60" step="1" oninput="updateAA()">
+                </div>
+                <div class="slider-group">
+                    <label>Angle B: <span id="lbl-ang-b">50</span>°</label>
+                    <input type="range" id="sim1-b" min="30" max="75" value="50" step="1" oninput="updateAA()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 750 320">
+                <!-- Triangle 1 (Standard Shape) -->
+                <polygon id="poly-aa-1" points="70,280 230,280 130,100" class="triangle-fixed"/>
+                <text id="lbl-aa1-base" x="150" y="305" font-weight="bold" fill="#1565c0" text-anchor="middle">Base = 160</text>
+                <text id="txt-a" x="70" y="295" font-weight="bold" fill="#1565c0" text-anchor="middle">A (60°)</text>
+                <text id="txt-b" x="230" y="295" font-weight="bold" fill="#1565c0" text-anchor="middle">B (50°)</text>
+                <text id="txt-c" x="130" y="90" font-weight="bold" fill="#1565c0" text-anchor="middle">C (70°)</text>
+
+                <!-- Triangle 2 (Scaled 1.3x) -->
+                <polygon id="poly-aa-2" points="380,280 588,280 458,46" class="triangle-dynamic"/>
+                <text id="lbl-aa2-base" x="484" y="305" font-weight="bold" fill="#2e7d32" text-anchor="middle">Base = 208</text>
+                <text id="txt-p" x="380" y="295" font-weight="bold" fill="#2e7d32" text-anchor="middle">P (60°)</text>
+                <text id="txt-q" x="588" y="295" font-weight="bold" fill="#2e7d32" text-anchor="middle">Q (50°)</text>
+                <text id="txt-r" x="458" y="36" font-weight="bold" fill="#2e7d32" text-anchor="middle">R (70°)</text>
+            </svg>
+
+            <div class="step-box" style="border-color: #4caf50; background: #e8f5e9; color: #1b5e20;">
+                <strong>AA Criterion Verified:</strong> All three corresponding angles are equal, guaranteeing that the triangles are exactly <strong>Similar (~)</strong>!
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: SSS SIMILARITY CHECKER WITH DIAGRAMS -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">📏 2. The SSS Proportionality Checker</h2>
+        <p style="text-align: center; color: #666;">Test whether two triangles are similar using side lengths. Triangle ABC is drawn accurately as a 3-4-5 right triangle. Adjust Triangle PQR to see if it matches the shape perfectly!</p>
+
+        <div class="interactive-container">
+            <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 20px;">
+                <div style="background: #e3f2fd; padding: 15px; border-radius: 10px; border: 2px solid #2196f3; text-align: center;">
+                    <strong style="color: #1565c0;">Triangle ABC (Fixed)</strong><br>
+                    AB = 3, BC = 4, CA = 5
+                </div>
+                <div style="background: #e8f5e9; padding: 15px; border-radius: 10px; border: 2px solid #4caf50; text-align: center;">
+                    <strong style="color: #2e7d32;">Triangle PQR (Dynamic)</strong><br>
+                    PQ = <span id="val-pq">6</span>, QR = <span id="val-qr">8</span>, RP = <span id="val-rp">10</span>
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 750 260">
+                <!-- Triangle ABC Drawing (Accurate 3-4-5 Right Triangle) -->
+                <polygon points="80,210 200,210 80,120" fill="rgba(33, 150, 243, 0.15)" stroke="#2196f3" stroke-width="2"/>
+                <text x="140" y="235" font-weight="bold" fill="#1565c0" text-anchor="middle">BC = 4</text>
+                <text x="70" y="165" font-weight="bold" fill="#1565c0" text-anchor="end">AB = 3</text>
+                <text x="155" y="155" font-weight="bold" fill="#1565c0" text-anchor="start">CA = 5</text>
+                
+                <text x="80" y="105" font-weight="bold" fill="#1565c0" text-anchor="middle">A</text>
+                <text x="60" y="225" font-weight="bold" fill="#1565c0" text-anchor="middle">B</text>
+                <text x="220" y="225" font-weight="bold" fill="#1565c0" text-anchor="middle">C</text>
+
+                <!-- Error Message for impossible geometry -->
+                <text id="lbl-sss-err" x="510" y="150" font-weight="bold" fill="#f44336" text-anchor="middle" font-size="18px" style="display:none;">Invalid Sides!</text>
+
+                <!-- Triangle PQR Dynamic Drawing -->
+                <g id="grp-pqr">
+                    <polygon id="poly-sss-2" points="420,210 508,210 420,144" fill="rgba(76, 175, 80, 0.25)" stroke="#4caf50" stroke-width="2.5"/>
+                    <text id="lbl-sss-qr" x="464" y="235" font-weight="bold" fill="#2e7d32" text-anchor="middle">QR = 8</text>
+                    <text id="lbl-sss-rp" x="480" y="155" font-weight="bold" fill="#2e7d32" text-anchor="start">RP = 10</text>
+                    <text id="lbl-sss-pq" x="410" y="155" font-weight="bold" fill="#2e7d32" text-anchor="end">PQ = 6</text>
+                    
+                    <text id="txt-sss-p" x="420" y="130" font-weight="bold" fill="#2e7d32" text-anchor="middle">P</text>
+                    <text id="txt-sss-q" x="400" y="225" font-weight="bold" fill="#2e7d32" text-anchor="middle">Q</text>
+                    <text id="txt-sss-r" x="520" y="225" font-weight="bold" fill="#2e7d32" text-anchor="middle">R</text>
+                </g>
+            </svg>
+
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>PQ: <span id="lbl-pqa">6</span></label>
+                    <input type="range" id="sim2-s1" min="3" max="15" value="6" step="1" oninput="updateSSS()">
+                </div>
+                <div class="slider-group">
+                    <label>QR: <span id="lbl-qra">8</span></label>
+                    <input type="range" id="sim2-s2" min="4" max="20" value="8" step="1" oninput="updateSSS()">
+                </div>
+                <div class="slider-group">
+                    <label>RP: <span id="lbl-rpa">10</span></label>
+                    <input type="range" id="sim2-s3" min="5" max="25" value="10" step="1" oninput="updateSSS()">
+                </div>
+            </div>
+
+            <div class="formula-card">
+                <h3>Corresponding Side Ratios</h3>
+                <div style="font-size: 1.2em; font-weight: bold; color: var(--text-main);">
+                    PQ / AB = <span id="ratio-1" style="color: #2196f3;">6 / 3 = 2.00</span> &nbsp;|&nbsp; 
+                    QR / BC = <span id="ratio-2" style="color: #2196f3;">8 / 4 = 2.00</span> &nbsp;|&nbsp; 
+                    RP / CA = <span id="ratio-3" style="color: #2196f3;">10 / 5 = 2.00</span>
+                </div>
+            </div>
+
+            <div id="sss-verdict" class="step-box" style="text-align: center; font-size: 1.1em;">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 3: SAS SIMILARITY SIMULATOR -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">⚡ 3. The SAS Similarity Simulator</h2>
+        <p style="text-align: center; color: #666;">In SAS similarity, one angle must be equal, and the two sides containing that angle must be proportional. Adjust the included angle and the scale factor to watch the geometric relationship update in real-time!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>Included Angle: <span id="lbl-sas-ang">65</span>°</label>
+                    <input type="range" id="sim3-ang" min="30" max="120" value="65" step="1" oninput="updateSAS()">
+                </div>
+                <div class="slider-group">
+                    <label>Scale Factor (k): <span id="lbl-sas-k">1.5</span>x</label>
+                    <input type="range" id="sim3-k" min="0.5" max="2.0" value="1.5" step="0.1" oninput="updateSAS()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 750 260">
+                <!-- Triangle 1 (Fixed Sides, Dynamic Angle) -->
+                <polygon id="poly-sas-1" points="80,210 230,210 130,100" fill="rgba(33, 150, 243, 0.15)" stroke="#2196f3" stroke-width="2"/>
+                <text x="155" y="230" font-weight="bold" fill="#1565c0" text-anchor="middle">Side = 5</text>
+                <text id="lbl-sas-f1" x="80" y="160" font-weight="bold" fill="#1565c0">Side = 4</text>
+                <text id="txt-sas-fixed-ang" x="80" y="230" font-weight="bold" fill="#1565c0" text-anchor="middle">Angle (65°)</text>
+
+                <!-- Triangle 2 (Scaled Sides, Dynamic Angle) -->
+                <polygon id="poly-sas-2" points="400,210 625,210 480,95" fill="rgba(255, 152, 0, 0.2)" stroke="#ff9800" stroke-width="2.5"/>
+                <text id="lbl-sas-s2" x="512" y="230" font-weight="bold" fill="#e65100" text-anchor="middle">Side = 7.5</text>
+                <text id="lbl-sas-s1" x="385" y="160" font-weight="bold" fill="#e65100" text-anchor="end">Side = 6.0</text>
+                <text id="txt-sas-dyn-ang" x="400" y="230" font-weight="bold" fill="#e65100" text-anchor="middle">Angle (65°)</text>
+            </svg>
+
+            <div class="step-box" style="border-color: #ff9800; background: #fff3e0; color: #e65100;">
+                <strong>SAS Criterion Verified:</strong> The included angle is locked at <span id="verdict-ang">65</span>°, and the two bounding sides are in exact proportion (<span id="verdict-k">1.5</span>x). By the <strong>SAS Similarity Theorem</strong>, these triangles are similar!
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: Can two triangles be similar if their corresponding angles are equal, but their sides are different lengths?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Yes!</strong> That is the entire definition of similarity (AA criterion). Equal angles guarantee the exact same shape, while the difference in side lengths simply means a different scale factor (zoom level).
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: In triangles ABC and DEF, if AB/DE = BC/EF = CA/FD, which criterion proves they are similar?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                This is the <strong>SSS (Side-Side-Side) Similarity Criterion</strong>. When all three pairs of corresponding sides are in the same proportion, the triangles are similar.
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q3: Why is matching just TWO angles (AA) enough to prove similarity instead of all three (AAA)?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans3')">Show Answer</button>
+            <div class="qa-answer" id="ans3">
+                Because of the <strong>Angle Sum Property</strong>! The three angles of any triangle always add up to exactly 180°. If two angles are equal, the third angle is mathematically forced to be equal as well.
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="topic6_2.html" class="nav-btn chapter-btn">⬅️ Prev Topic</a>
+        <a href="../chapters/chapter6.html" class="nav-btn">📑 Chapter Index</a>
+		<a href="../minigames/m6_3.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="../chapters/chapter7.html" class="nav-btn">Next Chapter ➡️</a>
+    </div>
+
+    <script>
+        // --- LOGIC 1: AA SIMULATOR ---
+        function updateAA() {
+            let angA = parseInt(document.getElementById('sim1-a').value);
+            let angB = parseInt(document.getElementById('sim1-b').value);
+            let angC = 180 - (angA + angB);
+
+            if (angC <= 0) return;
+
+            document.getElementById('lbl-ang-a').textContent = angA;
+            document.getElementById('lbl-ang-b').textContent = angB;
+            
+            document.getElementById('txt-a').textContent = `A (${angA}°)`;
+            document.getElementById('txt-b').textContent = `B (${angB}°)`;
+            document.getElementById('txt-c').textContent = `C (${angC}°)`;
+
+            document.getElementById('txt-p').textContent = `P (${angA}°)`;
+            document.getElementById('txt-q').textContent = `Q (${angB}°)`;
+            document.getElementById('txt-r').textContent = `R (${angC}°)`;
+
+            // Mathematical calculation of vertex positions
+            let radA = angA * Math.PI / 180;
+            let radB = angB * Math.PI / 180;
+            let radC = angC * Math.PI / 180;
+
+            // BASE 1 Fixed Length
+            let base1 = 160; 
+            let sideC1 = base1 * Math.sin(radB) / Math.sin(radC); // Law of Sines
+            
+            let cx1 = 70 + sideC1 * Math.cos(radA);
+            let cy1 = 280 - sideC1 * Math.sin(radA);
+
+            // Update Triangle 1 Polygon
+            document.getElementById('poly-aa-1').setAttribute('points', `70,280 ${70+base1},280 ${cx1},${cy1}`);
+            
+            // Text alignment for Triangle 1
+            document.getElementById('txt-a').setAttribute('x', 70);
+            document.getElementById('txt-b').setAttribute('x', 70+base1);
+            document.getElementById('txt-c').setAttribute('x', cx1);
+            document.getElementById('txt-c').setAttribute('y', cy1 - 15);
+            document.getElementById('lbl-aa1-base').setAttribute('x', 70 + base1/2);
+
+            // Triangle 2 properties (Scaled by k = 1.3)
+            let k = 1.3;
+            let base2 = base1 * k;
+            let sideC2 = sideC1 * k;
+            
+            let offset_x = 420;
+            let cx2 = offset_x + sideC2 * Math.cos(radA);
+            let cy2 = 280 - sideC2 * Math.sin(radA);
+
+            // Update Triangle 2 Polygon
+            document.getElementById('poly-aa-2').setAttribute('points', `${offset_x},280 ${offset_x+base2},280 ${cx2},${cy2}`);
+            
+            // Text alignment for Triangle 2
+            document.getElementById('txt-p').setAttribute('x', offset_x);
+            document.getElementById('txt-q').setAttribute('x', offset_x+base2);
+            document.getElementById('txt-r').setAttribute('x', cx2);
+            document.getElementById('txt-r').setAttribute('y', cy2 - 15);
+            document.getElementById('lbl-aa2-base').setAttribute('x', offset_x + base2/2);
+            document.getElementById('lbl-aa2-base').textContent = `Base = ${base2.toFixed(0)}`;
+        }
+
+        // --- LOGIC 2: SSS SIMILARITY CHECKER ---
+        function updateSSS() {
+            let s1 = parseFloat(document.getElementById('sim2-s1').value); // PQ
+            let s2 = parseFloat(document.getElementById('sim2-s2').value); // QR
+            let s3 = parseFloat(document.getElementById('sim2-s3').value); // RP
+
+            document.getElementById('lbl-pqa').textContent = s1;
+            document.getElementById('lbl-qra').textContent = s2;
+            document.getElementById('lbl-rpa').textContent = s3;
+
+            document.getElementById('val-pq').textContent = s1;
+            document.getElementById('val-qr').textContent = s2;
+            document.getElementById('val-rp').textContent = s3;
+
+            let r1 = s1 / 3;
+            let r2 = s2 / 4;
+            let r3 = s3 / 5;
+
+            document.getElementById('ratio-1').innerHTML = `${s1} / 3 = ${r1.toFixed(2)}`;
+            document.getElementById('ratio-2').innerHTML = `${s2} / 4 = ${r2.toFixed(2)}`;
+            document.getElementById('ratio-3').innerHTML = `${s3} / 5 = ${r3.toFixed(2)}`;
+
+            let verdictBox = document.getElementById('sss-verdict');
+            let grpPQR = document.getElementById('grp-pqr');
+            let errLbl = document.getElementById('lbl-sss-err');
+
+            // Triangle Inequality Check
+            if (s1 + s2 <= s3 || s1 + s3 <= s2 || s2 + s3 <= s1) {
+                // Invalid Triangle
+                grpPQR.style.display = 'none';
+                errLbl.style.display = 'block';
+                verdictBox.style.borderColor = "#f44336";
+                verdictBox.style.background = "#ffebee";
+                verdictBox.style.color = "#b71c1c";
+                verdictBox.innerHTML = `<strong>Error!</strong> Those side lengths violate the <strong>Triangle Inequality Theorem</strong> (${s1} + ${s2} is not greater than ${s3}). It is physically impossible to draw this shape.`;
+                return;
+            }
+
+            // Valid Triangle - Render it
+            grpPQR.style.display = 'inline';
+            errLbl.style.display = 'none';
+
+            let scale = 11; 
+            let baseQR = s2 * scale;
+            let qx = 420;
+            let qy = 210;
+            let rx = qx + baseQR;
+            let ry = 210;
+
+            // Find P intersection relative to Q using law of cosines geometric equivalent
+            let px_rel = (s1*s1 + s2*s2 - s3*s3) / (2 * s2);
+            let py_rel = Math.sqrt(Math.abs(s1*s1 - px_rel*px_rel));
+
+            let px = qx + px_rel * scale;
+            let py = qy - py_rel * scale;
+
+            document.getElementById('poly-sss-2').setAttribute('points', `${qx},${qy} ${rx},${ry} ${px},${py}`);
+            
+            // Labels placement
+            document.getElementById('lbl-sss-qr').setAttribute('x', qx + baseQR/2);
+            document.getElementById('lbl-sss-qr').textContent = `QR = ${s2}`;
+
+            document.getElementById('lbl-sss-pq').setAttribute('x', qx + (px_rel * scale)/2 - 10);
+            document.getElementById('lbl-sss-pq').setAttribute('y', qy - (py_rel * scale)/2 - 5);
+            document.getElementById('lbl-sss-pq').textContent = `PQ = ${s1}`;
+
+            document.getElementById('lbl-sss-rp').setAttribute('x', px + ((rx - px)/2) + 10);
+            document.getElementById('lbl-sss-rp').setAttribute('y', qy - (py_rel * scale)/2 - 5);
+            document.getElementById('lbl-sss-rp').textContent = `RP = ${s3}`;
+            
+            document.getElementById('txt-sss-p').setAttribute('x', px);
+            document.getElementById('txt-sss-p').setAttribute('y', py - 15);
+            document.getElementById('txt-sss-q').setAttribute('x', qx - 20);
+            document.getElementById('txt-sss-q').setAttribute('y', qy + 5);
+            document.getElementById('txt-sss-r').setAttribute('x', rx + 20);
+            document.getElementById('txt-sss-r').setAttribute('y', ry + 5);
+
+            let epsilon = 0.001;
+            if (Math.abs(r1 - r2) < epsilon && Math.abs(r2 - r3) < epsilon) {
+                verdictBox.style.borderColor = "#4caf50";
+                verdictBox.style.background = "#e8f5e9";
+                verdictBox.style.color = "#1b5e20";
+                verdictBox.innerHTML = `<strong>Yes, they are similar! (SSS Criteria)</strong><br>All corresponding side ratios are perfectly identical at <strong>${r1.toFixed(2)}</strong>. Triangle PQR is an exact scaled enlargement.`;
+            } else {
+                verdictBox.style.borderColor = "#f44336";
+                verdictBox.style.background = "#ffebee";
+                verdictBox.style.color = "#b71c1c";
+                verdictBox.innerHTML = `<strong>No, they are NOT similar.</strong><br>The side ratios do not match (${r1.toFixed(2)} vs ${r2.toFixed(2)} vs ${r3.toFixed(2)}). The proportions are uneven, meaning the shape is distorted.`;
+            }
+        }
+
+        // --- LOGIC 3: SAS SIMILARITY SIMULATOR ---
+        function updateSAS() {
+            let ang = parseInt(document.getElementById('sim3-ang').value);
+            let k = parseFloat(document.getElementById('sim3-k').value);
+
+            document.getElementById('lbl-sas-ang').textContent = ang;
+            document.getElementById('lbl-sas-k').textContent = k.toFixed(1);
+            
+            // Plain text update strictly avoiding HTML inside SVG nodes
+            document.getElementById('txt-sas-fixed-ang').textContent = `Angle (${ang}°)`;
+            document.getElementById('txt-sas-dyn-ang').textContent = `Angle (${ang}°)`;
+            
+            document.getElementById('verdict-ang').textContent = ang;
+            document.getElementById('verdict-k').textContent = k.toFixed(1);
+
+            let s1_dyn = (4 * k).toFixed(1);
+            let s2_dyn = (5 * k).toFixed(1);
+
+            document.getElementById('lbl-sas-s1').textContent = `Side = ${s1_dyn}`;
+            document.getElementById('lbl-sas-s2').textContent = `Side = ${s2_dyn}`;
+
+            let rad = ang * Math.PI / 180;
+            
+            // Triangle 1 Calculation (Base 150, Slant Side 120)
+            let cx1 = 80 + 120 * Math.cos(rad);
+            let cy1 = 210 - 120 * Math.sin(rad);
+            document.getElementById('poly-sas-1').setAttribute('points', `80,210 230,210 ${cx1},${cy1}`);
+            
+            // Positioning labels for Triangle 1
+            document.getElementById('lbl-sas-f1').setAttribute('x', 80 + 60 * Math.cos(rad) - 20);
+            document.getElementById('lbl-sas-f1').setAttribute('y', 210 - 60 * Math.sin(rad) - 10);
+
+            // Triangle 2 Calculation
+            let base2_len = 150 * k;
+            let side1_len = 120 * k;
+
+            let offset_x = 420;
+            let qx = offset_x + base2_len;
+            let rx = offset_x + side1_len * Math.cos(rad);
+            let ry = 210 - side1_len * Math.sin(rad);
+
+            document.getElementById('poly-sas-2').setAttribute('points', `${offset_x},210 ${qx},210 ${rx},${ry}`);
+            
+            // Positioning labels for Triangle 2
+            document.getElementById('lbl-sas-s2').setAttribute('x', offset_x + base2_len / 2);
+            document.getElementById('txt-sas-dyn-ang').setAttribute('x', offset_x);
+            document.getElementById('lbl-sas-s1').setAttribute('x', offset_x + (side1_len / 2) * Math.cos(rad) - 20);
+            document.getElementById('lbl-sas-s1').setAttribute('y', 210 - (side1_len / 2) * Math.sin(rad) - 10);
+        }
+
+        // Q&A Logic
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        window.onload = function() {
+            updateAA();
+            updateSSS();
+            updateSAS();
+        };
+    </script>
+</body>
+</html>

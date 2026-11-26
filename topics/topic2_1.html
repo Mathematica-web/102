@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometrical Meaning of Zeroes - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .axis-line { stroke: #333; stroke-width: 2; }
+        .grid-line { stroke: #e0e0e0; stroke-width: 1; }
+        .graph-curve { fill: none; stroke: var(--btn-main); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+        .zero-point { fill: #f44336; stroke: white; stroke-width: 2; r: 5; transition: cx 0.1s, cy 0.1s; }
+        
+        .slider-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .slider-group { background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--border-main); flex: 1; min-width: 120px; }
+        .slider-group label { display: block; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+    </style>
+</head>
+<body class="theme-ch2">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>📈 Geometrical Meaning of Zeroes</h1>
+    <p class="subtitle">Where the graph meets the x-axis, you find the root!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>What is a Zero Graphically?</h2>
+        <p>Algebraically, a zero is the value of x that makes the polynomial equal to zero. Graphically, it is exactly the point where the curve intersects the <strong>x-axis</strong> (the horizontal line). The number of times the graph touches or crosses the x-axis directly tells you the number of real zeroes the polynomial has.</p>
+        
+        <table class="formula-table">
+            <tr>
+                <th>Polynomial Degree</th>
+                <th>Shape Name</th>
+                <th>Maximum Intersections (Zeroes)</th>
+            </tr>
+            <tr>
+                <td><strong>Linear</strong> (Degree 1)</td>
+                <td>Straight Line</td>
+                <td>Exactly 1</td>
+            </tr>
+            <tr>
+                <td><strong>Quadratic</strong> (Degree 2)</td>
+                <td>Parabola (U-shape)</td>
+                <td>Up to 2</td>
+            </tr>
+            <tr>
+                <td><strong>Cubic</strong> (Degree 3)</td>
+                <td>S-Curve</td>
+                <td>Up to 3</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: LINEAR GRAPHER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">📏 1. The Linear Line Builder</h2>
+        <p style="text-align: center; color: #666;">A linear polynomial <strong>ax + b</strong> forms a straight line. Adjust the coefficients to see where it cuts the x-axis.</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>a = <span id="lbl-lin-a">1</span></label>
+                    <input type="range" id="lin-a" min="-5" max="5" value="1" step="0.5" oninput="updateLinear()">
+                </div>
+                <div class="slider-group">
+                    <label>b = <span id="lbl-lin-b">2</span></label>
+                    <input type="range" id="lin-b" min="-5" max="5" value="2" step="0.5" oninput="updateLinear()">
+                </div>
+            </div>
+
+            <div style="font-size: 1.5em; font-weight: bold; color: var(--btn-main); margin-bottom: 15px; font-family: 'Times New Roman', serif; font-style: italic;">
+                y = <span id="eq-lin">x + 2</span>
+            </div>
+
+            <svg id="svg-lin" class="svg-canvas" viewBox="0 0 500 300" style="background: white; border-radius: 10px; border: 2px solid var(--border-main);">
+                <line x1="50" y1="0" x2="50" y2="300" class="grid-line" /><line x1="150" y1="0" x2="150" y2="300" class="grid-line" />
+                <line x1="250" y1="0" x2="250" y2="300" class="grid-line" /><line x1="350" y1="0" x2="350" y2="300" class="grid-line" />
+                <line x1="450" y1="0" x2="450" y2="300" class="grid-line" />
+                <line x1="0" y1="50" x2="500" y2="50" class="grid-line" /><line x1="0" y1="150" x2="500" y2="150" class="grid-line" />
+                <line x1="0" y1="250" x2="500" y2="250" class="grid-line" />
+                <line x1="0" y1="150" x2="500" y2="150" class="axis-line" /><line x1="250" y1="0" x2="250" y2="300" class="axis-line" />
+                <path id="path-lin" class="graph-curve" d="" />
+                <circle id="root-lin" class="zero-point" cx="-50" cy="150" style="display: none;" />
+            </svg>
+
+            <div class="live-dashboard" style="margin-top: 20px;">
+                <div class="dash-card">
+                    <span style="color: #666;">Points of Intersection</span>
+                    <span id="coord-lin" class="val-num" style="color: #f44336; font-size: 1.4em;">--</span>
+                </div>
+            </div>
+            <div id="verdict-lin" class="step-box" style="margin-top: 15px; border-color: #2196f3; background: #e3f2fd; color: #0d47a1;"></div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: QUADRATIC GRAPHER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🪂 2. The Parabola Bender</h2>
+        <p style="text-align: center; color: #666;">A quadratic polynomial <strong>ax² + bx + c</strong> forms a U-shaped parabola. It can have 2, 1, or 0 real zeroes!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>a = <span id="lbl-quad-a">1</span></label>
+                    <input type="range" id="quad-a" min="-5" max="5" value="1" step="0.5" oninput="updateQuadratic()">
+                </div>
+                <div class="slider-group">
+                    <label>b = <span id="lbl-quad-b">0</span></label>
+                    <input type="range" id="quad-b" min="-5" max="5" value="0" step="0.5" oninput="updateQuadratic()">
+                </div>
+                <div class="slider-group">
+                    <label>c = <span id="lbl-quad-c">-4</span></label>
+                    <input type="range" id="quad-c" min="-10" max="10" value="-4" step="0.5" oninput="updateQuadratic()">
+                </div>
+            </div>
+
+            <div style="font-size: 1.5em; font-weight: bold; color: var(--btn-main); margin-bottom: 15px; font-family: 'Times New Roman', serif; font-style: italic;">
+                y = <span id="eq-quad">x² - 4</span>
+            </div>
+
+            <svg id="svg-quad" class="svg-canvas" viewBox="0 0 500 300" style="background: white; border-radius: 10px; border: 2px solid var(--border-main);">
+                <line x1="50" y1="0" x2="50" y2="300" class="grid-line" /><line x1="150" y1="0" x2="150" y2="300" class="grid-line" />
+                <line x1="250" y1="0" x2="250" y2="300" class="grid-line" /><line x1="350" y1="0" x2="350" y2="300" class="grid-line" />
+                <line x1="450" y1="0" x2="450" y2="300" class="grid-line" />
+                <line x1="0" y1="50" x2="500" y2="50" class="grid-line" /><line x1="0" y1="150" x2="500" y2="150" class="grid-line" />
+                <line x1="0" y1="250" x2="500" y2="250" class="grid-line" />
+                <line x1="0" y1="150" x2="500" y2="150" class="axis-line" /><line x1="250" y1="0" x2="250" y2="300" class="axis-line" />
+                <path id="path-quad" class="graph-curve" d="" />
+                <circle id="root-quad-1" class="zero-point" cx="-50" cy="150" style="display: none;" />
+                <circle id="root-quad-2" class="zero-point" cx="-50" cy="150" style="display: none;" />
+            </svg>
+
+            <div class="live-dashboard" style="margin-top: 20px;">
+                <div class="dash-card">
+                    <span style="color: #666;">Points of Intersection</span>
+                    <span id="coord-quad" class="val-num" style="color: #f44336; font-size: 1.4em;">--</span>
+                </div>
+            </div>
+            <div id="verdict-quad" class="step-box" style="margin-top: 15px; border-color: #2196f3; background: #e3f2fd; color: #0d47a1;"></div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 3: CUBIC GRAPHER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🌊 3. The Cubic S-Curve</h2>
+        <p style="text-align: center; color: #666;">A cubic polynomial <strong>ax³ + bx² + cx + d</strong> weaves up and down. It can cross the x-axis up to 3 times!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>a = <span id="lbl-cub-a">0.5</span></label>
+                    <input type="range" id="cub-a" min="-2" max="2" value="0.5" step="0.1" oninput="updateCubic()">
+                </div>
+                <div class="slider-group">
+                    <label>b = <span id="lbl-cub-b">0</span></label>
+                    <input type="range" id="cub-b" min="-5" max="5" value="0" step="0.5" oninput="updateCubic()">
+                </div>
+                <div class="slider-group">
+                    <label>c = <span id="lbl-cub-c">-2</span></label>
+                    <input type="range" id="cub-c" min="-5" max="5" value="-2" step="0.5" oninput="updateCubic()">
+                </div>
+                <div class="slider-group">
+                    <label>d = <span id="lbl-cub-d">0</span></label>
+                    <input type="range" id="cub-d" min="-10" max="10" value="0" step="0.5" oninput="updateCubic()">
+                </div>
+            </div>
+
+            <div style="font-size: 1.5em; font-weight: bold; color: var(--btn-main); margin-bottom: 15px; font-family: 'Times New Roman', serif; font-style: italic;">
+                y = <span id="eq-cub">0.5x³ - 2x</span>
+            </div>
+
+            <svg id="svg-cub" class="svg-canvas" viewBox="0 0 500 300" style="background: white; border-radius: 10px; border: 2px solid var(--border-main);">
+                <line x1="50" y1="0" x2="50" y2="300" class="grid-line" /><line x1="150" y1="0" x2="150" y2="300" class="grid-line" />
+                <line x1="250" y1="0" x2="250" y2="300" class="grid-line" /><line x1="350" y1="0" x2="350" y2="300" class="grid-line" />
+                <line x1="450" y1="0" x2="450" y2="300" class="grid-line" />
+                <line x1="0" y1="50" x2="500" y2="50" class="grid-line" /><line x1="0" y1="150" x2="500" y2="150" class="grid-line" />
+                <line x1="0" y1="250" x2="500" y2="250" class="grid-line" />
+                <line x1="0" y1="150" x2="500" y2="150" class="axis-line" /><line x1="250" y1="0" x2="250" y2="300" class="axis-line" />
+                <path id="path-cub" class="graph-curve" d="" />
+                <circle id="root-cub-1" class="zero-point" cx="-50" cy="150" style="display: none;" />
+                <circle id="root-cub-2" class="zero-point" cx="-50" cy="150" style="display: none;" />
+                <circle id="root-cub-3" class="zero-point" cx="-50" cy="150" style="display: none;" />
+            </svg>
+
+            <div class="live-dashboard" style="margin-top: 20px;">
+                <div class="dash-card">
+                    <span style="color: #666;">Points of Intersection</span>
+                    <span id="coord-cub" class="val-num" style="color: #f44336; font-size: 1.4em;">--</span>
+                </div>
+            </div>
+            <div id="verdict-cub" class="step-box" style="margin-top: 15px; border-color: #2196f3; background: #e3f2fd; color: #0d47a1;"></div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        <div class="qa-box">
+            <div class="qa-question">Q1: A graph of a polynomial cuts the x-axis at 4 distinct points. What can you say about its zeroes?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer</button>
+            <div class="qa-answer" id="ans1">
+                The polynomial has exactly <strong>4 real zeroes</strong>. The number of zeroes is strictly equal to the number of intersection points on the x-axis!
+            </div>
+        </div>
+        <div class="qa-box">
+            <div class="qa-question">Q2: Can a quadratic polynomial (degree 2) have 0 real zeroes?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                <strong>Yes!</strong> If the entire parabola lies strictly above or strictly below the x-axis, it never touches the x-axis, meaning it has 0 real zeroes.
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="../chapters/chapter2.html" class="nav-btn chapter-btn">📑 Chapter Index</a>
+        <a href="../minigames/m2_1.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="topic2_2.html" class="nav-btn">Next Topic ➡️</a>
+    </div>
+
+    <script>
+        const scale = 25; 
+        const cx = 250;
+        const cy = 150;
+
+        function fmtTerm(coeff, variable, isFirst) {
+            if (coeff === 0 && variable !== "") return "";
+            if (coeff === 0 && variable === "") return (isFirst ? "0" : "");
+            
+            let sign = coeff > 0 ? "+" : "-";
+            if (isFirst && coeff > 0) sign = ""; 
+            if (isFirst && coeff < 0) sign = "-";
+            
+            let val = Math.abs(coeff);
+            let displayVal = (val === 1 && variable !== "") ? "" : val;
+            
+            return `${sign ? sign + ' ' : ''}${displayVal}${variable}`;
+        }
+
+        function getPath(fn) {
+            let path = "";
+            for (let px = 0; px <= 500; px += 2) {
+                let x = (px - cx) / scale;
+                let y = fn(x);
+                let py = cy - (y * scale);
+                if (py < -50) py = -50;
+                if (py > 350) py = 350;
+                path += (px === 0 ? `M ${px} ${py} ` : `L ${px} ${py} `);
+            }
+            return path;
+        }
+
+        // --- LINEAR ---
+        function updateLinear() {
+            let a = parseFloat(document.getElementById('lin-a').value);
+            let b = parseFloat(document.getElementById('lin-b').value);
+            
+            document.getElementById('lbl-lin-a').textContent = a;
+            document.getElementById('lbl-lin-b').textContent = b;
+            
+            let eqStr = fmtTerm(a, "x", true) + " " + fmtTerm(b, "", a === 0);
+            if (eqStr.trim() === "") eqStr = "0";
+            document.getElementById('eq-lin').textContent = eqStr.trim();
+
+            document.getElementById('path-lin').setAttribute("d", getPath(x => a * x + b));
+
+            let rootNode = document.getElementById('root-lin');
+            let verdict = document.getElementById('verdict-lin');
+            if (a !== 0) {
+                let rootX = -b / a;
+                if (rootX >= -10 && rootX <= 10) {
+                    rootNode.setAttribute("cx", cx + (rootX * scale));
+                    rootNode.style.display = "block";
+                    document.getElementById('coord-lin').textContent = `(${rootX.toFixed(2)}, 0)`;
+                } else {
+                    rootNode.style.display = "none";
+                    document.getElementById('coord-lin').textContent = `Out of bounds (${rootX.toFixed(2)}, 0)`;
+                }
+                verdict.innerHTML = "<strong>1 Intersection Point:</strong> The straight line crosses the x-axis exactly once. This means the linear polynomial has <strong>1 unique real root</strong>.";
+            } else {
+                rootNode.style.display = "none";
+                if (b === 0) {
+                    document.getElementById('coord-lin').textContent = "Infinite Zeroes (y=0)";
+                    verdict.innerHTML = "<strong>Infinite Intersection Points:</strong> The line lies perfectly on the x-axis, meaning every point on the line is a root.";
+                } else {
+                    document.getElementById('coord-lin').textContent = "None";
+                    verdict.innerHTML = "<strong>0 Intersection Points:</strong> The line is completely horizontal and parallel to the x-axis. It never crosses, so there are NO real roots.";
+                }
+            }
+        }
+
+        // --- QUADRATIC ---
+        function updateQuadratic() {
+            let a = parseFloat(document.getElementById('quad-a').value);
+            let b = parseFloat(document.getElementById('quad-b').value);
+            let c = parseFloat(document.getElementById('quad-c').value);
+
+            document.getElementById('lbl-quad-a').textContent = a;
+            document.getElementById('lbl-quad-b').textContent = b;
+            document.getElementById('lbl-quad-c').textContent = c;
+
+            let term1 = fmtTerm(a, "x²", true);
+            let term2 = fmtTerm(b, "x", term1 === "");
+            let term3 = fmtTerm(c, "", term1 === "" && term2 === "");
+            let eqStr = `${term1} ${term2} ${term3}`.trim();
+            if (eqStr === "") eqStr = "0";
+            document.getElementById('eq-quad').textContent = eqStr;
+
+            document.getElementById('path-quad').setAttribute("d", getPath(x => a*x*x + b*x + c));
+
+            let root1Node = document.getElementById('root-quad-1');
+            let root2Node = document.getElementById('root-quad-2');
+            let verdict = document.getElementById('verdict-quad');
+            root1Node.style.display = "none";
+            root2Node.style.display = "none";
+
+            let rootsStr = "None";
+
+            if (a === 0) {
+                if (b !== 0) {
+                    let r = -c / b;
+                    root1Node.setAttribute("cx", cx + (r * scale));
+                    root1Node.style.display = "block";
+                    rootsStr = `(${r.toFixed(2)}, 0)`;
+                    verdict.innerHTML = "<strong>1 Intersection Point:</strong> With a=0, this is no longer a parabola! It became a straight line crossing the axis once (1 root).";
+                } else if (c === 0) {
+                    rootsStr = "Infinite Zeroes";
+                    verdict.innerHTML = "<strong>Infinite Intersection Points:</strong> The line lies perfectly on the x-axis, meaning every point on the line is a root.";
+                } else {
+                     verdict.innerHTML = "<strong>0 Intersection Points:</strong> The line is completely horizontal and parallel to the x-axis. It never crosses, so there are NO real roots.";
+                }
+            } else {
+                let delta = b*b - 4*a*c;
+                if (delta > 0) {
+                    let r1 = (-b - Math.sqrt(delta)) / (2*a);
+                    let r2 = (-b + Math.sqrt(delta)) / (2*a);
+                    root1Node.setAttribute("cx", cx + (r1 * scale));
+                    root2Node.setAttribute("cx", cx + (r2 * scale));
+                    root1Node.style.display = "block";
+                    root2Node.style.display = "block";
+                    rootsStr = `(${r1.toFixed(2)}, 0), (${r2.toFixed(2)}, 0)`;
+                    verdict.innerHTML = "<strong>2 Intersection Points:</strong> The parabola dips across the x-axis in two distinct places. The polynomial has <strong>2 real distinct roots</strong>.";
+                } else if (delta === 0) {
+                    let r = -b / (2*a);
+                    root1Node.setAttribute("cx", cx + (r * scale));
+                    root1Node.style.display = "block";
+                    rootsStr = `(${r.toFixed(2)}, 0)`;
+                    verdict.innerHTML = "<strong>1 Intersection Point:</strong> The vertex of the parabola perfectly grazes the x-axis. The polynomial has <strong>2 equal real roots</strong> (often called a single repeated root).";
+                } else {
+                    verdict.innerHTML = "<strong>0 Intersection Points:</strong> The parabola floats completely above or below the x-axis without ever touching it. The polynomial has <strong>0 real roots</strong>.";
+                }
+            }
+            document.getElementById('coord-quad').textContent = rootsStr;
+        }
+
+        // --- CUBIC ---
+        function updateCubic() {
+            let a = parseFloat(document.getElementById('cub-a').value);
+            let b = parseFloat(document.getElementById('cub-b').value);
+            let c = parseFloat(document.getElementById('cub-c').value);
+            let d = parseFloat(document.getElementById('cub-d').value);
+
+            document.getElementById('lbl-cub-a').textContent = a;
+            document.getElementById('lbl-cub-b').textContent = b;
+            document.getElementById('lbl-cub-c').textContent = c;
+            document.getElementById('lbl-cub-d').textContent = d;
+
+            let term1 = fmtTerm(a, "x³", true);
+            let term2 = fmtTerm(b, "x²", term1 === "");
+            let term3 = fmtTerm(c, "x", term1 === "" && term2 === "");
+            let term4 = fmtTerm(d, "", term1 === "" && term2 === "" && term3 === "");
+            let eqStr = `${term1} ${term2} ${term3} ${term4}`.trim();
+            if (eqStr === "") eqStr = "0";
+            document.getElementById('eq-cub').textContent = eqStr;
+
+            let f = (x) => a*x*x*x + b*x*x + c*x + d;
+            document.getElementById('path-cub').setAttribute("d", getPath(f));
+
+            let nodes = [
+                document.getElementById('root-cub-1'),
+                document.getElementById('root-cub-2'),
+                document.getElementById('root-cub-3')
+            ];
+            nodes.forEach(n => n.style.display = "none");
+            let verdict = document.getElementById('verdict-cub');
+
+            let roots = [];
+            let prevY = f(-10);
+            for (let x = -9.95; x <= 10.05; x += 0.05) {
+                let currY = f(x);
+                if (prevY * currY <= 0) {
+                    let rootX = x - currY * 0.05 / (currY - prevY);
+                    let isDuplicate = roots.some(r => Math.abs(r - rootX) < 0.1);
+                    if (!isDuplicate && !isNaN(rootX)) {
+                        roots.push(rootX);
+                    }
+                }
+                prevY = currY;
+            }
+
+            let rootsStr = [];
+            roots.forEach((r, idx) => {
+                if(idx < 3) {
+                    nodes[idx].setAttribute("cx", cx + (r * scale));
+                    nodes[idx].style.display = "block";
+                    rootsStr.push(`(${r.toFixed(2)}, 0)`);
+                }
+            });
+
+            document.getElementById('coord-cub').textContent = rootsStr.length > 0 ? rootsStr.join(", ") : "None";
+            
+            if (a === 0) {
+                verdict.innerHTML = "<strong>Degraded Polynomial:</strong> With a=0, this is no longer a cubic shape! It behaves according to the rules of lower-degree polynomials.";
+            } else if (roots.length === 3) {
+                verdict.innerHTML = "<strong>3 Intersection Points:</strong> The S-curve weaves sharply enough to cross the axis three distinct times. The polynomial has <strong>3 real roots</strong>.";
+            } else if (roots.length === 2) {
+                verdict.innerHTML = "<strong>2 Intersection Points:</strong> The curve crosses once and then merely grazes the axis before turning back. The polynomial has <strong>2 distinct real roots</strong> (one is repeated).";
+            } else if (roots.length === 1) {
+                verdict.innerHTML = "<strong>1 Intersection Point:</strong> The curve only crosses the axis once, meaning it has <strong>1 real root</strong> (the other two are imaginary).";
+            } else {
+                 verdict.innerHTML = "<strong>0 Intersection Points:</strong> This is a rare boundary case within this viewing window.";
+            }
+        }
+
+        // Q&A LOGIC
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        // Init on load
+        window.onload = () => {
+            updateLinear();
+            updateQuadratic();
+            updateCubic();
+        };
+    </script>
+</body>
+</html>

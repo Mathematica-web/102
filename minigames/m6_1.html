@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scale Scanner - Minigame 6.1</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .scanner-banner {
+            background: #141a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .rule-hint {
+            font-family: monospace;
+            font-size: 0.92em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .scanner-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 330px;
+            background: #0b1018;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.92em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .scanner-controls {
+            background: #141a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .decision-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .scan-btn {
+            flex: 1;
+            min-width: 145px;
+            padding: 13px 10px;
+            border: none;
+            border-radius: 13px;
+            color: #fff;
+            font-size: 1.05em;
+            font-weight: 900;
+            cursor: pointer;
+            line-height: 1.2;
+            transition: transform 0.08s;
+        }
+        .scan-btn:active { transform: translateY(3px); }
+        .scan-btn span {
+            display: block;
+            font-size: 0.7em;
+            font-weight: 600;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+        .btn-approve { background: #2e7d32; box-shadow: 0 5px 0 #1b5e20; }
+        .btn-reject { background: #c62828; box-shadow: 0 5px 0 #8e0000; }
+
+        @media (max-width: 600px) {
+            .scan-btn { min-width: 120px; font-size: 0.92em; padding: 11px 6px; }
+            .rule-hint { font-size: 0.8em; }
+        }
+    </style>
+</head>
+<body class="theme-ch6">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter6.html" class="nav-btn">⬅️ Chapter 6</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">🔍 Scale Scanner</h1>
+    <p class="subtitle" style="text-align: center;">Approve true <strong>Similar Figures</strong> (same angles AND same side ratios) and blast every distorted fake!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 620px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">SCALE SCANNER</div>
+            <p style="font-size: 1.05em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Compare each incoming specimen against the <strong>Master Blueprint</strong> on the left! Two polygons are <strong>Similar</strong> ONLY when BOTH rules hold:<br><br>
+                • <strong>Rule 1:</strong> Corresponding <strong>angles are EQUAL</strong>.<br>
+                • <strong>Rule 2:</strong> Corresponding <strong>sides are PROPORTIONAL</strong> (same scale factor!).<br><br>
+                Watch out for rotated clones (still similar!) and sneaky Square vs. Rhombus or "+2 to every side" traps!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ START SCANNER</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">INSPECTION FAILED</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Specimens Cleared: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REBOOT SCANNER</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Scan: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="scanner-banner">
+            <span class="mode-pill">QUALITY GATE</span>
+            <span class="rule-hint">Similar = Equal Angles + Proportional Sides</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="scanner-arena">
+            <canvas id="game-canvas" width="800" height="350"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="scanner-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+            <div class="decision-row">
+                <button class="scan-btn btn-approve" onclick="submitDecision(true)">
+                    ✅ SIMILAR (APPROVE)
+                    <span>Same shape — Press ← or A</span>
+                </button>
+                <button class="scan-btn btn-reject" onclick="submitDecision(false)">
+                    ⚡ NOT SIMILAR (BLAST)
+                    <span>Broken angles/ratios — Press → or D</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let isPlaying = false;
+        let roundTransition = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let pair = null;
+        let slideOffset = 180; // Slides specimen into scanner pad
+        let scanBeamY = 0;
+        let laserFlash = null; // { color, life }
+        let roundTime = 11;
+        let maxRoundTime = 11;
+        let lastTime = 0;
+        let animId = null;
+        let particles = [];
+        let toastTimer = null;
+        let lastIdx = -1;
+
+        let highScore = parseInt(localStorage.getItem('math102_m6_1_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        // Curated NCERT Class 10 Ex 6.1 pairs (drawn to true geometric proportions!)
+        const specimenBank = [
+            // --- SIMILAR CASES ---
+            {
+                similar: true,
+                left:  { shape: 'circle', r: 3, label: 'Circle', sub: 'r = 3' },
+                right: { shape: 'circle', r: 5, label: 'Circle', sub: 'r = 5' },
+                reason: "All circles are ALWAYS similar (identical shape, scaled radius)!"
+            },
+            {
+                similar: true,
+                left:  { shape: 'quad', w: 3, h: 3, ang: 90, rot: 0, label: 'Square', sides: ['3','3'] },
+                right: { shape: 'quad', w: 6, h: 6, ang: 90, rot: 22, label: 'Square (Rotated)', sides: ['6','6'] },
+                reason: "All squares are similar (90° angles, scale ×2 — rotation doesn't matter)!"
+            },
+            {
+                similar: true,
+                left:  { shape: 'tri', a: 4, b: 4, c: 4, angles: ['60°','60°','60°'], rot: 0, label: 'Equilateral Δ' },
+                right: { shape: 'tri', a: 6, b: 6, c: 6, angles: ['60°','60°','60°'], rot: -15, label: 'Equilateral Δ' },
+                reason: "All equilateral triangles are ALWAYS similar (all 60°, ratio 2:3)!"
+            },
+            {
+                similar: true,
+                left:  { shape: 'quad', w: 2, h: 3, ang: 90, rot: 0, label: 'Rectangle', sides: ['2','3'] },
+                right: { shape: 'quad', w: 4, h: 6, ang: 90, rot: 0, label: 'Rectangle', sides: ['4','6'] },
+                reason: "Similar! All angles 90° and both sides scaled ×2 (2/4 = 3/6)!"
+            },
+            {
+                similar: true,
+                left:  { shape: 'quad', w: 3, h: 2, ang: 90, rot: 0, label: 'Rectangle', sides: ['3','2'] },
+                right: { shape: 'quad', w: 9, h: 6, ang: 90, rot: 90, label: 'Rectangle (Rotated)', sides: ['9','6'] },
+                reason: "Similar! Turned 90° and scaled ×3 (3/9 = 2/6 = 1/3)!"
+            },
+            {
+                similar: true,
+                left:  { shape: 'tri', a: 3, b: 4, c: 5, angles: ['90°','53°','37°'], rot: 0, label: 'Right Δ' },
+                right: { shape: 'tri', a: 6, b: 8, c: 10, angles: ['90°','53°','37°'], rot: 14, label: 'Right Δ' },
+                reason: "Similar! Equal angles & every side doubled (3/6 = 4/8 = 5/10)!"
+            },
+            {
+                similar: true,
+                left:  { shape: 'tri', a: 4, b: 5, c: 6, angles: ['41°','56°','83°'], rot: 0, label: 'Triangle' },
+                right: { shape: 'tri', a: 4, b: 5, c: 6, angles: ['41°','56°','83°'], rot: -20, label: 'Congruent Δ' },
+                reason: "Congruent figures are ALWAYS similar (scale factor = 1)!"
+            },
+            {
+                similar: true,
+                left:  { shape: 'quad', w: 3, h: 3, ang: 60, rot: 0, label: 'Rhombus', sides: ['3','3'] },
+                right: { shape: 'quad', w: 6, h: 6, ang: 60, rot: 0, label: 'Rhombus', sides: ['6','6'] },
+                reason: "Similar! Both have 60°/120° angles and uniform side ratio 3:6!"
+            },
+            {
+                similar: true,
+                left:  { shape: 'tri', a: 3, b: 3, c: 4, angles: ['48°','48°','84°'], rot: 0, label: 'Isosceles Δ' },
+                right: { shape: 'tri', a: 6, b: 6, c: 8, angles: ['48°','48°','84°'], rot: 0, label: 'Isosceles Δ' },
+                reason: "Similar! Equal angles and all sides scaled ×2 (3:6, 3:6, 4:8)!"
+            },
+
+            // --- NOT SIMILAR TRAPS (NCERT Ex 6.1 Classics!) ---
+            {
+                similar: false,
+                left:  { shape: 'quad', w: 3, h: 3, ang: 90, rot: 0, label: 'Square', sides: ['3','3'] },
+                right: { shape: 'quad', w: 6, h: 6, ang: 65, rot: 0, label: 'Rhombus', sides: ['6','6'] },
+                reason: "NOT Similar! Sides are proportional (1:2), but angles differ (90° ≠ 65°)!"
+            },
+            {
+                similar: false,
+                left:  { shape: 'quad', w: 4, h: 4, ang: 90, rot: 0, label: 'Square', sides: ['4','4'] },
+                right: { shape: 'quad', w: 6, h: 4, ang: 90, rot: 0, label: 'Rectangle', sides: ['6','4'] },
+                reason: "NOT Similar! Angles are all 90°, but side ratios fail (4/6 ≠ 4/4)!"
+            },
+            {
+                similar: false,
+                left:  { shape: 'quad', w: 2, h: 3, ang: 90, rot: 0, label: 'Rectangle', sides: ['2','3'] },
+                right: { shape: 'quad', w: 4, h: 5, ang: 90, rot: 0, label: 'Rectangle (+2 trap)', sides: ['4','5'] },
+                reason: "NOT Similar! Adding +2 breaks proportionality: 2/4 ≠ 3/5!"
+            },
+            {
+                similar: false,
+                left:  { shape: 'quad', w: 3, h: 4, ang: 90, rot: 0, label: 'Rectangle', sides: ['3','4'] },
+                right: { shape: 'quad', w: 6, h: 8, ang: 70, rot: 0, label: 'Parallelogram', sides: ['6','8'] },
+                reason: "NOT Similar! Sides are ×2, but 90° ≠ 70° — angles must ALSO match!"
+            },
+            {
+                similar: false,
+                left:  { shape: 'tri', a: 4, b: 4, c: 4, angles: ['60°','60°','60°'], rot: 0, label: 'Equilateral Δ' },
+                right: { shape: 'tri', a: 6, b: 6, c: 4, angles: ['70°','70°','40°'], rot: 0, label: 'Isosceles Δ' },
+                reason: "NOT Similar! Angles differ (60° vs 70°/40°) and side ratios don't match!"
+            },
+            {
+                similar: false,
+                left:  { shape: 'tri', a: 3, b: 4, c: 5, angles: ['90°','53°','37°'], rot: 0, label: 'Right Δ' },
+                right: { shape: 'tri', a: 6, b: 8, c: 8, angles: ['68°','68°','44°'], rot: 0, label: 'Distorted Δ' },
+                reason: "NOT Similar! Two sides doubled (3→6, 4→8) but 5→8 breaks the ratio!"
+            },
+            {
+                similar: false,
+                left:  { shape: 'quad', w: 3, h: 3, ang: 60, rot: 0, label: 'Rhombus (60°)', sides: ['3','3'] },
+                right: { shape: 'quad', w: 6, h: 6, ang: 80, rot: 0, label: 'Rhombus (80°)', sides: ['6','6'] },
+                reason: "NOT Similar! Corresponding angles don't match (60° ≠ 80°)!"
+            },
+            {
+                similar: false,
+                left:  { shape: 'circle', r: 4, label: 'Circle', sub: 'r = 4' },
+                right: { shape: 'oval', rx: 5, ry: 3, label: 'Ellipse (Oval)', sub: '5 × 3' },
+                reason: "NOT Similar! Stretching one axis turns a circle into an oval!"
+            },
+            {
+                similar: false,
+                left:  { shape: 'quad', w: 2, h: 4, ang: 90, rot: 0, label: 'Rectangle', sides: ['2','4'] },
+                right: { shape: 'quad', w: 4, h: 6, ang: 90, rot: 0, label: 'Rectangle', sides: ['4','6'] },
+                reason: "NOT Similar! Side ratios mismatch: 2/4 = 1/2, but 4/6 = 2/3!"
+            }
+        ];
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            lastIdx = -1;
+            particles = [];
+            laserFlash = null;
+            isPlaying = true;
+
+            loadSpecimen();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadSpecimen() {
+            roundTransition = false;
+            let idx;
+            do {
+                idx = Math.floor(Math.random() * specimenBank.length);
+            } while (idx === lastIdx);
+            lastIdx = idx;
+
+            pair = specimenBank[idx];
+            slideOffset = 200;
+            maxRoundTime = Math.max(6, 11.5 - wave * 0.25);
+            roundTime = maxRoundTime;
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function submitDecision(choseSimilar) {
+            if (!isPlaying || roundTransition || !pair) return;
+            roundTransition = true;
+
+            if (choseSimilar === pair.similar) {
+                const timeBonus = Math.round((roundTime / maxRoundTime) * 60);
+                const pts = (100 + timeBonus) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                const col = choseSimilar ? "#4caf50" : "#ffd54f";
+                laserFlash = { color: col, life: 1.0 };
+                spawnParticles(590, 175, col, 30);
+                showToast(`✓ ${pair.reason} (+${pts})`, "#4caf50");
+
+                setTimeout(() => { if (isPlaying) loadSpecimen(); }, 1150);
+            } else {
+                lives--;
+                combo = 1;
+                updateHUD();
+                triggerShake();
+                laserFlash = { color: "#f44336", life: 1.0 };
+                spawnParticles(590, 175, "#f44336", 24);
+                showToast(`✗ Wrong! ${pair.reason}`, "#f44336");
+
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m6_1_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    }, 950);
+                } else {
+                    setTimeout(() => { if (isPlaying) loadSpecimen(); }, 1550);
+                }
+            }
+        }
+
+        // Draws true-to-scale polygons & circles with clean angle/side callouts
+        function drawSpecimen(spec, cx, cy, strokeCol, fillCol, isRight) {
+            ctx.save();
+            ctx.translate(cx, cy);
+
+            // Title badge above specimen
+            ctx.fillStyle = isRight ? "#ffe082" : "#81d4fa";
+            ctx.font = "bold 13px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText(spec.label.toUpperCase(), 0, -112);
+
+            if (spec.shape === 'circle') {
+                const rad = spec.r * 13;
+                ctx.fillStyle = fillCol;
+                ctx.strokeStyle = strokeCol;
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.arc(0, 0, rad, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Radius line
+                ctx.strokeStyle = "#ffd54f";
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(0, 0); ctx.lineTo(rad, 0);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 15px monospace";
+                ctx.fillText(spec.sub, rad / 2, -10);
+            } else if (spec.shape === 'oval') {
+                const rx = spec.rx * 14;
+                const ry = spec.ry * 14;
+                ctx.fillStyle = fillCol;
+                ctx.strokeStyle = strokeCol;
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 14px monospace";
+                ctx.fillText(spec.sub, 0, 5);
+            } else if (spec.shape === 'quad') {
+                const rad = (spec.ang * Math.PI) / 180;
+                const maxDim = Math.max(spec.w, spec.h);
+                const scale = (isRight && maxDim >= 6 ? 13.5 : 22) * (maxDim > 7 ? 0.82 : 1);
+                const W = spec.w * scale;
+                const H = spec.h * scale * Math.sin(rad);
+                const skew = spec.h * scale * Math.cos(rad);
+
+                ctx.save();
+                ctx.rotate(((spec.rot || 0) * Math.PI) / 180);
+
+                // Vertices centered cleanly
+                const pts = [
+                    { x: -W / 2 - skew / 2, y:  H / 2 }, // bottom-left
+                    { x:  W / 2 - skew / 2, y:  H / 2 }, // bottom-right
+                    { x:  W / 2 + skew / 2, y: -H / 2 }, // top-right
+                    { x: -W / 2 + skew / 2, y: -H / 2 }  // top-left
+                ];
+
+                ctx.fillStyle = fillCol;
+                ctx.strokeStyle = strokeCol;
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, pts[0].y);
+                for (let i = 1; i < 4; i++) ctx.lineTo(pts[i].x, pts[i].y);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Angle badge at bottom-left corner
+                ctx.fillStyle = "#ffd54f";
+                ctx.font = "bold 13px monospace";
+                ctx.textAlign = "left";
+                ctx.fillText(`${spec.ang}°`, pts[0].x + 10, pts[0].y - 10);
+
+                // Side length labels (bottom & right edge)
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "900 15px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText(spec.sides[0], (pts[0].x + pts[1].x) / 2, pts[0].y + 20);
+                ctx.textAlign = "left";
+                ctx.fillText(spec.sides[1], (pts[1].x + pts[2].x) / 2 + 10, (pts[1].y + pts[2].y) / 2 + 5);
+                ctx.restore();
+            } else if (spec.shape === 'tri') {
+                // Exact SSS triangle construction using Law of Cosines!
+                const { a, b, c } = spec; // c = base, a = left, b = right
+                const maxS = Math.max(a, b, c);
+                const scale = maxS >= 8 ? 13 : (maxS >= 6 ? 18 : 24);
+                const base = c * scale;
+                const left = a * scale;
+                const right = b * scale;
+
+                const cosA = Math.max(-0.98, Math.min(0.98, (left * left + base * base - right * right) / (2 * left * base)));
+                const sinA = Math.sqrt(1 - cosA * cosA);
+                const ax = left * cosA;
+                const ay = left * sinA;
+
+                // Center centroid at (0,0)
+                const raw = [
+                    { x: 0, y: 0 },
+                    { x: base, y: 0 },
+                    { x: ax, y: -ay }
+                ];
+                const gx = (raw[0].x + raw[1].x + raw[2].x) / 3;
+                const gy = (raw[0].y + raw[1].y + raw[2].y) / 3;
+                const pts = raw.map(p => ({ x: p.x - gx, y: p.y - gy }));
+
+                ctx.save();
+                ctx.rotate(((spec.rot || 0) * Math.PI) / 180);
+
+                ctx.fillStyle = fillCol;
+                ctx.strokeStyle = strokeCol;
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(pts[0].x, pts[0].y);
+                ctx.lineTo(pts[1].x, pts[1].y);
+                ctx.lineTo(pts[2].x, pts[2].y);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Side length labels
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "900 15px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText(c, (pts[0].x + pts[1].x) / 2, pts[0].y + 20);
+                ctx.fillText(a, (pts[0].x + pts[2].x) / 2 - 15, (pts[0].y + pts[2].y) / 2);
+                ctx.fillText(b, (pts[1].x + pts[2].x) / 2 + 15, (pts[1].y + pts[2].y) / 2);
+
+                // Angle readout neatly underneath
+                ctx.restore();
+                ctx.fillStyle = "#ffd54f";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText(`Angles: ${spec.angles.join(', ')}`, 0, 118);
+            }
+
+            ctx.restore();
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (slideOffset > 0) slideOffset = Math.max(0, slideOffset - dt * 900);
+            scanBeamY = (scanBeamY + dt * 130) % 270;
+
+            if (laserFlash) {
+                laserFlash.life -= dt * 2.6;
+                if (laserFlash.life <= 0) laserFlash = null;
+            }
+
+            if (isPlaying && !roundTransition) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+
+                if (roundTime <= 0) {
+                    roundTransition = true;
+                    lives--;
+                    combo = 1;
+                    updateHUD();
+                    triggerShake();
+                    showToast(`⏱️ Time's up! ${pair.reason}`, "#f44336");
+
+                    if (lives <= 0) {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m6_1_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    } else {
+                        setTimeout(() => { if (isPlaying) loadSpecimen(); }, 1450);
+                    }
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0 || laserFlash) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Blueprint Grid
+            ctx.strokeStyle = "rgba(255,255,255,0.04)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x += 35) { ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); }
+            for (let y = 0; y < canvas.height; y += 35) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+            ctx.stroke();
+
+            // Left Blueprint Chamber
+            ctx.fillStyle = "rgba(22, 34, 52, 0.72)";
+            ctx.strokeStyle = "#42a5f5";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(35, 28, 330, 285, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#64b5f6";
+            ctx.font = "bold 12px monospace";
+            ctx.textAlign = "center";
+            ctx.fillText("MASTER BLUEPRINT", 200, 48);
+
+            // Right Specimen Chamber
+            ctx.fillStyle = "rgba(26, 30, 42, 0.72)";
+            ctx.strokeStyle = laserFlash ? laserFlash.color : "#ffd54f";
+            ctx.lineWidth = laserFlash ? 4 : 2.5;
+            ctx.beginPath();
+            ctx.roundRect(435, 28, 330, 285, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "bold 12px monospace";
+            ctx.fillText("INCOMING SPECIMEN", 600, 48);
+
+            // Center comparison symbol
+            ctx.fillStyle = "#90a4ae";
+            ctx.font = "900 28px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText("~ ?", 400, 172);
+
+            // Sweeping scanner laser line on right pad
+            if (isPlaying && !roundTransition) {
+                ctx.strokeStyle = "rgba(255, 213, 79, 0.28)";
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.moveTo(445, 42 + scanBeamY);
+                ctx.lineTo(755, 42 + scanBeamY);
+                ctx.stroke();
+            }
+
+            if (pair) {
+                drawSpecimen(pair.left, 200, 178, "#42a5f5", "rgba(66, 165, 245, 0.22)", false);
+
+                // Clip specimen inside right chamber during slide-in
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(436, 29, 328, 283);
+                ctx.clip();
+                drawSpecimen(pair.right, 600 + slideOffset, 178, "#ffd54f", "rgba(255, 213, 79, 0.2)", true);
+                ctx.restore();
+            }
+
+            // Decision Flash Overlay inside right chamber
+            if (laserFlash) {
+                ctx.fillStyle = laserFlash.color;
+                ctx.globalAlpha = laserFlash.life * 0.22;
+                ctx.beginPath();
+                ctx.roundRect(435, 28, 330, 285, 16);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+
+            // Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || roundTransition) return;
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); submitDecision(true); }
+            else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); submitDecision(false); }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

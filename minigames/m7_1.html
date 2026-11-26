@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sonar Strike - Minigame 7.1</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .sonar-banner {
+            background: #121a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .formula-hint {
+            font-family: monospace;
+            font-size: 0.94em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .sonar-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 330px;
+            background: #091017;
+            overflow: hidden;
+            cursor: crosshair;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.9em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .sonar-controls {
+            background: #121a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .pulse-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .dial-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #1a2535;
+            border: 2px solid #324256;
+            border-radius: 12px;
+            padding: 9px 14px;
+            color: #fff;
+        }
+        .rad-readout {
+            font-family: monospace;
+            font-size: 1.2em;
+            font-weight: 900;
+            color: #ffd54f;
+            min-width: 118px;
+        }
+        .step-btn {
+            width: 38px;
+            height: 38px;
+            border: none;
+            border-radius: 8px;
+            background: var(--btn-main);
+            color: #fff;
+            font-size: 1.3em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--btn-hover);
+            flex-shrink: 0;
+        }
+        .step-btn:active { transform: translateY(3px); box-shadow: none; }
+        .dial-bar input[type="range"] {
+            flex: 1;
+            margin: 0;
+            cursor: pointer;
+            accent-color: #ffd54f;
+        }
+        .ping-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 13px;
+            background: var(--btn-main);
+            box-shadow: 0 5px 0 var(--btn-hover);
+            color: #fff;
+            font-size: 1.12em;
+            font-weight: 900;
+            cursor: pointer;
+            letter-spacing: 0.7px;
+        }
+        .ping-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--btn-hover); }
+
+        .blip-row {
+            display: none;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .blip-btn {
+            flex: 1;
+            min-width: 130px;
+            padding: 12px 8px;
+            border: 2px solid var(--border-main);
+            border-radius: 12px;
+            background: #1a2535;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.05em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0b1017;
+        }
+        .blip-btn:hover { background: var(--btn-main); }
+        .blip-btn:active { transform: translateY(3px); box-shadow: none; }
+
+        .equi-hint {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            color: #cfd8dc;
+            font-size: 0.94em;
+            font-weight: 700;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .coord-pill {
+            background: #1a2535;
+            border: 1px solid #ffd54f;
+            color: #ffd54f;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-family: monospace;
+            font-weight: 900;
+        }
+        @media (max-width: 600px) {
+            .rad-readout { font-size: 1em; min-width: 96px; }
+            .blip-btn { min-width: 95px; font-size: 0.9em; padding: 10px 5px; }
+            .formula-hint { font-size: 0.8em; }
+        }
+    </style>
+</head>
+<body class="theme-ch7">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter7.html" class="nav-btn">⬅️ Chapter 7</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">📡 Sonar Strike</h1>
+    <p class="subtitle" style="text-align: center;">Use <strong>d = √[(x₂ − x₁)² + (y₂ − y₁)²]</strong> to fire exact sonar pulses, intercept the nearest blip, and plant equidistant beacons!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 625px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">SONAR STRIKE</div>
+            <p style="font-size: 1.04em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Command your coordinate radar across 3 rapid missions:<br><br>
+                • <strong>📡 SONAR PULSE:</strong> Count horizontal (Δx) and vertical (Δy) steps between Ship <strong>A</strong> and Target <strong>B</strong>, dial the exact distance <strong>d</strong>, and ping!<br>
+                • <strong>🎯 NEAREST BLIP:</strong> Compare <strong>Δx² + Δy²</strong> fast (no square roots needed!) and tap the closest enemy blip.<br>
+                • <strong>⚖️ EQUIDISTANT BEACON:</strong> Tap the exact point <strong>(x, 0)</strong> on the X-Axis equidistant from both bases <strong>A</strong> and <strong>B</strong>!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ LAUNCH SONAR</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">SONAR OFFLINE</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Contacts Cleared: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REBOOT RADAR</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Wave: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="sonar-banner">
+            <span class="mode-pill" id="mode-pill">📡 SONAR PULSE</span>
+            <span class="formula-hint" id="formula-hint">d = √[(x₂ − x₁)² + (y₂ − y₁)²]</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="sonar-arena">
+            <canvas id="game-canvas" width="800" height="350"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="sonar-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+
+            <!-- Mode 1: Sonar Pulse Radius Dial -->
+            <div class="pulse-panel" id="pulse-controls">
+                <div class="dial-bar">
+                    <span class="rad-readout" id="rad-readout">Radius d = 5</span>
+                    <button class="step-btn" onclick="stepRadius(-1)">−</button>
+                    <input type="range" id="dial-rad" min="1" max="12" step="1" value="5" oninput="onRadiusChange()">
+                    <button class="step-btn" onclick="stepRadius(1)">+</button>
+                </div>
+                <button class="ping-btn" onclick="firePulse()">📡 FIRE SONAR PULSE</button>
+            </div>
+
+            <!-- Mode 2: Nearest Blip Buttons (also tappable on canvas) -->
+            <div class="blip-row" id="blip-controls"></div>
+
+            <!-- Mode 3: Equidistant Beacon Prompt -->
+            <div class="equi-hint" id="equi-controls">
+                <span>Tap the exact point <strong style="color:#ffd54f;">(x, 0)</strong> on the glowing X-Axis where <strong style="color:#81d4fa;">PA = PB</strong>!</span>
+                <span class="coord-pill" id="hover-coord">Hover: (0, 0)</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const CX = canvas.width / 2;
+        const CY = canvas.height / 2;
+        const UNIT = 34; // Clean visible grid: X in [-10, 10], Y in [-4, 4]
+        const MAX_X = 7;
+        const MAX_Y = 4;
+
+        let isPlaying = false;
+        let roundActive = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let mission = null;
+        let chosenRadius = 5;
+        let hoverXAxis = null;
+        let roundTime = 16;
+        let maxRoundTime = 16;
+        let lastTime = 0;
+        let animId = null;
+
+        // Visual FX
+        let sweepAngle = 0;
+        let rings = []; // { x, y, r, maxR, color, alpha }
+        let revealTriangle = false;
+        let revealAllDists = false;
+        let pickedEquiX = null;
+        let particles = [];
+        let toastTimer = null;
+
+        let highScore = parseInt(localStorage.getItem('math102_m7_1_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function getX(mx) { return CX + mx * UNIT; }
+        function getY(my) { return CY - my * UNIT; }
+        function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+        function fmtPt(p) { return `(${p.x < 0 ? '−' + Math.abs(p.x) : p.x}, ${p.y < 0 ? '−' + Math.abs(p.y) : p.y})`; }
+
+        // Mode 1: Exact integer distances (horizontal, vertical, 3-4-5, 6-8-10)
+        function generatePulseMission(waveNum) {
+            const vectors = waveNum === 1
+                ? [[3, 4, 5], [4, 3, 5], [5, 0, 5], [0, 4, 4]]
+                : [
+                    [3, 4, 5], [4, 3, 5], [3, 4, 5], [4, 3, 5],
+                    [6, 8, 10], [8, 6, 10],
+                    [4, 0, 4], [6, 0, 6], [7, 0, 7], [8, 0, 8],
+                    [0, 5, 5], [0, 6, 6], [0, 7, 7]
+                ];
+
+            for (let tries = 0; tries < 60; tries++) {
+                const [adx, ady, dist] = vectors[Math.floor(Math.random() * vectors.length)];
+                const sx = Math.random() < 0.5 ? 1 : -1;
+                const sy = Math.random() < 0.5 ? 1 : -1;
+                const dx = adx * sx;
+                const dy = ady * sy;
+
+                const minX1 = Math.max(-MAX_X, -MAX_X - dx);
+                const maxX1 = Math.min(MAX_X, MAX_X - dx);
+                const minY1 = Math.max(-MAX_Y, -MAX_Y - dy);
+                const maxY1 = Math.min(MAX_Y, MAX_Y - dy);
+                if (minX1 > maxX1 || minY1 > maxY1) continue;
+
+                // Sometimes place Ship A at Origin (0,0) to drill √(x² + y²)
+                let x1, y1;
+                if (Math.random() < 0.3 && 0 >= minX1 && 0 <= maxX1 && 0 >= minY1 && 0 <= maxY1) {
+                    x1 = 0; y1 = 0;
+                } else {
+                    x1 = randInt(minX1, maxX1);
+                    y1 = randInt(minY1, maxY1);
+                }
+
+                const A = { x: x1, y: y1 };
+                const B = { x: x1 + dx, y: y1 + dy };
+                return {
+                    mode: 'pulse',
+                    A, B, dx: adx, dy: ady, dist,
+                    lesson: `Δx = ${adx}, Δy = ${ady} → d = √(${adx}² + ${ady}²) = √${dist * dist} = ${dist}!`
+                };
+            }
+            return {
+                mode: 'pulse', A: { x: 0, y: 0 }, B: { x: 3, y: 4 }, dx: 3, dy: 4, dist: 5,
+                lesson: "Δx = 3, Δy = 4 → d = √(3² + 4²) = √25 = 5!"
+            };
+        }
+
+        // Mode 2: Compare Δx² + Δy² fast to tap the NEAREST enemy blip
+        function generateNearestMission() {
+            const originMode = Math.random() < 0.65;
+            const A = originMode ? { x: 0, y: 0 } : { x: randInt(-2, 2), y: randInt(-1, 1) };
+
+            for (let tries = 0; tries < 80; tries++) {
+                const blips = [];
+                const d2Set = new Set();
+                let ok = true;
+
+                for (let k = 0; k < 3; k++) {
+                    let pt = null;
+                    for (let att = 0; att < 40; att++) {
+                        const bx = randInt(-MAX_X, MAX_X);
+                        const by = randInt(-MAX_Y, MAX_Y);
+                        const dx = bx - A.x;
+                        const dy = by - A.y;
+                        const d2 = dx * dx + dy * dy;
+                        if (d2 < 8 || d2 > 45) continue;
+                        if (d2Set.has(d2)) continue;
+                        // Keep blips well spaced so labels never collide
+                        if (blips.some(b => Math.hypot(b.x - bx, b.y - by) < 3.0)) continue;
+                        pt = { x: bx, y: by, d2, label: ['B₁', 'B₂', 'B₃'][k] };
+                        break;
+                    }
+                    if (!pt) { ok = false; break; }
+                    d2Set.add(pt.d2);
+                    blips.push(pt);
+                }
+                if (!ok) continue;
+
+                // Ensure the two closest blips are reasonably close in distance (makes checking Δx²+Δy² meaningful!)
+                const sorted = [...blips].sort((p, q) => p.d2 - q.d2);
+                if (sorted[1].d2 - sorted[0].d2 > 14) continue;
+
+                const closestIdx = blips.indexOf(sorted[0]);
+                const c = blips[closestIdx];
+                return {
+                    mode: 'nearest',
+                    A, blips, closestIdx,
+                    lesson: `Closest is ${c.label}${fmtPt(c)}: d = √${c.d2} (smallest Δx² + Δy²)!`
+                };
+            }
+            return {
+                mode: 'nearest',
+                A: { x: 0, y: 0 },
+                blips: [
+                    { x: 3, y: 4, d2: 25, label: 'B₁' },
+                    { x: -4, y: 2, d2: 20, label: 'B₂' },
+                    { x: 5, y: -1, d2: 26, label: 'B₃' }
+                ],
+                closestIdx: 1,
+                lesson: "Closest is B₂(−4, 2): d = √20 (smaller than √25 and √26)!"
+            };
+        }
+
+        // Mode 3: Classic NCERT Equidistant point P(x, 0) on X-axis (PA = PB)
+        function generateEquidistantMission() {
+            // Equal-distance leg pairs: (dxA, yA) and (dxB, yB) with dxA² + yA² = dxB² + yB²
+            const legPairs = [
+                { dxA: 3, yA: 3, dxB: 3, yB: 3 },   // symmetric
+                { dxA: 2, yA: 4, dxB: 2, yB: -4 },  // opposite sides of X-axis!
+                { dxA: 3, yA: 4, dxB: 4, yB: 3 },   // swapped 3-4-5!
+                { dxA: 4, yA: 3, dxB: 3, yB: -4 },  // swapped 3-4-5 across axis!
+                { dxA: 2, yA: 4, dxB: 4, yB: 2 },   // swapped 2-4 (d² = 20)!
+                { dxA: 4, yA: 2, dxB: 2, yB: -4 },
+                { dxA: 1, yA: 4, dxB: 4, yB: 1 },   // swapped 1-4 (d² = 17)!
+                { dxA: 2, yA: 3, dxB: 3, yB: 2 }    // swapped 2-3 (d² = 13)!
+            ];
+
+            for (let tries = 0; tries < 50; tries++) {
+                const lp = legPairs[Math.floor(Math.random() * legPairs.length)];
+                const px = randInt(-2, 2);
+                const flipY = Math.random() < 0.5 ? 1 : -1;
+                const A = { x: px - lp.dxA, y: lp.yA * flipY };
+                const B = { x: px + lp.dxB, y: lp.yB * flipY };
+                if (A.x < -MAX_X || B.x > MAX_X) continue;
+                const d2 = lp.dxA * lp.dxA + lp.yA * lp.yA;
+
+                return {
+                    mode: 'equidistant',
+                    A, B, targetX: px, d2,
+                    lesson: `At P(${px < 0 ? '−' + Math.abs(px) : px}, 0): PA = PB = √${d2}!`
+                };
+            }
+            return {
+                mode: 'equidistant', A: { x: -3, y: 4 }, B: { x: 4, y: 3 }, targetX: 0, d2: 25,
+                lesson: "At P(0, 0): PA = √(3²+4²) = 5 and PB = √(4²+3²) = 5!"
+            };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            rings = [];
+            particles = [];
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            roundActive = true;
+            rings = [];
+            revealTriangle = false;
+            revealAllDists = false;
+            pickedEquiX = null;
+            hoverXAxis = null;
+
+            const mod = wave % 3;
+            if (mod === 1) mission = generatePulseMission(wave);
+            else if (mod === 2) mission = generateNearestMission();
+            else mission = generateEquidistantMission();
+
+            const pulseBox = document.getElementById('pulse-controls');
+            const blipBox = document.getElementById('blip-controls');
+            const equiBox = document.getElementById('equi-controls');
+
+            pulseBox.style.display = 'none';
+            blipBox.style.display = 'none';
+            equiBox.style.display = 'none';
+
+            if (mission.mode === 'pulse') {
+                maxRoundTime = Math.max(11, 18 - wave * 0.4);
+                document.getElementById('mode-pill').textContent = "📡 SONAR PULSE";
+                document.getElementById('formula-hint').textContent = `A${fmtPt(mission.A)} → B${fmtPt(mission.B)}  |  Find d`;
+                pulseBox.style.display = 'flex';
+                document.getElementById('dial-rad').value = 5;
+                onRadiusChange();
+            } else if (mission.mode === 'nearest') {
+                maxRoundTime = Math.max(9, 15 - wave * 0.35);
+                document.getElementById('mode-pill').textContent = "🎯 NEAREST BLIP";
+                document.getElementById('formula-hint').textContent = `Ship A${fmtPt(mission.A)} — Tap closest blip (smallest Δx² + Δy²)`;
+                blipBox.style.display = 'flex';
+                blipBox.innerHTML = '';
+                mission.blips.forEach((b, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'blip-btn';
+                    btn.textContent = `${b.label} ${fmtPt(b)}`;
+                    btn.onclick = () => pickBlip(idx);
+                    blipBox.appendChild(btn);
+                });
+            } else {
+                maxRoundTime = Math.max(12, 20 - wave * 0.45);
+                document.getElementById('mode-pill').textContent = "⚖️ EQUIDISTANT BEACON";
+                document.getElementById('formula-hint').textContent = `A${fmtPt(mission.A)}, B${fmtPt(mission.B)} — Tap P(x, 0) where PA = PB`;
+                equiBox.style.display = 'flex';
+                document.getElementById('hover-coord').textContent = "Tap on X-Axis";
+            }
+
+            roundTime = maxRoundTime;
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function stepRadius(delta) {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'pulse') return;
+            const el = document.getElementById('dial-rad');
+            el.value = Math.max(Number(el.min), Math.min(Number(el.max), Number(el.value) + delta));
+            onRadiusChange();
+        }
+
+        function onRadiusChange() {
+            chosenRadius = parseInt(document.getElementById('dial-rad').value, 10);
+            document.getElementById('rad-readout').textContent = `Radius d = ${chosenRadius}`;
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function resolveRound(isCorrect, burstX, burstY, msg) {
+            roundActive = false;
+            if (isCorrect) {
+                const timeBonus = Math.round((roundTime / maxRoundTime) * 70);
+                const pts = (100 + timeBonus) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(burstX, burstY, "#4caf50", 28);
+                spawnParticles(burstX, burstY, "#ffd54f", 16);
+                showToast(`✓ ${msg} (+${pts})`, "#4caf50");
+                setTimeout(() => { if (isPlaying) loadWave(); }, 1350);
+            } else {
+                lives--;
+                combo = 1;
+                updateHUD();
+                triggerShake();
+                spawnParticles(burstX, burstY, "#f44336", 22);
+                showToast(`✗ ${msg}`, "#f44336");
+
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m7_1_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    }, 1050);
+                } else {
+                    setTimeout(() => { if (isPlaying) loadWave(); }, 1650);
+                }
+            }
+        }
+
+        function firePulse() {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'pulse') return;
+            revealTriangle = true;
+            const hit = chosenRadius === mission.dist;
+            rings.push({
+                x: getX(mission.A.x),
+                y: getY(mission.A.y),
+                r: 4,
+                maxR: chosenRadius * UNIT,
+                color: hit ? "#4caf50" : "#ef5350",
+                alpha: 1.0
+            });
+            resolveRound(
+                hit,
+                getX(mission.B.x),
+                getY(mission.B.y),
+                hit ? mission.lesson : `Pulse d = ${chosenRadius} missed! ${mission.lesson}`
+            );
+        }
+
+        function pickBlip(idx) {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'nearest') return;
+            revealAllDists = true;
+            const hit = idx === mission.closestIdx;
+            const chosen = mission.blips[idx];
+            const best = mission.blips[mission.closestIdx];
+
+            rings.push({
+                x: getX(mission.A.x),
+                y: getY(mission.A.y),
+                r: 4,
+                maxR: Math.sqrt(best.d2) * UNIT,
+                color: "#4caf50",
+                alpha: 1.0
+            });
+
+            resolveRound(
+                hit,
+                getX(chosen.x),
+                getY(chosen.y),
+                hit ? mission.lesson : `${chosen.label} has d = √${chosen.d2}. ${mission.lesson}`
+            );
+        }
+
+        function pickEquiPoint(gx) {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'equidistant') return;
+            pickedEquiX = gx;
+            const dA2 = (gx - mission.A.x) ** 2 + mission.A.y ** 2;
+            const dB2 = (gx - mission.B.x) ** 2 + mission.B.y ** 2;
+            const hit = dA2 === dB2;
+
+            rings.push({
+                x: getX(gx), y: CY, r: 4,
+                maxR: Math.sqrt(dA2) * UNIT,
+                color: hit ? "#4caf50" : "#29b6f6",
+                alpha: 1.0
+            });
+            if (!hit) {
+                rings.push({
+                    x: getX(gx), y: CY, r: 4,
+                    maxR: Math.sqrt(dB2) * UNIT,
+                    color: "#ef5350",
+                    alpha: 1.0
+                });
+            }
+
+            resolveRound(
+                hit,
+                getX(gx),
+                CY,
+                hit ? mission.lesson : `At (${gx}, 0): PA = √${dA2} ≠ PB = √${dB2}. ${mission.lesson}`
+            );
+        }
+
+        function getCanvasPoint(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (e.clientX - rect.left) * (canvas.width / rect.width),
+                y: (e.clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'equidistant') {
+                hoverXAxis = null;
+                return;
+            }
+            const pt = getCanvasPoint(e);
+            const gx = Math.round((pt.x - CX) / UNIT);
+            if (Math.abs(pt.y - CY) <= 36 && gx >= -6 && gx <= 6) {
+                hoverXAxis = gx;
+                document.getElementById('hover-coord').textContent = `Beacon: (${gx < 0 ? '−' + Math.abs(gx) : gx}, 0)`;
+            } else {
+                hoverXAxis = null;
+            }
+        });
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (!isPlaying || !roundActive || !mission) return;
+            const pt = getCanvasPoint(e);
+
+            if (mission.mode === 'nearest') {
+                for (let i = 0; i < mission.blips.length; i++) {
+                    const b = mission.blips[i];
+                    if (Math.hypot(pt.x - getX(b.x), pt.y - getY(b.y)) <= 28) {
+                        pickBlip(i);
+                        return;
+                    }
+                }
+            } else if (mission.mode === 'equidistant') {
+                const gx = Math.round((pt.x - CX) / UNIT);
+                if (Math.abs(pt.y - CY) <= 38 && gx >= -6 && gx <= 6) {
+                    pickEquiPoint(gx);
+                }
+            }
+        });
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+            sweepAngle += dt * 1.4;
+
+            if (isPlaying && roundActive) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+                if (roundTime <= 0) {
+                    revealTriangle = true;
+                    revealAllDists = true;
+                    resolveRound(false, CX, CY, `⏱️ Time's up! ${mission.lesson}`);
+                }
+            }
+
+            rings.forEach(rg => {
+                if (rg.r < rg.maxR) rg.r = Math.min(rg.maxR, rg.r + dt * 520);
+            });
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0 || rings.some(rg => rg.r < rg.maxR)) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function drawDot(mx, my, col, r, title, sub) {
+            const px = getX(mx);
+            const py = getY(my);
+
+            ctx.fillStyle = col;
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = col;
+            ctx.beginPath();
+            ctx.arc(px, py, r, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2.2;
+            ctx.stroke();
+
+            // Smart label offset so it stays cleanly inside canvas
+            const dy = my >= 3 ? 22 : -16;
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "900 13px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(`${title}${fmtPt({ x: mx, y: my })}`, px, py + dy);
+
+            if (sub) {
+                ctx.fillStyle = "#ffd54f";
+                ctx.font = "bold 12px monospace";
+                ctx.fillText(sub, px, py + dy + (dy > 0 ? 15 : -15));
+            }
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Cartesian Grid
+            ctx.strokeStyle = "rgba(255,255,255,0.07)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = -11; x <= 11; x++) {
+                ctx.moveTo(getX(x), 0); ctx.lineTo(getX(x), canvas.height);
+            }
+            for (let y = -5; y <= 5; y++) {
+                ctx.moveTo(0, getY(y)); ctx.lineTo(canvas.width, getY(y));
+            }
+            ctx.stroke();
+
+            // Axes
+            ctx.strokeStyle = "rgba(255,255,255,0.45)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, CY); ctx.lineTo(canvas.width, CY);
+            ctx.moveTo(CX, 0); ctx.lineTo(CX, canvas.height);
+            ctx.stroke();
+
+            // Axis numbers
+            ctx.fillStyle = "rgba(255,255,255,0.48)";
+            ctx.font = "11px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            for (let x = -MAX_X; x <= MAX_X; x++) {
+                if (x !== 0) ctx.fillText(x, getX(x), CY + 15);
+            }
+            ctx.textAlign = "right";
+            for (let y = -MAX_Y; y <= MAX_Y; y++) {
+                if (y !== 0) ctx.fillText(y, CX - 6, getY(y) + 4);
+            }
+
+            if (mission) {
+                // Subtle rotating sonar sweep centered on Ship A
+                if (mission.A && mission.mode !== 'equidistant') {
+                    const ax = getX(mission.A.x);
+                    const ay = getY(mission.A.y);
+                    ctx.save();
+                    ctx.translate(ax, ay);
+                    ctx.rotate(sweepAngle);
+                    ctx.strokeStyle = "rgba(41, 182, 246, 0.2)";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.lineTo(260, 0);
+                    ctx.stroke();
+                    ctx.restore();
+                }
+
+                // Expanding Sonar Pulse Rings!
+                rings.forEach(rg => {
+                    ctx.strokeStyle = rg.color;
+                    ctx.lineWidth = 3.5;
+                    ctx.shadowBlur = 12;
+                    ctx.shadowColor = rg.color;
+                    ctx.beginPath();
+                    ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+
+                    ctx.fillStyle = rg.color;
+                    ctx.globalAlpha = 0.08;
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                });
+
+                if (mission.mode === 'pulse') {
+                    // Draw faint Pythagorean right triangle on wave 1 or after firing
+                    if (revealTriangle || wave === 1) {
+                        const ax = getX(mission.A.x), ay = getY(mission.A.y);
+                        const bx = getX(mission.B.x), by = getY(mission.B.y);
+
+                        ctx.strokeStyle = revealTriangle ? "#ffd54f" : "rgba(255, 213, 79, 0.35)";
+                        ctx.lineWidth = 2.5;
+                        ctx.setLineDash([6, 5]);
+                        ctx.beginPath();
+                        ctx.moveTo(ax, ay);
+                        ctx.lineTo(bx, ay);
+                        ctx.lineTo(bx, by);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        // Direct distance hypotenuse line on reveal
+                        if (revealTriangle) {
+                            ctx.strokeStyle = "#4caf50";
+                            ctx.lineWidth = 3;
+                            ctx.beginPath();
+                            ctx.moveTo(ax, ay);
+                            ctx.lineTo(bx, by);
+                            ctx.stroke();
+
+                            ctx.fillStyle = "#ffd54f";
+                            ctx.font = "bold 12px monospace";
+                            ctx.textAlign = "center";
+                            if (mission.dx > 0) ctx.fillText(`Δx=${mission.dx}`, (ax + bx) / 2, ay + (by < ay ? 15 : -8));
+                            if (mission.dy > 0) ctx.fillText(`Δy=${mission.dy}`, bx + (bx > ax ? 24 : -24), (ay + by) / 2);
+                        }
+                    }
+
+                    drawDot(mission.A.x, mission.A.y, "#29b6f6", 9, "A", null);
+                    drawDot(mission.B.x, mission.B.y, "#ef5350", 9, "B", null);
+                } else if (mission.mode === 'nearest') {
+                    drawDot(mission.A.x, mission.A.y, "#29b6f6", 9, "A", null);
+                    mission.blips.forEach((b, idx) => {
+                        const isBest = idx === mission.closestIdx;
+                        const col = revealAllDists ? (isBest ? "#4caf50" : "#ef5350") : "#ffd54f";
+                        const sub = revealAllDists ? `d = √${b.d2}` : null;
+                        drawDot(b.x, b.y, col, 9, b.label, sub);
+                    });
+                } else {
+                    // EQUIDISTANT MODE: Highlight X-axis rail with tappable beacon nodes
+                    ctx.strokeStyle = "#ffd54f";
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.moveTo(getX(-6), CY);
+                    ctx.lineTo(getX(6), CY);
+                    ctx.stroke();
+
+                    for (let x = -6; x <= 6; x++) {
+                        const isHov = x === hoverXAxis;
+                        const isPicked = x === pickedEquiX;
+                        ctx.fillStyle = isPicked ? "#4caf50" : (isHov ? "#ffd54f" : "#37474f");
+                        ctx.strokeStyle = isHov || isPicked ? "#ffffff" : "#ffd54f";
+                        ctx.lineWidth = isHov ? 3 : 1.8;
+                        ctx.beginPath();
+                        ctx.arc(getX(x), CY, isHov || isPicked ? 8 : 5, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                    }
+
+                    // Draw connecting segments once player drops beacon
+                    if (pickedEquiX !== null) {
+                        const px = getX(pickedEquiX);
+                        ctx.strokeStyle = "#81d4fa";
+                        ctx.lineWidth = 2.5;
+                        ctx.setLineDash([6, 4]);
+                        ctx.beginPath();
+                        ctx.moveTo(px, CY); ctx.lineTo(getX(mission.A.x), getY(mission.A.y));
+                        ctx.moveTo(px, CY); ctx.lineTo(getX(mission.B.x), getY(mission.B.y));
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
+
+                    drawDot(mission.A.x, mission.A.y, "#29b6f6", 9, "A", null);
+                    drawDot(mission.B.x, mission.B.y, "#ab47bc", 9, "B", null);
+                }
+            }
+
+            // Particles (strictly guarded against negative radius)
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || !roundActive || !mission) return;
+            if (mission.mode === 'pulse') {
+                if (e.key === 'ArrowLeft') { e.preventDefault(); stepRadius(-1); }
+                else if (e.key === 'ArrowRight') { e.preventDefault(); stepRadius(1); }
+                else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); firePulse(); }
+            } else if (mission.mode === 'nearest') {
+                if (e.key === '1') pickBlip(0);
+                else if (e.key === '2') pickBlip(1);
+                else if (e.key === '3') pickBlip(2);
+            }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

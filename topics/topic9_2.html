@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Applications of Trigonometry - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; width: auto; min-width: 100px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin: 5px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
+        .comparison-table th, .comparison-table td { padding: 15px; border: 2px solid var(--border-main); text-align: left; font-size: 1.1em; line-height: 1.4; }
+        .comparison-table th { background: var(--btn-main); color: white; text-align: center; }
+        
+        .slider-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .slider-group { background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--border-main); flex: 1; min-width: 120px; text-align: center; }
+        .slider-group label { display: block; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        .svg-canvas { width: 100%; max-width: 700px; height: auto; background: #fff; border-radius: 10px; border: 2px solid #ddd; margin: 0 auto 20px auto; display: block; }
+        
+        .fraction { display: inline-block; vertical-align: middle; margin: 0 5px; text-align: center; font-size: 1.1em; font-weight: bold; }
+        .fraction span { display: block; padding: 2px 5px; }
+        .fraction span.fdn { border-top: 2px solid #333; }
+        
+        .calc-step { display: none; padding: 15px; margin-top: 10px; border-radius: 8px; border-left: 4px solid var(--btn-main); background: var(--bg-light); font-size: 1.2em; text-align: center; animation: fadeIn 0.5s ease-in; color: #333;}
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .scene-element { transition: all 0.2s ease-out; }
+    </style>
+</head>
+<body class="theme-ch9">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>👁️ Line of Sight</h1>
+    <p class="subtitle">Using trigonometry to measure mountains, buildings, and stars without ever climbing them!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>The Real-World Geometry</h2>
+        <p>Trigonometry isn't just about abstract triangles on paper. It was invented to solve real-world problems in astronomy, navigation, and surveying! Whenever we look at an object, our eyes form an invisible straight line to it. If we understand this geometry, we can calculate incredible distances.</p>
+        
+        <table class="comparison-table">
+            <tr>
+                <th style="width: 30%;">Term</th>
+                <th>Definition</th>
+            </tr>
+            <tr>
+                <td style="color: #1565c0; font-weight: bold; text-align: center;">Line of Sight</td>
+                <td>The imaginary straight line drawn from the eye of the observer directly to the point on the object being viewed.</td>
+            </tr>
+            <tr>
+                <td style="color: #2e7d32; font-weight: bold; text-align: center;">Angle of Elevation</td>
+                <td>The angle formed by the line of sight and the horizontal when the object is <strong>above</strong> the horizontal level. (You have to raise your head to look <strong>up</strong> at it).</td>
+            </tr>
+            <tr>
+                <td style="color: #e65100; font-weight: bold; text-align: center;">Angle of Depression</td>
+                <td>The angle formed by the line of sight and the horizontal when the object is <strong>below</strong> the horizontal level. (You have to lower your head to look <strong>down</strong> at it).</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: ANGLE OF ELEVATION -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🏢 1. The Angle of Elevation Explorer</h2>
+        <p style="text-align: center; color: #666;">You are standing on the ground looking up at a tall building. Adjust your distance from the building and the building's height to see how the Angle of Elevation changes!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group" style="border-color: #2e7d32; background: #e8f5e9;">
+                    <label style="color: #1b5e20;">Distance from Building (Adj) = <span id="lbl-elev-d">20</span> m</label>
+                    <input type="range" id="sim1-dist" min="10" max="40" value="20" step="1" oninput="updateElevation()">
+                </div>
+                <div class="slider-group" style="border-color: #1976d2; background: #e3f2fd;">
+                    <label style="color: #0d47a1;">Height of Building (Opp) = <span id="lbl-elev-h">15</span> m</label>
+                    <input type="range" id="sim1-height" min="5" max="30" value="15" step="1" oninput="updateElevation()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 700 350">
+                <!-- Sky/Ground Background -->
+                <rect x="0" y="0" width="700" height="300" fill="#e0f7fa" />
+                <rect x="0" y="300" width="700" height="50" fill="#aed581" />
+
+                <!-- Building -->
+                <rect id="elev-bldg" class="scene-element" x="500" y="150" width="80" height="150" fill="#90a4ae" stroke="#546e7a" stroke-width="3" />
+                
+                <!-- Observer (Dot) -->
+                <circle id="elev-obs" class="scene-element" cx="300" cy="300" r="6" fill="#f44336" />
+                <text id="txt-obs" class="scene-element" x="290" y="325" font-weight="bold" fill="#c62828">Observer</text>
+
+                <!-- Right Triangle Lines -->
+                <line id="elev-line-adj" class="scene-element" x1="300" y1="300" x2="500" y2="300" stroke="#2e7d32" stroke-width="4" stroke-dasharray="6,4" />
+                <line id="elev-line-opp" class="scene-element" x1="500" y1="300" x2="500" y2="150" stroke="#1565c0" stroke-width="4" stroke-dasharray="6,4" />
+                <line id="elev-line-sight" class="scene-element" x1="300" y1="300" x2="500" y2="150" stroke="#f44336" stroke-width="3" />
+
+                <!-- Angle Arc -->
+                <path id="elev-arc" class="scene-element" d="M 340,300 A 40,40 0 0,0 332,276" fill="none" stroke="#f44336" stroke-width="3" />
+                <text id="txt-elev-ang" class="scene-element" x="350" y="290" font-weight="bold" fill="#f44336" font-size="18">36.9°</text>
+
+                <!-- Side Labels -->
+                <text id="txt-elev-d" class="scene-element" x="400" y="325" font-weight="bold" fill="#2e7d32" text-anchor="middle">Distance = 20m</text>
+                <text id="txt-elev-h" class="scene-element" x="510" y="225" font-weight="bold" fill="#1565c0">Height = 15m</text>
+                <text id="txt-elev-sight" class="scene-element" x="380" y="210" font-weight="bold" fill="#d32f2f" transform="rotate(-36.9 380,210)">Line of Sight</text>
+            </svg>
+
+            <div class="step-box" style="border-color: #2196f3; background: #e3f2fd; text-align: center;">
+                <strong style="color: #1565c0; font-size: 1.2em;">The Math:</strong><br>
+                tan(θ) = Opposite / Adjacent &nbsp;➔&nbsp; tan(θ) = <span id="math-elev-h">15</span> / <span id="math-elev-d">20</span> = <span id="math-elev-ratio">0.75</span><br>
+                <strong>Angle of Elevation (θ) ≈ <span id="math-elev-final" style="color: #f44336; font-size: 1.2em;">36.9°</span></strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: ANGLE OF DEPRESSION -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🚁 2. The Angle of Depression Visualizer</h2>
+        <p style="text-align: center; color: #666;">Now you are on top of a cliff looking down at a boat on the water. Notice how the Angle of Depression from the horizontal is exactly equal to the Angle of Elevation from the boat due to <em>alternate interior angles</em>!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group" style="border-color: #ff9800; background: #fff3e0;">
+                    <label style="color: #e65100;">Cliff Height (Opp) = <span id="lbl-dep-h">40</span> m</label>
+                    <input type="range" id="sim2-height" min="10" max="60" value="40" step="1" oninput="updateDepression()">
+                </div>
+                <div class="slider-group" style="border-color: #9c27b0; background: #f3e5f5;">
+                    <label style="color: #7b1fa2;">Boat Distance (Adj) = <span id="lbl-dep-d">50</span> m</label>
+                    <input type="range" id="sim2-dist" min="20" max="80" value="50" step="1" oninput="updateDepression()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 700 350">
+                <!-- Sky/Water Background -->
+                <rect x="0" y="0" width="700" height="280" fill="#e3f2fd" />
+                <rect x="0" y="280" width="700" height="70" fill="#81d4fa" />
+
+                <!-- Cliff -->
+                <polygon id="dep-cliff" class="scene-element" points="50,280 150,280 150,80 50,80" fill="#8d6e63" stroke="#5d4037" stroke-width="3" />
+                
+                <!-- Boat -->
+                <polygon id="dep-boat" class="scene-element" points="400,280 430,280 440,265 390,265" fill="#d32f2f" />
+                <path id="dep-sail" class="scene-element" d="M 415,265 L 415,240 L 430,265 Z" fill="#fff" stroke="#333" stroke-width="1"/>
+
+                <!-- Horizontal Line from Eye Level -->
+                <line id="dep-line-horiz" class="scene-element" x1="150" y1="80" x2="500" y2="80" stroke="#333" stroke-width="2" stroke-dasharray="8,4" />
+                <text x="510" y="85" font-weight="bold" fill="#333" font-size="14">Horizontal</text>
+
+                <!-- Right Triangle Lines -->
+                <line id="dep-line-adj" class="scene-element" x1="150" y1="280" x2="415" y2="280" stroke="#9c27b0" stroke-width="4" stroke-dasharray="6,4" />
+                <line id="dep-line-opp" class="scene-element" x1="150" y1="280" x2="150" y2="80" stroke="#ff9800" stroke-width="4" stroke-dasharray="6,4" />
+                <line id="dep-line-sight" class="scene-element" x1="150" y1="80" x2="415" y2="280" stroke="#f44336" stroke-width="3" />
+
+                <!-- Angle of Depression Arc (Top) -->
+                <path id="dep-arc-top" class="scene-element" d="M 210,80 A 60,60 0 0,1 198,116" fill="none" stroke="#e65100" stroke-width="3" />
+                <text id="txt-dep-ang-top" class="scene-element" x="220" y="110" font-weight="bold" fill="#e65100" font-size="16">38.7°</text>
+
+                <!-- Alternate Interior Angle Arc (Bottom) -->
+                <path id="dep-arc-bot" class="scene-element" d="M 355,280 A 60,60 0 0,1 367,244" fill="none" stroke="#9c27b0" stroke-width="3" stroke-dasharray="4,2"/>
+                <text id="txt-dep-ang-bot" class="scene-element" x="310" y="270" font-weight="bold" fill="#9c27b0" font-size="16">38.7°</text>
+
+                <!-- Side Labels -->
+                <text id="txt-dep-d" class="scene-element" x="282" y="305" font-weight="bold" fill="#9c27b0" text-anchor="middle">Distance = 50m</text>
+                <text id="txt-dep-h" class="scene-element" x="140" y="180" font-weight="bold" fill="#e65100" text-anchor="end">Cliff = 40m</text>
+            </svg>
+
+            <div class="step-box" style="border-color: #ff9800; background: #fff3e0; text-align: center;">
+                <strong style="color: #e65100; font-size: 1.2em;">The Math:</strong><br>
+                Because the Horizontal Line is parallel to the Ground, the <strong>Angle of Depression</strong> equals the <strong>Angle of Elevation</strong>.<br>
+                tan(θ) = <span id="math-dep-h">40</span> / <span id="math-dep-d">50</span> &nbsp;➔&nbsp; <strong>θ ≈ <span id="math-dep-final" style="color: #d32f2f; font-size: 1.2em;">38.7°</span></strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 3: THE REAL-WORLD HEIGHT SOLVER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">⚙️ 3. The Real-World Height Solver</h2>
+        <p style="text-align: center; color: #666;">Surveyors use tools called Theodolites to measure angles. If you know the angle of elevation and your distance from a tree, you can find its height! Let the engine solve it for you.</p>
+
+        <div class="interactive-container" style="text-align: center;">
+            <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px;">
+                <div style="background: #e8f5e9; border: 2px solid #4caf50; border-radius: 10px; padding: 15px; flex: 1; min-width: 220px; max-width: 300px;">
+                    <strong style="color: #2e7d32;">Distance to Tree (Adj)</strong><br><br>
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        <input type="number" id="val-solver-d" class="input-box" style="width: 80px; min-width: 80px; margin: 0;" value="30">
+                        <span style="font-size: 1.2em; font-weight: bold; color: #2e7d32;">m</span>
+                    </div>
+                </div>
+                <div style="background: #e3f2fd; border: 2px solid #2196f3; border-radius: 10px; padding: 15px; flex: 1; min-width: 220px; max-width: 300px;">
+                    <strong style="color: #1565c0;">Angle of Elevation (θ)</strong><br><br>
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        <input type="number" id="val-solver-ang" class="input-box" style="width: 80px; min-width: 80px; margin: 0;" value="45">
+                        <span style="font-size: 1.2em; font-weight: bold; color: #1565c0;">degrees</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="action-btn" onclick="solveHeight()">Calculate Tree Height!</button>
+
+            <div id="solver-steps" style="display: none; text-align: center;">
+                <div id="step-error" class="calc-step" style="border-left-color: #f44336; background: #ffebee; color: #b71c1c;"></div>
+                <div id="s-step1" class="calc-step" style="border-left-color: #555;"></div>
+                <div id="s-step2" class="calc-step" style="border-left-color: #9c27b0;"></div>
+                <div id="s-step3" class="calc-step" style="border-left-color: #2196f3; font-weight: bold; background: #e3f2fd;"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: A tower stands vertically on the ground. From a point on the ground, which is 15 m away from the foot of the tower, the angle of elevation of the top of the tower is found to be 60°. Find the height of the tower.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Step 1: Identify given info.</strong><br>
+                Distance (Adjacent) = 15m.<br>
+                Angle (θ) = 60°.<br>
+                We need to find Height (Opposite).<br><br>
+                <strong>Step 2: Choose the ratio.</strong><br>
+                We know Adjacent and need Opposite, so we use <strong>Tangent</strong>.<br>
+                tan(60°) = Opp / Adj<br><br>
+                <strong>Step 3: Solve.</strong><br>
+                √3 = Height / 15<br>
+                Height = 15√3 m. (Which is approx 25.98 m).
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: Why do surveyors measure the angle of elevation from their eye level instead of the actual ground?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                Because they hold the measuring instrument (like a Theodolite) at eye level! <br><br>
+                The math calculates the height of the object <strong>above the instrument</strong>. To find the total height of the object from the ground, you must remember to <strong>add the height of the observer</strong> to your final answer.
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q3: An observer is looking at an airplane. If the airplane flies directly towards the observer at a constant altitude, does the angle of elevation increase or decrease?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans3')">Show Answer</button>
+            <div class="qa-answer" id="ans3">
+                The angle of elevation <strong>increases</strong>. <br><br>
+                As the horizontal distance (Adjacent) gets smaller while the altitude (Opposite) stays the same, the ratio Opp/Adj becomes a larger number. Therefore, the angle required to look at it becomes steeper (larger).
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+		<a href="topic9_1.html" class="nav-btn chapter-btn">⬅️ Prev Topic</a>
+        <a href="../chapters/chapter9.html" class="nav-btn chapter-btn">📑 Chapter Index</a>
+        <a href="../minigames/m9_2.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="../chapters/chapter10.html" class="nav-btn">Next Chapter ➡️</a>
+    </div>
+
+    <script>
+        // --- LOGIC 1: ELEVATION VISUALIZER ---
+        function updateElevation() {
+            let dist = parseFloat(document.getElementById('sim1-dist').value);
+            let height = parseFloat(document.getElementById('sim1-height').value);
+            
+            // Labels
+            document.getElementById('lbl-elev-d').textContent = dist;
+            document.getElementById('lbl-elev-h').textContent = height;
+            document.getElementById('txt-elev-d').textContent = `Distance = ${dist}m`;
+            document.getElementById('txt-elev-h').textContent = `Height = ${height}m`;
+
+            // Math
+            let ratio = height / dist;
+            let angRad = Math.atan(ratio);
+            let angDeg = angRad * (180 / Math.PI);
+
+            document.getElementById('math-elev-h').textContent = height;
+            document.getElementById('math-elev-d').textContent = dist;
+            document.getElementById('math-elev-ratio').textContent = ratio.toFixed(2);
+            document.getElementById('txt-elev-ang').textContent = angDeg.toFixed(1) + '°';
+            document.getElementById('math-elev-final').textContent = angDeg.toFixed(1) + '°';
+
+            // Visual Mapping (Observer fixed at x=150, y=300 in canvas logic, let's remap)
+            // Ground is y=300
+            let obs_x = 200; // Fixed left
+            let scale_x = 10; // 10px per meter
+            let scale_y = 6;  // 6px per meter to exaggerate height slightly for visual clarity
+
+            let bldg_x = obs_x + (dist * scale_x);
+            let bldg_top_y = 300 - (height * scale_y);
+
+            // Update Elements
+            document.getElementById('elev-obs').setAttribute('cx', obs_x);
+            document.getElementById('txt-obs').setAttribute('x', obs_x - 30);
+            
+            // Building 
+            let bldg = document.getElementById('elev-bldg');
+            bldg.setAttribute('x', bldg_x);
+            bldg.setAttribute('y', bldg_top_y);
+            bldg.setAttribute('height', 300 - bldg_top_y);
+
+            // Lines
+            document.getElementById('elev-line-adj').setAttribute('x1', obs_x);
+            document.getElementById('elev-line-adj').setAttribute('x2', bldg_x);
+            
+            document.getElementById('elev-line-opp').setAttribute('x1', bldg_x);
+            document.getElementById('elev-line-opp').setAttribute('x2', bldg_x);
+            document.getElementById('elev-line-opp').setAttribute('y1', 300);
+            document.getElementById('elev-line-opp').setAttribute('y2', bldg_top_y);
+
+            document.getElementById('elev-line-sight').setAttribute('x1', obs_x);
+            document.getElementById('elev-line-sight').setAttribute('x2', bldg_x);
+            document.getElementById('elev-line-sight').setAttribute('y2', bldg_top_y);
+
+            // Text Labels Positioning
+            document.getElementById('txt-elev-d').setAttribute('x', obs_x + (bldg_x - obs_x)/2);
+            document.getElementById('txt-elev-h').setAttribute('x', bldg_x + 10);
+            document.getElementById('txt-elev-h').setAttribute('y', 300 - (300 - bldg_top_y)/2);
+
+            let sight_mid_x = obs_x + (bldg_x - obs_x)/2;
+            let sight_mid_y = 300 - (300 - bldg_top_y)/2;
+            let txtSight = document.getElementById('txt-elev-sight');
+            txtSight.setAttribute('x', sight_mid_x - 10);
+            txtSight.setAttribute('y', sight_mid_y - 15);
+            txtSight.setAttribute('transform', `rotate(-${angDeg.toFixed(1)} ${sight_mid_x - 10},${sight_mid_y - 15})`);
+
+            // Arc
+            let arc_start_x = obs_x + 40;
+            let arc_start_y = 300;
+            let arc_end_x = obs_x + 40 * Math.cos(angRad);
+            let arc_end_y = 300 - 40 * Math.sin(angRad);
+            document.getElementById('elev-arc').setAttribute('d', `M ${arc_start_x},${arc_start_y} A 40,40 0 0,0 ${arc_end_x},${arc_end_y}`);
+            
+            document.getElementById('txt-elev-ang').setAttribute('x', obs_x + 50);
+        }
+
+        // --- LOGIC 2: DEPRESSION VISUALIZER ---
+        function updateDepression() {
+            let dist = parseFloat(document.getElementById('sim2-dist').value);
+            let height = parseFloat(document.getElementById('sim2-height').value);
+            
+            // Labels
+            document.getElementById('lbl-dep-d').textContent = dist;
+            document.getElementById('lbl-dep-h').textContent = height;
+            document.getElementById('txt-dep-d').textContent = `Distance = ${dist}m`;
+            document.getElementById('txt-dep-h').textContent = `Cliff = ${height}m`;
+
+            // Math
+            let ratio = height / dist;
+            let angRad = Math.atan(ratio);
+            let angDeg = angRad * (180 / Math.PI);
+
+            document.getElementById('math-dep-h').textContent = height;
+            document.getElementById('math-dep-d').textContent = dist;
+            document.getElementById('txt-dep-ang-top').textContent = angDeg.toFixed(1) + '°';
+            document.getElementById('txt-dep-ang-bot').textContent = angDeg.toFixed(1) + '°';
+            document.getElementById('math-dep-final').textContent = angDeg.toFixed(1) + '°';
+
+            // Visual Mapping
+            let cliff_x = 150; // Fixed
+            let cliff_y = 80;  // Fixed Eye level
+            let water_y = 280; // Fixed Ground
+
+            let scale_x = 5; // 5px per meter
+            let scale_y = 3; // 3px per meter
+
+            let boat_x = cliff_x + (dist * scale_x);
+            let drawn_cliff_y = water_y - (height * scale_y);
+
+            // Cap the visual cliff height so it doesn't break the top canvas
+            if(drawn_cliff_y < 20) drawn_cliff_y = 20;
+
+            // Move Cliff Top
+            document.getElementById('dep-cliff').setAttribute('points', `50,280 150,280 150,${drawn_cliff_y} 50,${drawn_cliff_y}`);
+            
+            // Adjust Horiz line
+            document.getElementById('dep-line-horiz').setAttribute('y1', drawn_cliff_y);
+            document.getElementById('dep-line-horiz').setAttribute('y2', drawn_cliff_y);
+
+            // Move Boat
+            document.getElementById('dep-boat').setAttribute('points', `${boat_x - 15},280 ${boat_x + 15},280 ${boat_x + 25},265 ${boat_x - 25},265`);
+            document.getElementById('dep-sail').setAttribute('d', `M ${boat_x},265 L ${boat_x},240 L ${boat_x + 15},265 Z`);
+
+            // Lines
+            document.getElementById('dep-line-adj').setAttribute('x2', boat_x);
+            
+            document.getElementById('dep-line-opp').setAttribute('y2', drawn_cliff_y);
+
+            document.getElementById('dep-line-sight').setAttribute('x2', boat_x);
+            document.getElementById('dep-line-sight').setAttribute('y1', drawn_cliff_y);
+
+            // Label Positioning
+            document.getElementById('txt-dep-d').setAttribute('x', cliff_x + (boat_x - cliff_x)/2);
+            document.getElementById('txt-dep-h').setAttribute('y', water_y - (water_y - drawn_cliff_y)/2);
+
+            // Arcs (Need recalculation based on actual drawn dimensions because scales differ)
+            let drawn_ratio = (water_y - drawn_cliff_y) / (boat_x - cliff_x);
+            let drawn_angRad = Math.atan(drawn_ratio);
+
+            // Top Arc (Depression)
+            let top_arc_end_x = cliff_x + 60 * Math.cos(drawn_angRad);
+            let top_arc_end_y = drawn_cliff_y + 60 * Math.sin(drawn_angRad);
+            document.getElementById('dep-arc-top').setAttribute('d', `M ${cliff_x + 60},${drawn_cliff_y} A 60,60 0 0,1 ${top_arc_end_x},${top_arc_end_y}`);
+            document.getElementById('txt-dep-ang-top').setAttribute('y', drawn_cliff_y + 30);
+
+            // Bottom Arc (Alternate Interior)
+            let bot_arc_end_x = boat_x - 60 * Math.cos(drawn_angRad);
+            let bot_arc_end_y = water_y - 60 * Math.sin(drawn_angRad);
+            document.getElementById('dep-arc-bot').setAttribute('d', `M ${boat_x - 60},280 A 60,60 0 0,1 ${bot_arc_end_x},${bot_arc_end_y}`);
+            document.getElementById('txt-dep-ang-bot').setAttribute('x', boat_x - 80);
+        }
+
+        // --- LOGIC 3: REAL WORLD HEIGHT SOLVER ---
+        function solveHeight() {
+            let dist = parseFloat(document.getElementById('val-solver-d').value);
+            let angDeg = parseFloat(document.getElementById('val-solver-ang').value);
+            
+            let container = document.getElementById('solver-steps');
+            let sErr = document.getElementById('step-error');
+            let s1 = document.getElementById('s-step1');
+            let s2 = document.getElementById('s-step2');
+            let s3 = document.getElementById('s-step3');
+
+            container.style.display = 'block';
+
+            if (isNaN(dist) || isNaN(angDeg) || dist <= 0 || angDeg <= 0 || angDeg >= 90) {
+                sErr.innerHTML = "Please enter a valid positive distance and an angle strictly between 0 and 90 degrees.";
+                sErr.style.display = 'block';
+                s1.style.display = 'none'; s2.style.display = 'none'; s3.style.display = 'none';
+                return;
+            }
+
+            sErr.style.display = 'none';
+
+            let angRad = angDeg * Math.PI / 180;
+            let tanVal = Math.tan(angRad);
+            let height = dist * tanVal;
+
+            let f2 = (v) => v.toFixed(2);
+
+            // Step 1: Set up
+            setTimeout(() => {
+                s1.innerHTML = `<strong>Step 1: Set up the Trigonometric Ratio</strong><br><br>
+                                We know the <strong>Adjacent</strong> (${dist}m) and the <strong>Angle</strong> (${angDeg}°).<br>
+                                We want the <strong>Opposite</strong> (Height).<br><br>
+                                The formula linking Opp and Adj is Tangent:<br>
+                                <span class="math-text">tan(${angDeg}°) = Height / ${dist}</span>`;
+                s1.style.display = 'block';
+            }, 100);
+
+            // Step 2: Tan Value
+            setTimeout(() => {
+                s2.innerHTML = `<strong>Step 2: Find the Tangent Value and Multiply</strong><br><br>
+                                Using a calculator, tan(${angDeg}°) ≈ ${f2(tanVal)}<br><br>
+                                ${f2(tanVal)} = Height / ${dist}<br>
+                                Height = ${dist} &times; ${f2(tanVal)}`;
+                s2.style.display = 'block';
+            }, 800);
+
+            // Step 3: Final
+            setTimeout(() => {
+                s3.innerHTML = `<strong>Step 3: Final Calculation</strong><br><br>
+                                🎉 <strong>Height of the Tree ≈ ${f2(height)} meters!</strong>`;
+                s3.style.display = 'block';
+            }, 1500);
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = id === 'ans1' ? 'Show Answer Step-by-Step' : 'Show Answer';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        // Init
+        window.onload = function() {
+            updateElevation();
+            updateDepression();
+        };
+    </script>
+</body>
+</html>

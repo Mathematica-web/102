@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rescue Rangefinder - Minigame 9.2</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .rescue-banner {
+            background: #141a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .scenario-hint {
+            font-family: monospace;
+            font-size: 0.94em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .rescue-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 330px;
+            background: #0a111c;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.9em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .rescue-controls {
+            background: #141a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .choice-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .ans-btn {
+            padding: 13px 6px;
+            border: 2px solid var(--border-main);
+            border-radius: 12px;
+            background: #1d2738;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.15em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0d131c;
+            line-height: 1.2;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .ans-btn:hover { background: var(--btn-main); }
+        .ans-btn:active { transform: translateY(3px); box-shadow: none; }
+        .ans-btn span {
+            display: block;
+            font-family: inherit;
+            font-size: 0.58em;
+            font-weight: 600;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+        .sun-row {
+            display: none;
+            gap: 10px;
+        }
+        .sun-btn {
+            flex: 1;
+            padding: 13px 8px;
+            border: 2px solid #ffd54f;
+            border-radius: 12px;
+            background: #252014;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.2em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0d131c;
+            line-height: 1.25;
+        }
+        .sun-btn:hover { background: var(--btn-main); }
+        .sun-btn:active { transform: translateY(3px); box-shadow: none; }
+        .sun-btn span {
+            display: block;
+            font-family: inherit;
+            font-size: 0.62em;
+            font-weight: 600;
+            opacity: 0.88;
+        }
+
+        @media (max-width: 600px) {
+            .choice-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .ans-btn { font-size: 0.98em; padding: 10px 6px; }
+            .sun-btn { font-size: 1em; padding: 10px 5px; }
+            .scenario-hint { font-size: 0.8em; }
+        }
+    </style>
+</head>
+<body class="theme-ch9">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter9.html" class="nav-btn">⬅️ Chapter 9</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">🚁 Rescue Rangefinder</h1>
+    <p class="subtitle" style="text-align: center;">Use <strong>30°, 45°, and 60°</strong> instant ratios to calculate heights, cable lengths, and tower shadows — zero ugly decimals!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 625px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">RESCUE RANGEFINDER</div>
+            <p style="font-size: 1.04em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Solve real Class 10 Heights &amp; Distances missions in a flash using clean exact ratios:<br><br>
+                • <strong>45° Triangle:</strong> Height = Base, &nbsp;Cable = Height × √2<br>
+                • <strong>30° Triangle:</strong> Cable = 2 × Height, &nbsp;Base = Height × √3<br>
+                • <strong>60° Triangle:</strong> Cable = 2 × Base, &nbsp;Height = Base × √3<br><br>
+                Every 4th wave is a <strong>☀️ SUN SHADOW SPRINT</strong> — set the Sun's altitude (30°, 45°, or 60°) to match the target shadow!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ DEPLOY RESCUE</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">MISSION ABORTED</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Rescues Completed: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REDEPLOY</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Mission: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="rescue-banner">
+            <span class="mode-pill" id="mode-pill">🏗️ TOWER RESCUE</span>
+            <span class="scenario-hint" id="scenario-hint">Calculate the pulsing ? side!</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="rescue-arena">
+            <canvas id="game-canvas" width="800" height="345"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="rescue-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+
+            <!-- Rangefinder Exact-Form Choices -->
+            <div class="choice-grid" id="choice-controls"></div>
+
+            <!-- Sun Shadow Sprint Altitude Buttons -->
+            <div class="sun-row" id="sun-controls">
+                <button class="sun-btn" onclick="pickSun(30)">☀️ 30°<span>Long Shadow</span></button>
+                <button class="sun-btn" onclick="pickSun(45)">☀️ 45°<span>Equal Shadow</span></button>
+                <button class="sun-btn" onclick="pickSun(60)">☀️ 60°<span>Short Shadow</span></button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let isPlaying = false;
+        let roundActive = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let mission = null;
+        let rescueAnim = 0; // Animates crane / laser lock / sun shift on resolution
+        let sunDegDisplay = 45;
+        let roundTime = 14;
+        let maxRoundTime = 14;
+        let lastTime = 0;
+        let animId = null;
+        let particles = [];
+        let toastTimer = null;
+
+        let highScore = parseInt(localStorage.getItem('math102_m9_2_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function shuffleArr(arr) {
+            const c = [...arr];
+            for (let i = c.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [c[i], c[j]] = [c[j], c[i]];
+            }
+            return c;
+        }
+
+        function pickFrom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // Clean NCERT Class 10 Ex 9.1 Heights & Distances scenario generator (zero ugly decimals!)
+        function generateRescueMission(waveNum) {
+            const k = pickFrom([10, 12, 15, 20, 25, 30, 40]);
+            const templates = [
+                // 1. Tower Height at 45° (H = B)
+                () => ({
+                    scene: 'tower', badge: '🏗️ TOWER HEIGHT', deg: 45,
+                    givenSide: 'B', askSide: 'H',
+                    H: `${k} m`, B: `${k} m`, L: null,
+                    answer: `${k} m`,
+                    options: shuffleArr([`${k} m`, `${k}√3 m`, `${k * 2} m`, `${k}√2 m`]),
+                    lesson: `tan 45° = 1 → Height = Base = ${k} m!`
+                }),
+                // 2. Tower Height at 60° (H = B√3)
+                () => ({
+                    scene: 'tower', badge: '🏗️ TOWER HEIGHT', deg: 60,
+                    givenSide: 'B', askSide: 'H',
+                    H: `${k}√3 m`, B: `${k} m`, L: null,
+                    answer: `${k}√3 m`,
+                    options: shuffleArr([`${k}√3 m`, `${k} m`, `${k * 2} m`, `${k}/√3 m`]),
+                    lesson: `tan 60° = √3 → Height = ${k} × √3 = ${k}√3 m!`
+                }),
+                // 3. Tower Height at 30° given B = k√3 (H = k)
+                () => ({
+                    scene: 'tower', badge: '🏗️ TOWER HEIGHT', deg: 30,
+                    givenSide: 'B', askSide: 'H',
+                    H: `${k} m`, B: `${k}√3 m`, L: null,
+                    answer: `${k} m`,
+                    options: shuffleArr([`${k} m`, `${k * 3} m`, `${k * 2} m`, `${k}√3 m`]),
+                    lesson: `tan 30° = 1/√3 → Height = (${k}√3) / √3 = ${k} m!`
+                }),
+                // 4. Lighthouse to Ship at 30° Depression (B = H√3)
+                () => ({
+                    scene: 'lighthouse', badge: '⛵ SHIP DISTANCE', deg: 30, isDepr: true,
+                    givenSide: 'H', askSide: 'B',
+                    H: `${k} m`, B: `${k}√3 m`, L: null,
+                    answer: `${k}√3 m`,
+                    options: shuffleArr([`${k}√3 m`, `${k} m`, `${k * 2} m`, `${k}/√3 m`]),
+                    lesson: `tan 30° = H/B = 1/√3 → Ship Distance = ${k}√3 m!`
+                }),
+                // 5. Lighthouse to Ship at 60° Depression given H = k√3 (B = k)
+                () => ({
+                    scene: 'lighthouse', badge: '⛵ SHIP DISTANCE', deg: 60, isDepr: true,
+                    givenSide: 'H', askSide: 'B',
+                    H: `${k}√3 m`, B: `${k} m`, L: null,
+                    answer: `${k} m`,
+                    options: shuffleArr([`${k} m`, `${k * 3} m`, `${k * 2} m`, `${k}√3 m`]),
+                    lesson: `tan 60° = √3 → Ship Distance = (${k}√3) / √3 = ${k} m!`
+                }),
+                // 6. Kite Height given String = 2k at 30° (H = k)
+                () => ({
+                    scene: 'kite', badge: '🪁 KITE ALTITUDE', deg: 30,
+                    givenSide: 'L', askSide: 'H',
+                    H: `${k} m`, B: null, L: `${k * 2} m`,
+                    answer: `${k} m`,
+                    options: shuffleArr([`${k} m`, `${k}√3 m`, `${k * 4} m`, `${k}√2 m`]),
+                    lesson: `sin 30° = 1/2 → Kite Height = ${k * 2} / 2 = ${k} m!`
+                }),
+                // 7. Kite String Length given Height = k at 30° (L = 2k)
+                () => ({
+                    scene: 'kite', badge: '🪁 KITE STRING', deg: 30,
+                    givenSide: 'H', askSide: 'L',
+                    H: `${k} m`, B: null, L: `${k * 2} m`,
+                    answer: `${k * 2} m`,
+                    options: shuffleArr([`${k * 2} m`, `${k}√3 m`, `${k}√2 m`, `${k} m`]),
+                    lesson: `sin 30° = H/L = 1/2 → String Length = 2 × ${k} = ${k * 2} m!`
+                }),
+                // 8. Kite String Length given Height = k at 45° (L = k√2)
+                () => ({
+                    scene: 'kite', badge: '🪁 KITE STRING', deg: 45,
+                    givenSide: 'H', askSide: 'L',
+                    H: `${k} m`, B: null, L: `${k}√2 m`,
+                    answer: `${k}√2 m`,
+                    options: shuffleArr([`${k}√2 m`, `${k} m`, `${k * 2} m`, `${k}√3 m`]),
+                    lesson: `sin 45° = 1/√2 → String Length = ${k} × √2 = ${k}√2 m!`
+                }),
+                // 9. Ladder Length given Base = k at 60° (L = 2k)
+                () => {
+                    const bVal = pickFrom([4, 5, 6, 8, 10]);
+                    return {
+                        scene: 'ladder', badge: '🪜 LADDER LENGTH', deg: 60,
+                        givenSide: 'B', askSide: 'L',
+                        H: null, B: `${bVal} m`, L: `${bVal * 2} m`,
+                        answer: `${bVal * 2} m`,
+                        options: shuffleArr([`${bVal * 2} m`, `${bVal}√3 m`, `${bVal}√2 m`, `${bVal} m`]),
+                        lesson: `cos 60° = B/L = 1/2 → Ladder Length = 2 × ${bVal} = ${bVal * 2} m!`
+                    };
+                },
+                // 10. Helicopter Altitude given Cable = 2k at 60° (H = k√3)
+                () => ({
+                    scene: 'chopper', badge: '🚁 CHOPPER HEIGHT', deg: 60,
+                    givenSide: 'L', askSide: 'H',
+                    H: `${k}√3 m`, B: null, L: `${k * 2} m`,
+                    answer: `${k}√3 m`,
+                    options: shuffleArr([`${k}√3 m`, `${k} m`, `${k}√2 m`, `${k * 2} m`]),
+                    lesson: `sin 60° = √3/2 → Height = ${k * 2} × (√3/2) = ${k}√3 m!`
+                })
+            ];
+
+            // Keep wave 1 approachable (45° or 30°/60° tower)
+            const chosen = waveNum === 1
+                ? templates[Math.floor(Math.random() * 2)]()
+                : templates[Math.floor(Math.random() * templates.length)]();
+
+            return { mode: 'rescue', ...chosen };
+        }
+
+        function generateShadowMission() {
+            const h = pickFrom([10, 15, 20, 30]);
+            const cases = [
+                {
+                    deg: 45,
+                    H: `${h} m`,
+                    B: `${h} m`,
+                    prompt: `Tower = ${h} m, Shadow = ${h} m → Find Sun's Altitude!`,
+                    lesson: `Shadow = Height → tan θ = ${h}/${h} = 1 → Sun Altitude = 45°!`
+                },
+                {
+                    deg: 30,
+                    H: `${h} m`,
+                    B: `${h}√3 m`,
+                    prompt: `Tower = ${h} m, Shadow = ${h}√3 m → Find Sun's Altitude!`,
+                    lesson: `tan θ = ${h} / (${h}√3) = 1/√3 → Sun Altitude = 30°!`
+                },
+                {
+                    deg: 60,
+                    H: `${h}√3 m`,
+                    B: `${h} m`,
+                    prompt: `Tower = ${h}√3 m, Shadow = ${h} m → Find Sun's Altitude!`,
+                    lesson: `tan θ = (${h}√3) / ${h} = √3 → Sun Altitude = 60°!`
+                }
+            ];
+            const pick = cases[Math.floor(Math.random() * cases.length)];
+            return { mode: 'shadow', ...pick };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            particles = [];
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            roundActive = true;
+            rescueAnim = 0;
+
+            const isShadow = wave % 4 === 0;
+            mission = isShadow ? generateShadowMission() : generateRescueMission(wave);
+
+            const choiceBox = document.getElementById('choice-controls');
+            const sunBox = document.getElementById('sun-controls');
+
+            if (mission.mode === 'rescue') {
+                maxRoundTime = Math.max(9, 16 - wave * 0.35);
+                document.getElementById('mode-pill').textContent = mission.badge;
+                const sideName = mission.askSide === 'H' ? 'Height' : (mission.askSide === 'B' ? 'Ground Distance' : 'Cable / String Length');
+                document.getElementById('scenario-hint').textContent = `Angle = ${mission.deg}° — Find the exact ${sideName}!`;
+
+                choiceBox.style.display = 'grid';
+                sunBox.style.display = 'none';
+                choiceBox.innerHTML = '';
+
+                mission.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'ans-btn';
+                    btn.innerHTML = `${opt}<span>Key ${idx + 1}</span>`;
+                    btn.onclick = () => pickRescue(opt);
+                    choiceBox.appendChild(btn);
+                });
+            } else {
+                maxRoundTime = Math.max(8, 13 - wave * 0.25);
+                sunDegDisplay = 45;
+                document.getElementById('mode-pill').textContent = "☀️ SUN SHADOW SPRINT";
+                document.getElementById('scenario-hint').textContent = mission.prompt;
+                choiceBox.style.display = 'none';
+                sunBox.style.display = 'flex';
+            }
+
+            roundTime = maxRoundTime;
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function resolveRound(hit, msg) {
+            roundActive = false;
+            if (hit) {
+                const timeBonus = Math.round((roundTime / maxRoundTime) * 70);
+                const pts = (100 + timeBonus) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(400, 175, "#4caf50", 30);
+                spawnParticles(400, 175, "#ffd54f", 18);
+                showToast(`✓ ${msg} (+${pts})`, "#4caf50");
+                setTimeout(() => { if (isPlaying) loadWave(); }, 1300);
+            } else {
+                lives--;
+                combo = 1;
+                updateHUD();
+                triggerShake();
+                spawnParticles(400, 175, "#f44336", 24);
+                showToast(`✗ ${msg}`, "#f44336");
+
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m9_2_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    }, 1050);
+                } else {
+                    setTimeout(() => { if (isPlaying) loadWave(); }, 1650);
+                }
+            }
+        }
+
+        function pickRescue(opt) {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'rescue') return;
+            const hit = opt === mission.answer;
+            resolveRound(hit, hit ? mission.lesson : `Not ${opt}! ${mission.lesson}`);
+        }
+
+        function pickSun(deg) {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'shadow') return;
+            sunDegDisplay = deg;
+            const hit = deg === mission.deg;
+            resolveRound(hit, hit ? mission.lesson : `Not ${deg}°! ${mission.lesson}`);
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (!roundActive && rescueAnim < 1) {
+                rescueAnim = Math.min(1, rescueAnim + dt * 3.2);
+            }
+
+            if (isPlaying && roundActive) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+                if (roundTime <= 0) {
+                    resolveRound(false, `⏱️ Time's up! ${mission.lesson}`);
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function drawSidePill(x, y, text, isAsk, revealed) {
+            const col = isAsk ? (revealed ? "#66bb6a" : "#ffd54f") : "#81d4fa";
+            const label = isAsk && !revealed ? "?" : text;
+
+            ctx.font = "900 15px monospace";
+            const pw = Math.max(54, ctx.measureText(label).width + 20);
+
+            ctx.fillStyle = "rgba(12, 18, 28, 0.94)";
+            ctx.strokeStyle = col;
+            ctx.lineWidth = isAsk ? 3 : 2;
+            if (isAsk && !revealed) {
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = "#ffd54f";
+            }
+            ctx.beginPath();
+            ctx.roundRect(x - pw / 2, y - 15, pw, 30, 9);
+            ctx.fill();
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = isAsk && !revealed ? "#ffd54f" : "#ffffff";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(label, x, y);
+        }
+
+        function drawTriangleGeometry(deg, scene, Htxt, Btxt, Ltxt, askSide, isDepr, showSun) {
+            const groundY = 286;
+            const towerX = 215;
+
+            // True-to-angle geometric triangle proportions!
+            let baseW, heightH;
+            if (deg === 30) { baseW = 345; heightH = 198; }
+            else if (deg === 45) { baseW = 220; heightH = 220; }
+            else { baseW = 148; heightH = 228; }
+
+            const topY = groundY - heightH;
+            const rightX = towerX + baseW;
+
+            // Sun & Shadow Visuals for Shadow Sprint waves
+            if (showSun) {
+                const sunX = towerX - 75;
+                const sunY = Math.max(38, topY - 38);
+                ctx.fillStyle = "#ffd54f";
+                ctx.shadowBlur = 24;
+                ctx.shadowColor = "#ff9800";
+                ctx.beginPath();
+                ctx.arc(sunX, sunY, 24, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                // Dark shadow bar along the ground
+                ctx.fillStyle = "rgba(0, 0, 0, 0.65)";
+                ctx.fillRect(towerX, groundY - 4, baseW, 10);
+            }
+
+            // Structure silhouette along vertical leg
+            if (scene === 'tower' || scene === 'lighthouse' || scene === 'ladder' || showSun) {
+                ctx.fillStyle = "#263238";
+                ctx.strokeStyle = "#78909c";
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(towerX - 30, topY, 30, heightH, 3);
+                ctx.fill();
+                ctx.stroke();
+
+                // Glowing windows on tower
+                ctx.fillStyle = "#ffd54f";
+                for (let wy = topY + 18; wy < groundY - 22; wy += 28) {
+                    ctx.fillRect(towerX - 21, wy, 12, 10);
+                }
+            }
+
+            // Soft interior triangle fill
+            ctx.fillStyle = "rgba(66, 165, 245, 0.1)";
+            ctx.beginPath();
+            ctx.moveTo(towerX, topY);
+            ctx.lineTo(towerX, groundY);
+            ctx.lineTo(rightX, groundY);
+            ctx.closePath();
+            ctx.fill();
+
+            // Vertical Leg (H)
+            ctx.strokeStyle = askSide === 'H' ? "#ffd54f" : "#42a5f5";
+            ctx.lineWidth = askSide === 'H' ? 4.5 : 3.5;
+            ctx.beginPath();
+            ctx.moveTo(towerX, topY);
+            ctx.lineTo(towerX, groundY);
+            ctx.stroke();
+
+            // Base Leg (B)
+            ctx.strokeStyle = askSide === 'B' ? "#ffd54f" : "#42a5f5";
+            ctx.lineWidth = askSide === 'B' ? 4.5 : 3.5;
+            ctx.beginPath();
+            ctx.moveTo(towerX, groundY);
+            ctx.lineTo(rightX, groundY);
+            ctx.stroke();
+
+            // Hypotenuse (Line of Sight / Cable / String / Ladder)
+            ctx.strokeStyle = askSide === 'L' ? "#ffd54f" : (scene === 'ladder' ? "#ff9800" : "#81d4fa");
+            ctx.lineWidth = askSide === 'L' ? 5 : 3.5;
+            if (scene !== 'ladder' && scene !== 'kite' && scene !== 'chopper') ctx.setLineDash([8, 5]);
+            ctx.beginPath();
+            ctx.moveTo(towerX, topY);
+            ctx.lineTo(rightX, groundY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 90° Right-angle square marker
+            ctx.strokeStyle = "#90a4ae";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(towerX, groundY - 16, 16, 16);
+
+            // Angle arc at ground corner (and top horizontal depression line if lighthouse!)
+            const hypAng = Math.atan2(topY - groundY, towerX - rightX);
+            ctx.fillStyle = "rgba(255, 213, 79, 0.22)";
+            ctx.strokeStyle = "#ffd54f";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(rightX, groundY);
+            ctx.arc(rightX, groundY, 38, Math.PI, hypAng);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "900 14px monospace";
+            ctx.textAlign = "right";
+            ctx.textBaseline = "middle";
+            ctx.fillText(showSun && roundActive ? "θ = ?" : `${deg}°`, rightX - 44, groundY - 16);
+
+            if (isDepr) {
+                // Dashed horizontal from top of lighthouse showing equal Angle of Depression!
+                ctx.strokeStyle = "rgba(129, 212, 250, 0.7)";
+                ctx.lineWidth = 2;
+                ctx.setLineDash([7, 5]);
+                ctx.beginPath();
+                ctx.moveTo(towerX, topY);
+                ctx.lineTo(towerX + 185, topY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                const topHyp = Math.atan2(groundY - topY, rightX - towerX);
+                ctx.strokeStyle = "#ffd54f";
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(towerX, topY, 36, 0, topHyp);
+                ctx.stroke();
+
+                ctx.fillStyle = "#ffd54f";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "left";
+                ctx.fillText(`Depr. ${deg}°`, towerX + 46, topY + 14);
+            }
+
+            // Scene Props (Emoji Icons at vertices)
+            ctx.font = "26px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            if (scene === 'kite') ctx.fillText("🪁", towerX, topY - 16);
+            else if (scene === 'chopper') ctx.fillText("🚁", towerX, topY - 18);
+            else if (scene === 'lighthouse') {
+                ctx.fillText("🚨", towerX - 15, topY - 14);
+                ctx.fillText("⛵", rightX + 14, groundY - 12);
+            } else if (scene === 'tower') {
+                ctx.fillText("📡", towerX - 15, topY - 16);
+                ctx.fillText("🔭", rightX + 12, groundY - 12);
+            } else if (scene === 'ladder') {
+                ctx.fillText("🔥", towerX - 15, topY - 14);
+            }
+
+            // Side Dimension Pills
+            const revealed = !roundActive;
+            if (Htxt) drawSidePill(towerX - 66, (topY + groundY) / 2, Htxt, askSide === 'H', revealed);
+            if (Btxt) drawSidePill((towerX + rightX) / 2, groundY + 28, Btxt, askSide === 'B', revealed);
+            if (Ltxt) drawSidePill((towerX + rightX) / 2 + 28, (topY + groundY) / 2 - 18, Ltxt, askSide === 'L', revealed);
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Sky gradient
+            const sky = ctx.createLinearGradient(0, 0, 0, 286);
+            sky.addColorStop(0, "#0a1322");
+            sky.addColorStop(1, "#162942");
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, canvas.width, 286);
+
+            // Ground / Sea strip
+            ctx.fillStyle = "#192636";
+            ctx.fillRect(0, 286, canvas.width, 65);
+            ctx.strokeStyle = "#42a5f5";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, 286); ctx.lineTo(canvas.width, 286);
+            ctx.stroke();
+
+            if (mission) {
+                if (mission.mode === 'rescue') {
+                    drawTriangleGeometry(
+                        mission.deg,
+                        mission.scene,
+                        mission.H,
+                        mission.B,
+                        mission.L,
+                        mission.askSide,
+                        !!mission.isDepr,
+                        false
+                    );
+                } else {
+                    const degShown = roundActive ? 45 : mission.deg;
+                    drawTriangleGeometry(
+                        degShown,
+                        'tower',
+                        mission.H,
+                        mission.B,
+                        null,
+                        null,
+                        false,
+                        true
+                    );
+                }
+            }
+
+            // Particles (guarded against negative radius)
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || !roundActive || !mission) return;
+            if (mission.mode === 'rescue') {
+                const idx = ['1', '2', '3', '4'].indexOf(e.key);
+                if (idx !== -1 && mission.options[idx]) pickRescue(mission.options[idx]);
+            } else {
+                const degs = [30, 45, 60];
+                const idx = ['1', '2', '3'].indexOf(e.key);
+                if (idx !== -1) pickSun(degs[idx]);
+            }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

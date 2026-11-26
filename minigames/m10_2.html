@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Twin-Tangent Trap - Minigame 10.2</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .trap-banner {
+            background: #141a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .rule-hint {
+            font-family: monospace;
+            font-size: 0.92em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .trap-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 335px;
+            background: #0a1018;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.9em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .trap-controls {
+            background: #141a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .trap-btn {
+            flex: 1;
+            min-width: 115px;
+            padding: 13px 8px;
+            border: 2px solid var(--border-main);
+            border-radius: 12px;
+            background: #1d2738;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.2em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0d131c;
+            line-height: 1.22;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .trap-btn:hover { background: var(--btn-main); }
+        .trap-btn:active { transform: translateY(3px); box-shadow: none; }
+        .trap-btn span {
+            display: block;
+            font-family: inherit;
+            font-size: 0.58em;
+            font-weight: 600;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .trap-btn { min-width: 88px; font-size: 0.98em; padding: 10px 5px; }
+            .rule-hint { font-size: 0.8em; }
+        }
+    </style>
+</head>
+<body class="theme-ch10">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter10.html" class="nav-btn">⬅️ Chapter 10</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">📍 Twin-Tangent Trap</h1>
+    <p class="subtitle" style="text-align: center;">Count tangents from any probe, mirror <strong>180° supplementary angles</strong>, and match equal tangent pairs (<strong>PA = PB</strong>)!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 625px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">TWIN-TANGENT TRAP</div>
+            <p style="font-size: 1.04em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Master every NCERT Theorem 10.2 superpower across 3 rapid missions:<br><br>
+                • <strong>📍 PROBE COUNT:</strong> Inside = <strong>0</strong> tangents, On Circle = <strong>1</strong> tangent, Outside = <strong>2</strong> tangents!<br>
+                • <strong>🔄 180° ANGLE MIRROR:</strong> Central angle <strong>∠AOB</strong> and external angle <strong>∠APB</strong> always sum to <strong>180°</strong> — and line OP splits both in half!<br>
+                • <strong>⚖️ EQUAL-PAIR CHAIN:</strong> Tangents from the same external point are ALWAYS equal (<strong>PA = PB</strong>) — use matching colors to crack inscribed triangles!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ DEPLOY TRAP</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">TRAP SPRUNG</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Puzzles Solved: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REPLAY</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Wave: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="trap-banner">
+            <span class="mode-pill" id="mode-pill">📍 PROBE COUNT</span>
+            <span class="rule-hint" id="rule-hint">How many tangents can be drawn from point P?</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="trap-arena">
+            <canvas id="game-canvas" width="800" height="345"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="trap-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+            <div class="btn-row" id="control-buttons"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let isPlaying = false;
+        let roundActive = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let mission = null;
+        let revealProgress = 0;
+        let roundTime = 13;
+        let maxRoundTime = 13;
+        let lastTime = 0;
+        let animId = null;
+        let particles = [];
+        let toastTimer = null;
+
+        let highScore = parseInt(localStorage.getItem('math102_m10_2_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function shuffleArr(arr) {
+            const c = [...arr];
+            for (let i = c.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [c[i], c[j]] = [c[j], c[i]];
+            }
+            return c;
+        }
+
+        function pickFrom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // Mode 1: Inside (0) / On Circle (1) / Outside (2)
+        function generateProbeMission() {
+            const r = pickFrom([5, 6, 7, 8]);
+            const kind = pickFrom([0, 1, 2]);
+            let op;
+            if (kind === 0) op = Math.max(2, r - pickFrom([2, 3]));
+            else if (kind === 1) op = r;
+            else op = r + pickFrom([3, 4, 5]);
+
+            const angle = (Math.random() * 0.9 - 0.45);
+            const lessons = {
+                0: `OP = ${op} < r = ${r} (Inside circle) → 0 Tangents possible!`,
+                1: `OP = ${op} = r = ${r} (On circle) → Exactly 1 Tangent possible!`,
+                2: `OP = ${op} > r = ${r} (Outside circle) → Exactly 2 Equal Tangents!`
+            };
+
+            return {
+                mode: 'probe',
+                r, op, angle,
+                answer: String(kind),
+                options: [
+                    { val: '0', label: '0 TANGENTS', sub: 'Inside (Key 1)' },
+                    { val: '1', label: '1 TANGENT',  sub: 'On Circle (Key 2)' },
+                    { val: '2', label: '2 TANGENTS', sub: 'Outside (Key 3)' }
+                ],
+                lesson: lessons[kind]
+            };
+        }
+
+        // Mode 2: Supplementary Mirror (∠AOB + ∠APB = 180°, plus bisected ∠POA / ∠OPA!)
+        function generateAngleMirrorMission(waveNum) {
+            const angP = pickFrom([40, 50, 60, 70, 80, 100, 110, 120]);
+            const angO = 180 - angP;
+
+            // Wave >= 5 unlocks the classic NCERT Ex 10.2 Q3 bisected half-angle (∠POA = ∠AOB / 2)!
+            const askHalf = waveNum >= 5 && Math.random() < 0.45;
+            if (askHalf) {
+                const halfO = angO / 2;
+                const answer = `${halfO}°`;
+                const set = new Set([answer, `${angO}°`, `${angP / 2}°`, `${90 - halfO}°`]);
+                const options = shuffleArr(Array.from(set).slice(0, 3));
+                return {
+                    mode: 'angle',
+                    angP, angO,
+                    variant: 'halfO',
+                    prompt: `Given ∠APB = ${angP}°, find ∠POA (half of ∠AOB)!`,
+                    answer,
+                    options: options.map((o, i) => ({ val: o, label: o, sub: `Key ${i + 1}` })),
+                    lesson: `∠AOB = 180° − ${angP}° = ${angO}° → OP bisects it: ∠POA = ${halfO}°!`
+                };
+            }
+
+            const askP = Math.random() < 0.5;
+            const answer = `${askP ? angP : angO}°`;
+            const givenVal = askP ? angO : angP;
+            const set = new Set([answer, `${givenVal}°`, `${Math.abs(90 - givenVal) || 45}°`, `${givenVal / 2}°`]);
+            const options = shuffleArr(Array.from(set).slice(0, 3));
+
+            return {
+                mode: 'angle',
+                angP, angO,
+                variant: askP ? 'askP' : 'askO',
+                prompt: askP
+                    ? `Given central ∠AOB = ${angO}°, find external ∠APB!`
+                    : `Given external ∠APB = ${angP}°, find central ∠AOB!`,
+                answer,
+                options: options.map((o, i) => ({ val: o, label: o, sub: `Key ${i + 1}` })),
+                lesson: `∠AOB + ∠APB = 180° → 180° − ${givenVal}° = ${answer}!`
+            };
+        }
+
+        // Mode 3: Theorem 10.2 Equal Tangent Pairs on an Inscribed-Circle Triangle!
+        function generateEqualChainMission() {
+            // Three distinct small tangent pair lengths from vertices A (x), B (y), C (z)
+            const x = pickFrom([2, 3, 4, 5]);
+            const y = pickFrom([3, 4, 5, 6].filter(v => v !== x));
+            const z = pickFrom([2, 3, 4, 5, 6].filter(v => v !== y));
+
+            const askPerimeter = Math.random() < 0.45;
+            if (askPerimeter) {
+                const perim = 2 * (x + y + z);
+                const answer = `${perim} cm`;
+                const traps = [`${x + y + z} cm`, `${perim + 2} cm`, `${perim - 2} cm`];
+                const options = shuffleArr([answer, traps[0], traps[1]]);
+                return {
+                    mode: 'chain',
+                    askType: 'perim',
+                    x, y, z,
+                    prompt: `Equal pairs: AD=${x}, BD=${y}, CE=${z} → Find Perimeter of ΔABC!`,
+                    answer,
+                    options: options.map((o, i) => ({ val: o, label: o, sub: `Key ${i + 1}` })),
+                    lesson: `Equal pairs: AF=${x}, BE=${y}, CF=${z} → Perimeter = 2(${x}+${y}+${z}) = ${perim} cm!`
+                };
+            }
+
+            // Ask for side BC (= BE + CE = BD + CF = y + z)!
+            const bc = y + z;
+            const answer = `${bc} cm`;
+            const set = new Set([answer, `${x + y} cm`, `${x + z} cm`, `${bc + 2} cm`, `${Math.max(2, bc - 1)} cm`]);
+            const options = shuffleArr(Array.from(set).slice(0, 3));
+            return {
+                mode: 'chain',
+                askType: 'sideBC',
+                x, y, z,
+                prompt: `Given AD=${x}, BD=${y}, CF=${z} → Find full side BC!`,
+                answer,
+                options: options.map((o, i) => ({ val: o, label: o, sub: `Key ${i + 1}` })),
+                lesson: `By Theorem 10.2: BE = BD = ${y} and CE = CF = ${z} → BC = ${y} + ${z} = ${bc} cm!`
+            };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            particles = [];
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            roundActive = true;
+            revealProgress = 0;
+
+            const mod = wave % 3;
+            if (mod === 1) mission = generateProbeMission();
+            else if (mod === 2) mission = generateAngleMirrorMission(wave);
+            else mission = generateEqualChainMission();
+
+            maxRoundTime = Math.max(8, 14.5 - wave * 0.3);
+            roundTime = maxRoundTime;
+
+            if (mission.mode === 'probe') {
+                document.getElementById('mode-pill').textContent = "📍 PROBE COUNT";
+                document.getElementById('rule-hint').textContent = `Circle r = ${mission.r} cm, Distance OP = ${mission.op} cm — How many tangents?`;
+            } else if (mission.mode === 'angle') {
+                document.getElementById('mode-pill').textContent = "🔄 180° ANGLE MIRROR";
+                document.getElementById('rule-hint').textContent = mission.prompt;
+            } else {
+                document.getElementById('mode-pill').textContent = "⚖️ EQUAL-PAIR CHAIN";
+                document.getElementById('rule-hint').textContent = mission.prompt;
+            }
+
+            const box = document.getElementById('control-buttons');
+            box.innerHTML = '';
+            mission.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'trap-btn';
+                btn.innerHTML = `${opt.label}<span>${opt.sub}</span>`;
+                btn.onclick = () => submitAnswer(opt.val);
+                box.appendChild(btn);
+            });
+
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function submitAnswer(val) {
+            if (!isPlaying || !roundActive || !mission) return;
+            roundActive = false;
+
+            const hit = val === mission.answer;
+            if (hit) {
+                const timeBonus = Math.round((roundTime / maxRoundTime) * 65);
+                const pts = (100 + timeBonus) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(400, 175, "#4caf50", 28);
+                spawnParticles(400, 175, "#ffd54f", 16);
+                showToast(`✓ ${mission.lesson} (+${pts})`, "#4caf50");
+                setTimeout(() => { if (isPlaying) loadWave(); }, 1300);
+            } else {
+                lives--;
+                combo = 1;
+                updateHUD();
+                triggerShake();
+                spawnParticles(400, 175, "#f44336", 24);
+                showToast(`✗ ${mission.lesson}`, "#f44336");
+
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m10_2_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    }, 1050);
+                } else {
+                    setTimeout(() => { if (isPlaying) loadWave(); }, 1700);
+                }
+            }
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (!roundActive && revealProgress < 1) {
+                revealProgress = Math.min(1, revealProgress + dt * 3.8);
+            }
+
+            if (isPlaying && roundActive) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+                if (roundTime <= 0) {
+                    submitAnswer('__TIMEOUT__');
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0 || (!roundActive && revealProgress < 1)) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function drawProbeScene() {
+            const ox = 320, oy = 175, rPx = 96;
+            const distPx = (mission.op / mission.r) * rPx;
+            const px = ox + Math.cos(mission.angle) * Math.min(265, distPx);
+            const py = oy + Math.sin(mission.angle) * Math.min(265, distPx);
+
+            // Circle
+            ctx.fillStyle = "rgba(33, 150, 243, 0.12)";
+            ctx.strokeStyle = "#42a5f5";
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(ox, oy, rPx, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Radius marker line
+            ctx.strokeStyle = "rgba(129, 212, 250, 0.6)";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([5, 4]);
+            ctx.beginPath();
+            ctx.moveTo(ox, oy);
+            ctx.lineTo(ox, oy - rPx);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.fillStyle = "#81d4fa";
+            ctx.font = "bold 13px monospace";
+            ctx.textAlign = "left";
+            ctx.fillText(`r = ${mission.r} cm`, ox + 8, oy - rPx / 2);
+
+            // Distance OP line
+            ctx.strokeStyle = "#ffd54f";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(ox, oy);
+            ctx.lineTo(px, py);
+            ctx.stroke();
+
+            // Animate actual tangent ray(s) upon resolution!
+            if (!roundActive) {
+                if (mission.answer === '1') {
+                    // Single tangent perpendicular to OP at P
+                    const tx = -Math.sin(mission.angle), ty = Math.cos(mission.angle);
+                    const len = 120 * revealProgress;
+                    ctx.strokeStyle = "#4caf50";
+                    ctx.lineWidth = 4;
+                    ctx.shadowBlur = 12;
+                    ctx.shadowColor = "#4caf50";
+                    ctx.beginPath();
+                    ctx.moveTo(px - tx * len, py - ty * len);
+                    ctx.lineTo(px + tx * len, py + ty * len);
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                } else if (mission.answer === '2') {
+                    const actualD = Math.hypot(px - ox, py - oy);
+                    const alpha = Math.acos(Math.min(0.99, rPx / actualD));
+                    [-1, 1].forEach(sgn => {
+                        const tAng = mission.angle + sgn * alpha;
+                        const ax = ox + Math.cos(tAng) * rPx;
+                        const ay = oy + Math.sin(tAng) * rPx;
+                        const ex = px + (ax - px) * revealProgress;
+                        const ey = py + (ay - py) * revealProgress;
+                        ctx.strokeStyle = "#4caf50";
+                        ctx.lineWidth = 4;
+                        ctx.shadowBlur = 12;
+                        ctx.shadowColor = "#4caf50";
+                        ctx.beginPath();
+                        ctx.moveTo(px, py);
+                        ctx.lineTo(ex, ey);
+                        ctx.stroke();
+                        ctx.shadowBlur = 0;
+
+                        if (revealProgress > 0.85) {
+                            ctx.fillStyle = "#ffd54f";
+                            ctx.beginPath();
+                            ctx.arc(ax, ay, 5.5, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+                    });
+                }
+            }
+
+            // Center O & Probe P
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(ox, oy, 5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#90caf9";
+            ctx.font = "900 15px monospace";
+            ctx.textAlign = "right";
+            ctx.fillText("O", ox - 10, oy + 5);
+
+            ctx.fillStyle = "#ffd54f";
+            ctx.shadowBlur = 14;
+            ctx.shadowColor = "#ffd54f";
+            ctx.beginPath();
+            ctx.arc(px, py, 8, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "900 14px monospace";
+            ctx.textAlign = "left";
+            ctx.fillText(`P (OP=${mission.op} cm)`, px + 14, py + 5);
+        }
+
+        function drawAngleMirrorScene() {
+            const ox = 275, oy = 175, rPx = 92;
+            const halfO_rad = ((mission.angO / 2) * Math.PI) / 180;
+            const opDist = Math.min(310, rPx / Math.cos(halfO_rad));
+            const px = ox + opDist, py = oy;
+
+            const ax = ox + Math.cos(-halfO_rad) * rPx;
+            const ay = oy + Math.sin(-halfO_rad) * rPx;
+            const bx = ox + Math.cos(halfO_rad) * rPx;
+            const by = oy + Math.sin(halfO_rad) * rPx;
+
+            // Circle
+            ctx.fillStyle = "rgba(33, 150, 243, 0.12)";
+            ctx.strokeStyle = "#42a5f5";
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(ox, oy, rPx, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Radii OA, OB
+            ctx.strokeStyle = "#81d4fa";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(ox, oy); ctx.lineTo(ax, ay);
+            ctx.moveTo(ox, oy); ctx.lineTo(bx, by);
+            ctx.stroke();
+
+            // Equal Tangents PA, PB
+            ctx.strokeStyle = "#ffd54f";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(px, py); ctx.lineTo(ax, ay);
+            ctx.moveTo(px, py); ctx.lineTo(bx, by);
+            ctx.stroke();
+
+            // Bisector OP (highlighted if half-angle variant!)
+            ctx.strokeStyle = mission.variant === 'halfO' ? "#ab47bc" : "rgba(255,255,255,0.2)";
+            ctx.lineWidth = mission.variant === 'halfO' ? 3 : 1.5;
+            ctx.setLineDash([6, 5]);
+            ctx.beginPath();
+            ctx.moveTo(ox, oy); ctx.lineTo(px, py);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // 90° badges at A and B
+            ctx.fillStyle = "#4caf50";
+            ctx.font = "bold 11px monospace";
+            ctx.textAlign = "center";
+            ctx.fillText("90°", ax - 4, ay - 14);
+            ctx.fillText("90°", bx - 4, by + 20);
+
+            // Central Angle Arc (either full ∠AOB or top half ∠POA!)
+            ctx.fillStyle = "rgba(129, 212, 250, 0.22)";
+            ctx.strokeStyle = "#81d4fa";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(ox, oy);
+            if (mission.variant === 'halfO') {
+                ctx.arc(ox, oy, 38, -halfO_rad, 0);
+            } else {
+                ctx.arc(ox, oy, 36, -halfO_rad, halfO_rad);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // External Angle Arc at P
+            const halfP_rad = ((mission.angP / 2) * Math.PI) / 180;
+            ctx.fillStyle = "rgba(255, 213, 79, 0.22)";
+            ctx.strokeStyle = "#ffd54f";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.arc(px, py, 40, Math.PI - halfP_rad, Math.PI + halfP_rad);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Angle Value Callouts
+            const revealed = !roundActive;
+            let oLabel, oAsk;
+            if (mission.variant === 'halfO') {
+                oLabel = revealed ? `∠POA=${mission.angO / 2}°` : "∠POA = ?";
+                oAsk = true;
+            } else {
+                oAsk = mission.variant === 'askO';
+                oLabel = (oAsk && !revealed) ? "∠O = ?" : `${mission.angO}°`;
+            }
+
+            const pAsk = mission.variant === 'askP';
+            const pLabel = (pAsk && !revealed) ? "∠P = ?" : `${mission.angP}°`;
+
+            // Draw ∠O pill
+            ctx.fillStyle = oAsk ? (revealed ? "#66bb6a" : "#ffd54f") : "#81d4fa";
+            ctx.font = "900 14px monospace";
+            ctx.textAlign = "left";
+            ctx.fillText(oLabel, ox + 44, mission.variant === 'halfO' ? oy - 16 : oy + 5);
+
+            // Draw ∠P pill
+            ctx.fillStyle = pAsk ? (revealed ? "#66bb6a" : "#ffd54f") : "#ffd54f";
+            ctx.textAlign = "right";
+            ctx.fillText(pLabel, px - 46, py + 5);
+
+            // Vertex Labels O, A, B, P
+            [[ox, oy, 'O', -16, 5], [ax, ay, 'A', 0, -28], [bx, by, 'B', 0, 32], [px, py, 'P', 18, 5]].forEach(([x, y, l, dx, dy]) => {
+                ctx.fillStyle = "#ffffff";
+                ctx.beginPath();
+                ctx.arc(x, y, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = "900 15px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(l, x + dx, y + dy);
+            });
+        }
+
+        function drawEqualChainScene() {
+            // Triangle ABC with inscribed circle touching AB at D, BC at E, AC at F!
+            const A = { x: 400, y: 42 };
+            const B = { x: 185, y: 296 };
+            const C = { x: 615, y: 296 };
+
+            // Exact incenter & inradius of isosceles ΔABC
+            const cSide = Math.hypot(B.x - A.x, B.y - A.y);
+            const aSide = C.x - B.x;
+            const bSide = cSide;
+            const pSum = aSide + bSide + cSide;
+            const Ix = (aSide * A.x + bSide * B.x + cSide * C.x) / pSum;
+            const Iy = (aSide * A.y + bSide * B.y + cSide * C.y) / pSum;
+            const inR = B.y - Iy;
+
+            // Exact tangency points D (on AB), E (on BC), F (on AC)
+            const s = pSum / 2;
+            const distA = s - aSide;
+            const tAB = distA / cSide;
+            const D = { x: A.x + (B.x - A.x) * tAB, y: A.y + (B.y - A.y) * tAB };
+            const F = { x: A.x + (C.x - A.x) * tAB, y: A.y + (C.y - A.y) * tAB };
+            const E = { x: Ix, y: B.y };
+
+            // Inscribed Circle
+            ctx.fillStyle = "rgba(33, 150, 243, 0.14)";
+            ctx.strokeStyle = "#42a5f5";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(Ix, Iy, inR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Color-coded equal tangent pairs!
+            // Pair A (AD = AF): Cyan | Pair B (BD = BE): Gold | Pair C (CE = CF): Purple
+            const segs = [
+                { p1: A, p2: D, col: "#29b6f6", lbl: `${mission.x}`, show: true, ox: -22, oy: -4 },
+                { p1: A, p2: F, col: "#29b6f6", lbl: `${mission.x}`, show: !roundActive, ox: 22, oy: -4 },
+                { p1: B, p2: D, col: "#ffd54f", lbl: `${mission.y}`, show: true, ox: -24, oy: -4 },
+                { p1: B, p2: E, col: "#ffd54f", lbl: `${mission.y}`, show: !roundActive, ox: 0, oy: 22 },
+                { p1: C, p2: F, col: "#ab47bc", lbl: `${mission.z}`, show: mission.askType === 'sideBC' || !roundActive, ox: 24, oy: -4 },
+                { p1: C, p2: E, col: "#ab47bc", lbl: `${mission.z}`, show: mission.askType === 'perim' || !roundActive, ox: 0, oy: 22 }
+            ];
+
+            segs.forEach(sg => {
+                ctx.strokeStyle = sg.col;
+                ctx.lineWidth = 5;
+                ctx.lineCap = "round";
+                ctx.beginPath();
+                ctx.moveTo(sg.p1.x, sg.p1.y);
+                ctx.lineTo(sg.p2.x, sg.p2.y);
+                ctx.stroke();
+
+                if (sg.show) {
+                    const mx = (sg.p1.x + sg.p2.x) / 2 + sg.ox;
+                    const my = (sg.p1.y + sg.p2.y) / 2 + sg.oy;
+                    ctx.fillStyle = "rgba(12, 18, 28, 0.92)";
+                    ctx.strokeStyle = sg.col;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(mx - 18, my - 12, 36, 24, 7);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#ffffff";
+                    ctx.font = "900 14px monospace";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(sg.lbl, mx, my);
+                }
+            });
+
+            // Center question callout inside circle
+            ctx.fillStyle = !roundActive ? "#66bb6a" : "#ffd54f";
+            ctx.font = "900 15px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(
+                mission.askType === 'perim'
+                    ? (!roundActive ? `P = ${mission.answer}` : "Perimeter = ?")
+                    : (!roundActive ? `BC = ${mission.answer}` : "BC = ?"),
+                Ix, Iy
+            );
+
+            // Points A, B, C, D, E, F
+            [
+                [A, 'A', 0, -18], [B, 'B', -18, 8], [C, 'C', 18, 8],
+                [D, 'D', -16, -12], [E, 'E', 0, -16], [F, 'F', 16, -12]
+            ].forEach(([p, l, dx, dy]) => {
+                ctx.fillStyle = "#ffffff";
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = "bold 14px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(l, p.x + dx, p.y + dy);
+            });
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Grid
+            ctx.strokeStyle = "rgba(255,255,255,0.04)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x += 36) { ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); }
+            for (let y = 0; y < canvas.height; y += 36) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+            ctx.stroke();
+
+            if (mission) {
+                if (mission.mode === 'probe') drawProbeScene();
+                else if (mission.mode === 'angle') drawAngleMirrorScene();
+                else drawEqualChainScene();
+            }
+
+            // Particles (strictly guarded against negative radius)
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || !roundActive || !mission) return;
+            const idx = ['1', '2', '3'].indexOf(e.key);
+            if (idx !== -1 && mission.options[idx]) {
+                submitAnswer(mission.options[idx].val);
+            }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mode of Grouped Data - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.2em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; }
+        
+        .fraction { display: inline-block; vertical-align: middle; margin: 0 5px; text-align: center; font-size: 1.1em; font-weight: bold; }
+        .fraction span { display: block; padding: 2px 5px; }
+        .fraction span.fdn { border-top: 2px solid var(--text-main); }
+        .scene-element { transition: all 0.2s ease-out; }
+    </style>
+</head>
+<body class="theme-ch3">
+
+    <div class="top-nav">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>📈 Mode of Grouped Data</h1>
+    <p class="subtitle">Finding the most popular data bracket and pinning down its exact value!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>The Modal Class</h2>
+        <p>The Mode is simply the value that occurs most frequently. When data is grouped into intervals, identifying the Mode takes two steps:</p>
+        <p>1. Find the <strong>Modal Class</strong>: This is simply the interval with the highest frequency.</p>
+        <p>2. Apply the <strong>Mode Formula</strong> to find the exact value inside that interval:</p>
+        
+        <div style="background: var(--bg-light); text-align: center; padding: 20px; border-radius: 10px; border: 2px dashed var(--border-main); margin: 20px 0;">
+            <div class="math-text" style="font-size: 1.5em; color: var(--text-main);">
+                Mode = l + [ <div class="fraction"><span style="border:none;">f<sub>1</sub> - f<sub>0</sub></span><span class="fdn">2f<sub>1</sub> - f<sub>0</sub> - f<sub>2</sub></span></div> ] &times; h
+            </div>
+        </div>
+        
+        <table class="formula-table">
+            <tr>
+                <th style="width: 25%;">Variable</th>
+                <th>What it stands for</th>
+            </tr>
+            <tr>
+                <td style="text-align: center; color: var(--text-main); font-weight: bold;">l</td>
+                <td>Lower limit of the modal class.</td>
+            </tr>
+            <tr>
+                <td style="text-align: center; color: var(--text-main); font-weight: bold;">f<sub>1</sub></td>
+                <td>Frequency of the modal class (the highest peak).</td>
+            </tr>
+            <tr>
+                <td style="text-align: center; font-weight: bold;">f<sub>0</sub></td>
+                <td>Frequency of the class preceding (before) the modal class.</td>
+            </tr>
+            <tr>
+                <td style="text-align: center; font-weight: bold;">f<sub>2</sub></td>
+                <td>Frequency of the class succeeding (after) the modal class.</td>
+            </tr>
+            <tr>
+                <td style="text-align: center; font-weight: bold;">h</td>
+                <td>Size of the class interval (Upper limit - Lower limit).</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE MODE EXTRACTOR -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">📊 1. The Modal Histogram</h2>
+        <p style="text-align: center; color: #666;">Adjust the frequencies below. The engine will automatically locate the Modal Class (tallest bar) and use its neighbors to calculate the exact Mode mathematically!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>0-10 = <span id="lbl-f1">5</span></label>
+                    <input type="range" id="sim1-f1" min="1" max="25" value="5" step="1" oninput="updateMode()">
+                </div>
+                <div class="slider-group">
+                    <label>10-20 = <span id="lbl-f2">12</span></label>
+                    <input type="range" id="sim1-f2" min="1" max="25" value="12" step="1" oninput="updateMode()">
+                </div>
+                <div class="slider-group">
+                    <label>20-30 = <span id="lbl-f3">20</span></label>
+                    <input type="range" id="sim1-f3" min="1" max="25" value="20" step="1" oninput="updateMode()">
+                </div>
+                <div class="slider-group">
+                    <label>30-40 = <span id="lbl-f4">15</span></label>
+                    <input type="range" id="sim1-f4" min="1" max="25" value="15" step="1" oninput="updateMode()">
+                </div>
+                <div class="slider-group">
+                    <label>40-50 = <span id="lbl-f5">8</span></label>
+                    <input type="range" id="sim1-f5" min="1" max="25" value="8" step="1" oninput="updateMode()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 600 300">
+                <!-- Axes -->
+                <line x1="50" y1="250" x2="550" y2="250" stroke="#333" stroke-width="3" />
+                <line x1="50" y1="50" x2="50" y2="250" stroke="#333" stroke-width="3" />
+
+                <!-- Bars (Width 80px, Spacing 20px) -->
+                <rect id="bar-1" class="scene-element" x="70" y="200" width="80" height="50" fill="#ddd" stroke="#333" stroke-width="2" />
+                <text id="txt-bar-1" class="scene-element" x="110" y="190" font-weight="bold" fill="#555" text-anchor="middle">5</text>
+                <text x="110" y="270" font-weight="bold" fill="#333" text-anchor="middle">0-10</text>
+
+                <rect id="bar-2" class="scene-element" x="170" y="130" width="80" height="120" fill="#ddd" stroke="#333" stroke-width="2" />
+                <text id="txt-bar-2" class="scene-element" x="210" y="120" font-weight="bold" fill="#555" text-anchor="middle">12</text>
+                <text x="210" y="270" font-weight="bold" fill="#333" text-anchor="middle">10-20</text>
+
+                <rect id="bar-3" class="scene-element" x="270" y="50" width="80" height="200" fill="var(--btn-main)" stroke="#333" stroke-width="2" />
+                <text id="txt-bar-3" class="scene-element" x="310" y="40" font-weight="bold" fill="var(--text-main)" text-anchor="middle">20 (f1)</text>
+                <text x="310" y="270" font-weight="bold" fill="var(--text-main)" text-anchor="middle">20-30</text>
+
+                <rect id="bar-4" class="scene-element" x="370" y="100" width="80" height="150" fill="#ddd" stroke="#333" stroke-width="2" />
+                <text id="txt-bar-4" class="scene-element" x="410" y="90" font-weight="bold" fill="#555" text-anchor="middle">15</text>
+                <text x="410" y="270" font-weight="bold" fill="#333" text-anchor="middle">30-40</text>
+
+                <rect id="bar-5" class="scene-element" x="470" y="170" width="80" height="80" fill="#ddd" stroke="#333" stroke-width="2" />
+                <text id="txt-bar-5" class="scene-element" x="510" y="160" font-weight="bold" fill="#555" text-anchor="middle">8</text>
+                <text x="510" y="270" font-weight="bold" fill="#333" text-anchor="middle">40-50</text>
+            </svg>
+
+            <div class="step-box">
+                <strong style="color: var(--text-main); font-size: 1.1em;">Step-by-Step Resolution:</strong><br><br>
+                1. <strong>Identify Modal Class:</strong> The highest frequency is <span id="math-f1" style="font-weight: bold; color: var(--text-main);">20</span>, which belongs to class <strong style="color: var(--btn-main);"><span id="math-class">20-30</span></strong>.<br><br>
+                2. <strong>Extract Variables:</strong><br>
+                &nbsp;&nbsp; l = <span id="math-l">20</span><br>
+                &nbsp;&nbsp; h = 10<br>
+                &nbsp;&nbsp; f<sub>1</sub> (modal) = <span id="math-f1-dup" style="font-weight: bold; color: var(--text-main);">20</span><br>
+                &nbsp;&nbsp; f<sub>0</sub> (before) = <span id="math-f0">12</span><br>
+                &nbsp;&nbsp; f<sub>2</sub> (after) = <span id="math-f2">15</span><br><br>
+                3. <strong>Apply Formula:</strong><br>
+                &nbsp;&nbsp; Mode = <span id="math-l-dup">20</span> + [ (<span id="math-num1">20 - 12</span>) / (<span id="math-den1">2(20) - 12 - 15</span>) ] &times; 10<br>
+                &nbsp;&nbsp; Mode = <span id="math-l-trip">20</span> + [ <span id="math-num2">8</span> / <span id="math-den2">13</span> ] &times; 10<br>
+                &nbsp;&nbsp; Mode = <span id="math-l-quad">20</span> + <span id="math-dec">6.15</span><br><br>
+                <span class="math-text">Mode = <span id="math-final-res" style="color: var(--btn-main);">26.15</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: Can the Mode ever fall outside the Modal Class limits?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer</button>
+            <div class="qa-answer" id="ans1">
+                <strong>No, never!</strong><br><br>
+                The Mode formula is designed to output a specific value that is strictly bounded between the lower limit (l) and the upper limit of the modal class. If your calculated Mode falls outside this range, you have definitely made a calculation error!
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: What happens if the highest frequency occurs in the very first class (0-10)? What is f<sub>0</sub>?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                If the Modal Class is the very first class, there is no "preceding" class. Therefore, the frequency before it, <strong>f<sub>0</sub>, is taken as 0</strong>. <br><br>
+                Similarly, if the Modal Class is the very last class in the table, the succeeding frequency, <strong>f<sub>2</sub>, is taken as 0</strong>.
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+		<a href="topic13_1.html" class="nav-btn chapter-btn">⬅️ Prev Topic</a>
+		<a href="../chapters/chapter13.html" class="nav-btn">📑 Chapter Index</a>
+		<a href="../minigames/m13_2.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+		<a href="topic13_3.html" class="nav-btn">Next Topic ➡️</a>
+    </div>
+
+    <script>
+        function updateMode() {
+            let freqs = [
+                parseInt(document.getElementById('sim1-f1').value),
+                parseInt(document.getElementById('sim1-f2').value),
+                parseInt(document.getElementById('sim1-f3').value),
+                parseInt(document.getElementById('sim1-f4').value),
+                parseInt(document.getElementById('sim1-f5').value)
+            ];
+            
+            document.getElementById('lbl-f1').textContent = freqs[0];
+            document.getElementById('lbl-f2').textContent = freqs[1];
+            document.getElementById('lbl-f3').textContent = freqs[2];
+            document.getElementById('lbl-f4').textContent = freqs[3];
+            document.getElementById('lbl-f5').textContent = freqs[4];
+
+            let maxF = -1, maxIndex = -1;
+            for (let i = 0; i < 5; i++) {
+                if (freqs[i] > maxF) { maxF = freqs[i]; maxIndex = i; }
+            }
+
+            let l = maxIndex * 10;
+            let h = 10;
+            let f1 = maxF;
+            let f0 = maxIndex > 0 ? freqs[maxIndex - 1] : 0;
+            let f2 = maxIndex < 4 ? freqs[maxIndex + 1] : 0;
+
+            let num = f1 - f0;
+            let den = (2 * f1) - f0 - f2;
+            let mode = den === 0 ? l + (h/2) : l + (num / den) * h;
+
+            document.getElementById('math-f1').textContent = f1;
+            document.getElementById('math-class').textContent = `${l}-${l+10}`;
+            document.getElementById('math-l').textContent = l;
+            document.getElementById('math-f1-dup').textContent = f1;
+            document.getElementById('math-f0').textContent = f0;
+            document.getElementById('math-f2').textContent = f2;
+
+            document.getElementById('math-l-dup').textContent = l;
+            document.getElementById('math-num1').textContent = `${f1} - ${f0}`;
+            document.getElementById('math-den1').textContent = `2(${f1}) - ${f0} - ${f2}`;
+
+            document.getElementById('math-l-trip').textContent = l;
+            document.getElementById('math-num2').textContent = num;
+            document.getElementById('math-den2').textContent = den;
+
+            document.getElementById('math-l-quad').textContent = l;
+            document.getElementById('math-dec').textContent = (den === 0 ? 0 : (num/den)*10).toFixed(2);
+            document.getElementById('math-final-res').textContent = mode.toFixed(2);
+
+            let maxScale = 200 / 25; 
+            for (let i = 0; i < 5; i++) {
+                let f = freqs[i];
+                let barH = f * maxScale;
+                let barY = 250 - barH;
+
+                let rect = document.getElementById(`bar-${i+1}`);
+                let txt = document.getElementById(`txt-bar-${i+1}`);
+
+                rect.setAttribute('y', barY);
+                rect.setAttribute('height', barH);
+                txt.setAttribute('y', barY - 10);
+                
+                if (i === maxIndex) {
+                    rect.setAttribute('fill', 'var(--btn-main)');
+                    txt.textContent = `${f} (f1)`;
+                    txt.setAttribute('fill', 'var(--text-main)');
+                } else if (i === maxIndex - 1) {
+                    rect.setAttribute('fill', 'var(--border-main)'); 
+                    txt.textContent = `${f} (f0)`;
+                    txt.setAttribute('fill', 'var(--text-main)');
+                } else if (i === maxIndex + 1) {
+                    rect.setAttribute('fill', 'var(--border-main)'); 
+                    txt.textContent = `${f} (f2)`;
+                    txt.setAttribute('fill', 'var(--text-main)');
+                } else {
+                    rect.setAttribute('fill', 'var(--bg-dark)');
+                    txt.textContent = f;
+                    txt.setAttribute('fill', '#555');
+                }
+            }
+        }
+
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        window.onload = function() {
+            updateMode();
+        };
+    </script>
+</body>
+</html>

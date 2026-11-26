@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quadratic Equations - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; width: 60px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        .comparison-table th, .comparison-table td { padding: 15px; border: 2px solid var(--border-main); text-align: left; font-size: 1.05em; line-height: 1.4; }
+        .comparison-table th { background: var(--btn-main); color: white; text-align: center; }
+
+        .slider-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .slider-group { background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--border-main); flex: 1; min-width: 120px; text-align: center; }
+        .slider-group label { display: block; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        .svg-canvas { width: 100%; max-width: 500px; height: 300px; background: #fff; border-radius: 10px; border: 2px solid #ddd; margin: 0 auto 20px auto; display: block; }
+        .axis-line { stroke: #333; stroke-width: 2; }
+        .grid-line { stroke: #e0e0e0; stroke-width: 1; }
+        .graph-curve { fill: none; stroke: var(--btn-main); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+        .zero-point { fill: #f44336; stroke: white; stroke-width: 2; r: 6; transition: cx 0.1s; }
+
+        .highlight-var { color: #f44336; font-weight: bold; font-style: italic; }
+        .highlight-val { color: #4caf50; font-weight: bold; }
+        .math-step { background: white; padding: 15px; margin: 10px 0; border-radius: 10px; border-left: 5px solid var(--btn-main); font-size: 1.2em; color: #333; text-align: left; }
+        .math-step.final { background: var(--bg-dark); font-weight: bold; border-left: 5px solid #4caf50; color: #1b5e20; }
+    </style>
+</head>
+<body class="theme-ch4">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>🎢 Quadratic Equations</h1>
+    <p class="subtitle">The mathematics of parabolas, gravity, and U-shaped curves!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>What is a Quadratic Equation?</h2>
+        <p>A quadratic equation is a polynomial equation of degree 2. This means the highest power of the unknown variable (usually x) is exactly 2. The word "quadratic" comes from "quadratum," the Latin word for square!</p>
+        
+        <table class="comparison-table">
+            <tr>
+                <th>Concept</th>
+                <th>Definition & Meaning</th>
+            </tr>
+            <tr>
+                <td><strong>Standard Form</strong></td>
+                <td><strong>ax² + bx + c = 0</strong><br>Where a, b, and c are real numbers, and importantly, <strong>a ≠ 0</strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Roots of the Equation</strong></td>
+                <td>The values of 'x' that make the equation exactly equal to zero. Graphically, these are the points where the U-shaped parabola crosses the horizontal x-axis[cite: 1]. A quadratic equation can have up to 2 real roots.</td>
+            </tr>
+            <tr>
+                <td><strong>Solving by Factorisation</strong></td>
+                <td>Building on the middle-term splitting method from Chapter 2[cite: 1], we factorize the quadratic into two linear brackets: (x - p)(x - q) = 0. By the <strong>Zero-Product Property</strong>, if two things multiply to zero, at least one of them must be zero. Therefore, x = p or x = q.</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: VISUALIZING ROOTS -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🔭 1. The Root Visualizer</h2>
+        <p style="text-align: center; color: #666;">Adjust the two roots below. Watch how the parabola shifts to perfectly cross the x-axis at your chosen values, and see how the standard equation changes!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>Root 1 (p) = <span id="lbl-root1">-2</span></label>
+                    <input type="range" id="sim1-root1" min="-6" max="6" value="-2" step="1" oninput="updateGraph()">
+                </div>
+                <div class="slider-group">
+                    <label>Root 2 (q) = <span id="lbl-root2">3</span></label>
+                    <input type="range" id="sim1-root2" min="-6" max="6" value="3" step="1" oninput="updateGraph()">
+                </div>
+            </div>
+
+            <div style="font-size: 1.5em; font-weight: bold; color: var(--btn-main); margin-bottom: 15px; font-family: 'Times New Roman', serif; font-style: italic;">
+                Equation: <span id="sim1-eq">x² - x - 6 = 0</span>
+            </div>
+
+            <svg id="graph-svg" class="svg-canvas" viewBox="0 0 500 300">
+                <!-- Grid Lines -->
+                <line x1="50" y1="0" x2="50" y2="300" class="grid-line" /><line x1="150" y1="0" x2="150" y2="300" class="grid-line" />
+                <line x1="250" y1="0" x2="250" y2="300" class="grid-line" /><line x1="350" y1="0" x2="350" y2="300" class="grid-line" />
+                <line x1="450" y1="0" x2="450" y2="300" class="grid-line" />
+                <line x1="0" y1="50" x2="500" y2="50" class="grid-line" /><line x1="0" y1="150" x2="500" y2="150" class="grid-line" />
+                <line x1="0" y1="250" x2="500" y2="250" class="grid-line" />
+                <!-- Axes -->
+                <line x1="0" y1="150" x2="500" y2="150" class="axis-line" /><line x1="250" y1="0" x2="250" y2="300" class="axis-line" />
+                <!-- Dynamic Elements -->
+                <path id="curve-path" class="graph-curve" d="" />
+                <circle id="pt-root1" class="zero-point" cx="250" cy="150" />
+                <circle id="pt-root2" class="zero-point" cx="250" cy="150" />
+            </svg>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: FACTORISATION SOLVER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">✂️ 2. The Factorisation Engine</h2>
+        <p style="text-align: center; color: #666;">We know how to split the middle term from Polynomials[cite: 1]. Now let's use that exact skill to solve for x! Enter the coefficients of a factorizable quadratic equation.</p>
+
+        <div class="interactive-container">
+            <div style="display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 1.5em; font-weight: bold; flex-wrap: wrap; margin-bottom: 20px;">
+                <input type="number" id="val-a" class="input-box" value="1"> 
+                <span>x² + </span>
+                <input type="number" id="val-b" class="input-box" value="-5"> 
+                <span>x + </span>
+                <input type="number" id="val-c" class="input-box" value="6">
+                <span>= 0</span>
+            </div>
+
+            <button class="action-btn" onclick="solveFactorisation()">Solve by Factorisation!</button>
+
+            <div id="steps-container" style="display: none; margin-top: 20px;">
+                <div id="step1" class="math-step"></div>
+                <div id="step2" class="math-step"></div>
+                <div id="step3" class="math-step"></div>
+                <div id="step4" class="math-step final"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: Find the roots of the quadratic equation x² - 3x - 10 = 0 by factorisation.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Step 1:</strong> Find two numbers that multiply to -10 and add to -3.<br>
+                The numbers are -5 and 2.<br><br>
+                <strong>Step 2:</strong> Split the middle term:<br>
+                x² - 5x + 2x - 10 = 0<br><br>
+                <strong>Step 3:</strong> Group and factorise:<br>
+                x(x - 5) + 2(x - 5) = 0<br>
+                (x - 5)(x + 2) = 0<br><br>
+                <strong>Step 4:</strong> Apply the Zero-Product Property:<br>
+                x - 5 = 0 &nbsp; ➔ &nbsp; <strong>x = 5</strong><br>
+                x + 2 = 0 &nbsp; ➔ &nbsp; <strong>x = -2</strong>
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: Why must the coefficient 'a' not equal 0 in the standard form ax² + bx + c = 0?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                If 'a' is zero, the x² term completely disappears. The equation becomes bx + c = 0, which is a linear equation (a straight line), not a quadratic equation (a U-shaped parabola). The entire defining characteristic of a quadratic is the squared variable!
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="../chapters/chapter4.html" class="nav-btn chapter-btn">📑 Chapter Index</a>
+        <a href="../minigames/m4_1.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="topic4_2.html" class="nav-btn">Next Topic ➡️</a>
+    </div>
+
+    <script>
+        // --- HELPER FUNCTIONS ---
+        function fmtTerm(coeff, variable, isFirst) {
+            if (coeff === 0 && variable !== "") return "";
+            if (coeff === 0 && variable === "") return isFirst ? "0" : "";
+            
+            let sign = coeff > 0 ? "+" : "-";
+            if (isFirst && coeff > 0) sign = ""; 
+            if (isFirst && coeff < 0) sign = "-";
+            
+            let val = Math.abs(coeff);
+            let displayVal = (val === 1 && variable !== "") ? "" : val;
+            
+            return `${sign ? sign + ' ' : ''}${displayVal}${variable}`;
+        }
+
+        // --- LOGIC 1: GRAPH VISUALIZER ---
+        const scale = 25; 
+        const cx = 250;
+        const cy = 150;
+
+        function getPath(fn) {
+            let path = "";
+            for (let px = 0; px <= 500; px += 2) {
+                let x = (px - cx) / scale;
+                let y = fn(x);
+                let py = cy - (y * scale);
+                if (py < -50) py = -50;
+                if (py > 350) py = 350;
+                path += (px === 0 ? `M ${px} ${py} ` : `L ${px} ${py} `);
+            }
+            return path;
+        }
+
+        function updateGraph() {
+            let r1 = parseInt(document.getElementById('sim1-root1').value);
+            let r2 = parseInt(document.getElementById('sim1-root2').value);
+
+            document.getElementById('lbl-root1').textContent = r1;
+            document.getElementById('lbl-root2').textContent = r2;
+
+            // Equation: (x - r1)(x - r2) = x² - (r1+r2)x + r1*r2
+            let a = 1;
+            let b = -(r1 + r2);
+            let c = r1 * r2;
+
+            let eqStr = `${fmtTerm(a, "x²", true)} ${fmtTerm(b, "x", false)} ${fmtTerm(c, "", false)}`.trim();
+            if (eqStr.startsWith("+")) eqStr = eqStr.substring(1).trim();
+            document.getElementById('sim1-eq').textContent = `${eqStr} = 0`;
+
+            // Draw Parabola
+            document.getElementById('curve-path').setAttribute("d", getPath(x => x*x + b*x + c));
+
+            // Position Roots
+            let rootNode1 = document.getElementById('pt-root1');
+            let rootNode2 = document.getElementById('pt-root2');
+            
+            rootNode1.setAttribute("cx", cx + (r1 * scale));
+            rootNode2.setAttribute("cx", cx + (r2 * scale));
+        }
+
+        // --- LOGIC 2: FACTORISATION SOLVER ---
+        function solveFactorisation() {
+            let a = parseInt(document.getElementById('val-a').value);
+            let b = parseInt(document.getElementById('val-b').value);
+            let c = parseInt(document.getElementById('val-c').value);
+            let container = document.getElementById('steps-container');
+            
+            let s1 = document.getElementById('step1');
+            let s2 = document.getElementById('step2');
+            let s3 = document.getElementById('step3');
+            let s4 = document.getElementById('step4');
+
+            container.style.display = 'block';
+
+            if (isNaN(a) || isNaN(b) || isNaN(c)) {
+                s1.innerHTML = "Please enter valid integers for a, b, and c.";
+                s1.style.color = "#f44336"; s1.style.borderLeftColor = "#f44336";
+                s2.style.display = "none"; s3.style.display = "none"; s4.style.display = "none";
+                return;
+            }
+
+            if (a === 0) {
+                s1.innerHTML = "If a = 0, this is a linear equation, not a quadratic! Factorisation does not apply here.";
+                s1.style.color = "#f44336"; s1.style.borderLeftColor = "#f44336";
+                s2.style.display = "none"; s3.style.display = "none"; s4.style.display = "none";
+                return;
+            }
+
+            // Restore defaults if previously errored
+            s1.style.color = "#333"; s1.style.borderLeftColor = "var(--btn-main)";
+            s2.style.display = "block"; s3.style.display = "block"; s4.style.display = "block";
+
+            let prod = a * c;
+            let sum = b;
+
+            // Find p and q
+            let p = null, q = null;
+            let limit = Math.abs(prod) === 0 ? Math.abs(sum) : Math.abs(prod);
+            
+            if (prod === 0) {
+                p = sum; q = 0;
+            } else {
+                for (let i = -limit; i <= limit; i++) {
+                    if (i !== 0 && prod % i === 0) {
+                        let j = prod / i;
+                        if (i + j === sum) {
+                            p = i; q = j; break;
+                        }
+                    }
+                }
+            }
+
+            if (p === null || q === null) {
+                s1.innerHTML = `<strong>Notice:</strong> This quadratic cannot be factored into simple integers (Roots are irrational or imaginary). Try using the Quadratic Formula instead!`;
+                s1.style.color = "#ff9800"; s1.style.borderLeftColor = "#ff9800";
+                s2.style.display = "none"; s3.style.display = "none"; s4.style.display = "none";
+                return;
+            }
+
+            // Step 1: Middle Term Split
+            let splitEq = `${fmtTerm(a, "x²", true)} ${fmtTerm(p, "x", false)} ${fmtTerm(q, "x", false)} ${fmtTerm(c, "", false)} = 0`;
+            s1.innerHTML = `<strong>Step 1: Split the Middle Term</strong><br>
+                            Find two numbers that multiply to ${prod} and add to ${sum}. The numbers are <span class="highlight-var">${p}</span> and <span class="highlight-var">${q}</span>.<br>
+                            <span class="math-text">${splitEq}</span>`;
+
+            // Step 2: Grouping (gcd logic adapted from Ch 2[cite: 1])
+            function gcd(x, y) { x = Math.abs(x); y = Math.abs(y); while(y) { let t = y; y = x % y; x = t; } return x; }
+            let g1 = gcd(Math.abs(a), Math.abs(p));
+            if (a < 0) g1 = -g1; 
+            let innerA = a / g1;
+            let innerB = p / g1;
+            let g2 = q / innerA; 
+
+            let g1Str = fmtTerm(g1, "x", true);
+            let innerStr = `${fmtTerm(innerA, "x", true)} ${fmtTerm(innerB, "", false)}`;
+            if (innerStr.startsWith("+")) innerStr = innerStr.substring(1).trim();
+            let g2Str = fmtTerm(g2, "", false);
+
+            let factoredEq = `(${g1Str} ${g2Str})(${innerStr}) = 0`;
+            s2.innerHTML = `<strong>Step 2: Factor by Grouping</strong><br>
+                            Factor common terms from the first pair and the second pair:<br>
+                            ${g1Str}(${innerStr}) ${g2Str}(${innerStr}) = 0<br>
+                            <span class="math-text">${factoredEq}</span>`;
+
+            // Step 3: Zero Product Property
+            let root1Eq = `${g1Str} ${g2Str} = 0`;
+            let root2Eq = `${innerStr} = 0`;
+            s3.innerHTML = `<strong>Step 3: Apply the Zero-Product Property</strong><br>
+                            If two blocks multiply to zero, at least one block must be zero!<br>
+                            Either <strong>${root1Eq}</strong> &nbsp; OR &nbsp; <strong>${root2Eq}</strong>`;
+
+            // Step 4: Final Roots
+            let root1 = -g2 / g1;
+            let root2 = -innerB / innerA;
+            
+            let formatRoot = (num) => Number.isInteger(num) ? num : num.toFixed(2);
+
+            s4.innerHTML = `<strong>Step 4: Solve for x</strong><br>
+                            From the first bracket: x = <span class="highlight-val">${formatRoot(root1)}</span><br>
+                            From the second bracket: x = <span class="highlight-val">${formatRoot(root2)}</span><br><br>
+                            🎉 The roots are <strong>x = ${formatRoot(root1)}</strong> and <strong>x = ${formatRoot(root2)}</strong>!`;
+        }
+
+        // Init on load
+        window.onload = function() {
+            updateGraph();
+        };
+
+        // Q&A LOGIC
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer Step-by-Step';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+    </script>
+</body>
+</html>

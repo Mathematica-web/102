@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Median of Grouped Data - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.2em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; }
+        
+        .fraction { display: inline-block; vertical-align: middle; margin: 0 5px; text-align: center; font-size: 1.1em; font-weight: bold; }
+        .fraction span { display: block; padding: 2px 5px; }
+        .fraction span.fdn { border-top: 2px solid var(--text-main); }
+        
+        .median-row td { background: var(--bg-light); font-weight: bold; color: var(--text-main); }
+    </style>
+</head>
+<body class="theme-ch3">
+
+    <div class="top-nav">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>🎯 Median of Grouped Data</h1>
+    <p class="subtitle">Finding the exact middle-ground of a sorted dataset!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>Cumulative Frequency & The Median Class</h2>
+        <p>The Median is the value that splits the data perfectly in half. When data is grouped, we first find the total number of observations (N). The middle point is N/2. We use a <strong>Cumulative Frequency (CF)</strong> column to find out which class interval contains this middle point. That interval is the <strong>Median Class</strong>.</p>
+        
+        <div style="background: var(--bg-light); text-align: center; padding: 20px; border-radius: 10px; border: 2px dashed var(--border-main); margin: 20px 0;">
+            <div class="math-text" style="font-size: 1.5em; color: var(--text-main);">
+                Median = l + [ <div class="fraction"><span style="border:none;">(N/2) - cf</span><span class="fdn">f</span></div> ] &times; h
+            </div>
+        </div>
+        
+        <table class="formula-table">
+            <tr>
+                <th style="width: 25%;">Variable</th>
+                <th>What it stands for</th>
+            </tr>
+            <tr>
+                <td style="text-align: center; color: var(--text-main); font-weight: bold;">l</td>
+                <td>Lower limit of the median class.</td>
+            </tr>
+            <tr>
+                <td style="text-align: center; color: var(--text-main); font-weight: bold;">N</td>
+                <td>Total frequency (&Sigma;f<sub>i</sub>).</td>
+            </tr>
+            <tr>
+                <td style="text-align: center; font-weight: bold;">cf</td>
+                <td>Cumulative frequency of the class <strong>preceding</strong> (before) the median class.</td>
+            </tr>
+            <tr>
+                <td style="text-align: center; font-weight: bold;">f</td>
+                <td>Frequency of the median class itself.</td>
+            </tr>
+            <tr>
+                <td style="text-align: center; font-weight: bold;">h</td>
+                <td>Size of the class interval.</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE MEDIAN FINDER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🧭 1. The Median Pathfinder</h2>
+        <p style="text-align: center; color: #666;">Adjust the frequencies below. The engine will automatically generate the Cumulative Frequency (CF) column, find N/2, highlight the Median Class, and calculate the final Median!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>0-10 = <span id="lbl-f1">5</span></label>
+                    <input type="range" id="sim1-f1" min="1" max="20" value="5" step="1" oninput="updateMedian()">
+                </div>
+                <div class="slider-group">
+                    <label>10-20 = <span id="lbl-f2">8</span></label>
+                    <input type="range" id="sim1-f2" min="1" max="20" value="8" step="1" oninput="updateMedian()">
+                </div>
+                <div class="slider-group">
+                    <label>20-30 = <span id="lbl-f3">20</span></label>
+                    <input type="range" id="sim1-f3" min="1" max="20" value="20" step="1" oninput="updateMedian()">
+                </div>
+                <div class="slider-group">
+                    <label>30-40 = <span id="lbl-f4">15</span></label>
+                    <input type="range" id="sim1-f4" min="1" max="20" value="15" step="1" oninput="updateMedian()">
+                </div>
+                <div class="slider-group">
+                    <label>40-50 = <span id="lbl-f5">7</span></label>
+                    <input type="range" id="sim1-f5" min="1" max="20" value="7" step="1" oninput="updateMedian()">
+                </div>
+            </div>
+
+            <table class="formula-table">
+                <tr>
+                    <th>Class Interval</th>
+                    <th>Frequency (f)</th>
+                    <th>Cumulative Freq (CF)</th>
+                </tr>
+                <tr id="row-0">
+                    <td style="text-align: center;">0 - 10</td>
+                    <td style="text-align: center;" id="td-f1">5</td>
+                    <td style="text-align: center;" id="td-cf1">5</td>
+                </tr>
+                <tr id="row-1">
+                    <td style="text-align: center;">10 - 20</td>
+                    <td style="text-align: center;" id="td-f2">8</td>
+                    <td style="text-align: center;" id="td-cf2">13</td>
+                </tr>
+                <tr id="row-2">
+                    <td style="text-align: center;">20 - 30</td>
+                    <td style="text-align: center;" id="td-f3">20</td>
+                    <td style="text-align: center;" id="td-cf3">33</td>
+                </tr>
+                <tr id="row-3">
+                    <td style="text-align: center;">30 - 40</td>
+                    <td style="text-align: center;" id="td-f4">15</td>
+                    <td style="text-align: center;" id="td-cf4">48</td>
+                </tr>
+                <tr id="row-4">
+                    <td style="text-align: center;">40 - 50</td>
+                    <td style="text-align: center;" id="td-f5">7</td>
+                    <td style="text-align: center;" id="td-cf5">55</td>
+                </tr>
+            </table>
+
+            <div class="step-box">
+                <strong style="color: var(--text-main); font-size: 1.1em;">Step-by-Step Resolution:</strong><br><br>
+                1. <strong>Find N/2:</strong> Total N = <span id="math-n" style="font-weight: bold; color: var(--text-main);">55</span> &nbsp;➔&nbsp; N/2 = <strong><span id="math-n2" style="font-weight: bold; color: var(--text-main);">27.5</span></strong><br><br>
+                2. <strong>Identify Median Class:</strong> We look down the CF column for the first number greater than or equal to <span id="math-n2-dup">27.5</span>. This happens in class <strong style="color: var(--btn-main);"><span id="math-class">20-30</span></strong>.<br><br>
+                3. <strong>Extract Variables:</strong><br>
+                &nbsp;&nbsp; l = <span id="math-l">20</span><br>
+                &nbsp;&nbsp; h = 10<br>
+                &nbsp;&nbsp; f (freq of class) = <span id="math-f">20</span><br>
+                &nbsp;&nbsp; cf (CF of <em>previous</em> class) = <span id="math-cf">13</span><br><br>
+                4. <strong>Apply Formula:</strong><br>
+                &nbsp;&nbsp; Median = <span id="math-l-dup">20</span> + [ (<span id="math-n2-trip">27.5</span> - <span id="math-cf-dup">13</span>) / <span id="math-f-dup">20</span> ] &times; 10<br>
+                &nbsp;&nbsp; Median = <span id="math-l-trip">20</span> + [ <span id="math-num">14.5</span> / <span id="math-den">20</span> ] &times; 10<br>
+                &nbsp;&nbsp; Median = <span id="math-l-quad">20</span> + <span id="math-dec">7.25</span><br><br>
+                <span class="math-text">Median = <span id="math-final-res" style="color: var(--btn-main);">27.25</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: Can the Median and the Mode be exactly the same number in a dataset?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Yes!</strong><br><br>
+                In a perfectly symmetrical distribution (like a perfect Bell Curve), the Mean, Median, and Mode are all exactly the same value! They will all sit perfectly in the center.
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: There is a magical empirical relationship that connects Mean, Median, and Mode. What is it?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                The Empirical Relationship is:<br><br>
+                <strong>3 Median = Mode + 2 Mean</strong><br><br>
+                This allows you to find the third central tendency if you already know the other two, without needing to process the entire frequency table again!
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="topic13_2.html" class="nav-btn chapter-btn">⬅️ Prev Topic</a>
+		<a href="../chapters/chapter13.html" class="nav-btn">📑 Chapter Index</a>
+		<a href="../minigames/m13_3.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+		<a href="../chapters/chapter14.html" class="nav-btn">Next Chapter ➡️</a>
+		</div>
+
+    <script>
+        function updateMedian() {
+            let freqs = [
+                parseInt(document.getElementById('sim1-f1').value),
+                parseInt(document.getElementById('sim1-f2').value),
+                parseInt(document.getElementById('sim1-f3').value),
+                parseInt(document.getElementById('sim1-f4').value),
+                parseInt(document.getElementById('sim1-f5').value)
+            ];
+            
+            document.getElementById('lbl-f1').textContent = freqs[0];
+            document.getElementById('lbl-f2').textContent = freqs[1];
+            document.getElementById('lbl-f3').textContent = freqs[2];
+            document.getElementById('lbl-f4').textContent = freqs[3];
+            document.getElementById('lbl-f5').textContent = freqs[4];
+
+            for(let i=0; i<5; i++) {
+                document.getElementById(`td-f${i+1}`).textContent = freqs[i];
+            }
+
+            let cfs = [];
+            let currentCF = 0;
+            for(let i=0; i<5; i++) {
+                currentCF += freqs[i];
+                cfs.push(currentCF);
+                document.getElementById(`td-cf${i+1}`).textContent = currentCF;
+            }
+
+            let N = currentCF;
+            let N2 = N / 2;
+
+            let medianIndex = 0;
+            for(let i=0; i<5; i++) {
+                if (cfs[i] >= N2) { medianIndex = i; break; }
+            }
+
+            for(let i=0; i<5; i++) {
+                document.getElementById(`row-${i}`).className = "";
+            }
+            document.getElementById(`row-${medianIndex}`).className = "median-row";
+
+            let l = medianIndex * 10;
+            let h = 10;
+            let f = freqs[medianIndex];
+            let cf = medianIndex > 0 ? cfs[medianIndex - 1] : 0;
+
+            let num = N2 - cf;
+            let dec = (num / f) * h;
+            let median = l + dec;
+
+            document.getElementById('math-n').textContent = N;
+            document.getElementById('math-n2').textContent = N2;
+            document.getElementById('math-n2-dup').textContent = N2;
+            document.getElementById('math-class').textContent = `${l}-${l+10}`;
+            
+            document.getElementById('math-l').textContent = l;
+            document.getElementById('math-f').textContent = f;
+            document.getElementById('math-cf').textContent = cf;
+
+            document.getElementById('math-l-dup').textContent = l;
+            document.getElementById('math-n2-trip').textContent = N2;
+            document.getElementById('math-cf-dup').textContent = cf;
+            document.getElementById('math-f-dup').textContent = f;
+
+            document.getElementById('math-l-trip').textContent = l;
+            document.getElementById('math-num').textContent = num;
+            document.getElementById('math-den').textContent = f;
+
+            document.getElementById('math-l-quad').textContent = l;
+            document.getElementById('math-dec').textContent = dec.toFixed(2);
+            document.getElementById('math-final-res').textContent = median.toFixed(2);
+        }
+
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        window.onload = function() {
+            updateMedian();
+        };
+    </script>
+</body>
+</html>

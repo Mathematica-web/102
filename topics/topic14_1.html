@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Probability - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.2em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; }
+        
+        .scene-element { transition: all 0.2s ease-out; }
+        .fraction { display: inline-block; vertical-align: middle; margin: 0 5px; text-align: center; font-size: 1.1em; font-weight: bold; }
+        .fraction span { display: block; padding: 2px 5px; }
+        .fraction span.fdn { border-top: 2px solid var(--text-main); }
+        
+        .dice-cell { fill: var(--bg-light); stroke: var(--border-main); stroke-width: 2; rx: 8; ry: 8; transition: fill 0.3s; }
+        .dice-cell.active { fill: var(--btn-main); stroke: var(--text-main); }
+        .dice-text { font-weight: bold; fill: #555; font-size: 14px; text-anchor: middle; pointer-events: none; }
+        .dice-text.active { fill: white; }
+        
+        .card-rect { fill: white; stroke: #ccc; stroke-width: 2; rx: 4; ry: 4; transition: all 0.3s; }
+        .card-rect.active-red { fill: #ffebee; stroke: #c62828; }
+        .card-rect.active-black { fill: #e0e0e0; stroke: #333; }
+        .card-text { font-weight: bold; font-size: 14px; text-anchor: middle; pointer-events: none; }
+    </style>
+</head>
+<body class="theme-ch2">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>🎲 Probability</h1>
+    <p class="subtitle">Measuring the exact mathematics of chance and predictability!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>Theoretical Probability</h2>
+        <p>Theoretical probability measures what we mathematically <em>expect</em> to happen, assuming all outcomes are equally likely. It is the core rule that powers casinos, weather forecasts, and board games.</p>
+        
+        <div style="background: var(--bg-light); text-align: center; padding: 20px; border-radius: 10px; border: 2px dashed var(--border-main); margin: 20px 0;">
+            <div class="math-text" style="font-size: 1.5em; color: var(--text-main);">
+                P(E) = <div class="fraction"><span style="border:none;">Number of outcomes favorable to E</span><span class="fdn">Total number of possible outcomes</span></div>
+            </div>
+        </div>
+        
+        <table class="formula-table">
+            <tr>
+                <th style="width: 25%;">Concept</th>
+                <th>Rule</th>
+            </tr>
+            <tr>
+                <td style="text-align: center; color: var(--text-main); font-weight: bold;">Probability Range</td>
+                <td>0 &le; P(E) &le; 1. (0 is impossible, 1 is guaranteed).</td>
+            </tr>
+            <tr>
+                <td style="text-align: center; color: var(--text-main); font-weight: bold;">Complementary Event</td>
+                <td>P(E) + P(not E) = 1. (The chance of it happening + the chance of it NOT happening = 100%).</td>
+            </tr>
+            <tr>
+                <td style="text-align: center; font-weight: bold;">Equally Likely</td>
+                <td>Outcomes where every result has the exact same chance of occurring (like flipping a fair coin).</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE TWO DICE SIMULATOR -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🎲 1. The Two Dice Matrix</h2>
+        <p style="text-align: center; color: #666;">When you throw two dice, there are 36 possible outcomes (6 &times; 6). Select an event condition below to instantly highlight the favorable outcomes and calculate the probability!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label style="color: var(--text-main);">Select Event Condition:</label>
+                    <select id="dice-condition" class="input-box" style="width: 100%; margin-top: 10px;" onchange="updateDice()">
+                        <option value="sum_7">Sum is exactly 7</option>
+                        <option value="sum_8">Sum is exactly 8</option>
+                        <option value="sum_at_least_10">Sum is at least 10</option>
+                        <option value="doublet">Getting a Doublet (Same numbers)</option>
+                        <option value="sum_prime">Sum is a Prime Number</option>
+                    </select>
+                </div>
+            </div>
+
+            <svg id="dice-svg" class="svg-canvas" viewBox="0 0 500 500" style="max-width: 450px;">
+                <!-- Generated by JS -->
+            </svg>
+
+            <div class="step-box" style="text-align: center;">
+                <strong style="font-size: 1.2em; color: var(--text-main);">Probability Calculation:</strong><br><br>
+                Total possible outcomes = <strong>36</strong><br>
+                Favorable outcomes (highlighted) = <strong id="dice-fav" style="color: var(--btn-main);">6</strong><br><br>
+                <div class="math-text" style="font-size: 1.4em;">
+                    P(Event) = <div class="fraction"><span id="dice-num">6</span><span class="fdn">36</span></div> 
+                    = <div class="fraction"><span id="dice-num-simp">1</span><span class="fdn" id="dice-den-simp">6</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: THE CARD DECK -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🃏 2. The 52-Card Deck Analyzer</h2>
+        <p style="text-align: center; color: #666;">A standard deck has 52 cards divided into 4 suits (Spades, Hearts, Clubs, Diamonds). Select a card type to filter the deck and calculate its exact probability.</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label style="color: var(--text-main);">Draw Condition:</label>
+                    <select id="card-condition" class="input-box" style="width: 100%; margin-top: 10px;" onchange="updateCards()">
+                        <option value="red">A Red Card</option>
+                        <option value="face">A Face Card (J, Q, K)</option>
+                        <option value="spade">A Spade (♠)</option>
+                        <option value="red_king">A Red King</option>
+                        <option value="not_ace">Not an Ace</option>
+                    </select>
+                </div>
+            </div>
+
+            <svg id="cards-svg" class="svg-canvas" viewBox="0 0 700 300">
+                <!-- Generated by JS -->
+            </svg>
+
+            <div class="step-box" style="text-align: center;">
+                <strong style="font-size: 1.2em; color: var(--text-main);">Probability Calculation:</strong><br><br>
+                Total cards in deck = <strong>52</strong><br>
+                Cards matching condition = <strong id="card-fav" style="color: var(--btn-main);">26</strong><br><br>
+                <div class="math-text" style="font-size: 1.4em;">
+                    P(Event) = <div class="fraction"><span id="card-num">26</span><span class="fdn">52</span></div> 
+                    = <div class="fraction"><span id="card-num-simp">1</span><span class="fdn" id="card-den-simp">2</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: A bag contains 3 red balls and 5 black balls. A ball is drawn at random from the bag. What is the probability that the ball drawn is not red?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Step 1: Find total outcomes.</strong><br>
+                Total balls = 3 (red) + 5 (black) = 8 balls.<br><br>
+                <strong>Step 2: Find P(Red).</strong><br>
+                P(Red) = 3 / 8.<br><br>
+                <strong>Step 3: Use Complementary Event rule.</strong><br>
+                P(Not Red) = 1 - P(Red)<br>
+                P(Not Red) = 1 - (3/8) = <strong>5/8</strong>.<br><br>
+                <em>Alternative:</em> Just count the non-red balls! There are 5 black balls, so P(Not Red) = 5/8.
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: Gopi buys a fish from a shop for his aquarium. The shopkeeper takes out one fish at random from a tank containing 5 male fish and 8 female fish. What is the probability that the fish taken out is a male fish?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                Total fish = 5 + 8 = 13.<br>
+                Favorable outcomes (Male) = 5.<br>
+                P(Male Fish) = <strong>5 / 13</strong>.
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q3: Someone tells you the probability of an event happening is 1.5. Why is this mathematically impossible?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans3')">Show Answer</button>
+            <div class="qa-answer" id="ans3">
+                By definition, Probability is the ratio of a part to a whole. Favorable outcomes can <em>never</em> be greater than the Total possible outcomes. Therefore, the highest probability is 1 (a 100% guaranteed, Sure Event). <br><br>
+                <strong>0 &le; P(E) &le; 1</strong> always.
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="../chapters/chapter14.html" class="nav-btn">📑 Chapter Index</a>
+		<a href="../minigames/m14_1.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+		<a href="../mcq_test.html" class="nav-btn">The Master Challenge 👑</a>
+    </div>
+
+    <script>
+        // --- UTILITY: GREATEST COMMON DIVISOR FOR FRACTIONS ---
+        function gcd(a, b) {
+            return b ? gcd(b, a % b) : a;
+        }
+
+        // --- LOGIC 1: TWO DICE MATRIX ---
+        function initDice() {
+            let svg = document.getElementById('dice-svg');
+            let html = '';
+            let size = 60;
+            let gap = 15;
+            let startX = 40;
+            let startY = 40;
+
+            for(let i=1; i<=6; i++) {
+                html += `<text x="${startX + (i-1)*(size+gap) + size/2}" y="20" font-weight="bold" fill="#333" text-anchor="middle">D2: ${i}</text>`;
+                html += `<text x="20" y="${startY + (i-1)*(size+gap) + size/2 + 5}" font-weight="bold" fill="#333" text-anchor="middle" transform="rotate(-90 20,${startY + (i-1)*(size+gap) + size/2 + 5})">D1: ${i}</text>`;
+            }
+
+            for (let i = 1; i <= 6; i++) { 
+                for (let j = 1; j <= 6; j++) { 
+                    let x = startX + (j - 1) * (size + gap);
+                    let y = startY + (i - 1) * (size + gap);
+                    
+                    html += `<rect id="dice-${i}-${j}" class="dice-cell scene-element" x="${x}" y="${y}" width="${size}" height="${size}" />`;
+                    html += `<text id="dt-${i}-${j}" class="dice-text scene-element" x="${x + size/2}" y="${y + size/2 + 5}">${i},${j}</text>`;
+                }
+            }
+            svg.innerHTML = html;
+        }
+
+        function isPrime(num) {
+            if (num <= 1) return false;
+            if (num <= 3) return true;
+            if (num % 2 === 0 || num % 3 === 0) return false;
+            for (let i = 5; i * i <= num; i += 6) {
+                if (num % i === 0 || num % (i + 2) === 0) return false;
+            }
+            return true;
+        }
+
+        function updateDice() {
+            let condition = document.getElementById('dice-condition').value;
+            let fav = 0;
+
+            for (let i = 1; i <= 6; i++) {
+                for (let j = 1; j <= 6; j++) {
+                    let rect = document.getElementById(`dice-${i}-${j}`);
+                    let text = document.getElementById(`dt-${i}-${j}`);
+                    let sum = i + j;
+                    let match = false;
+
+                    if (condition === "sum_7" && sum === 7) match = true;
+                    if (condition === "sum_8" && sum === 8) match = true;
+                    if (condition === "sum_at_least_10" && sum >= 10) match = true;
+                    if (condition === "doublet" && i === j) match = true;
+                    if (condition === "sum_prime" && isPrime(sum)) match = true;
+
+                    if (match) {
+                        rect.setAttribute('class', 'dice-cell active scene-element');
+                        text.setAttribute('class', 'dice-text active scene-element');
+                        fav++;
+                    } else {
+                        rect.setAttribute('class', 'dice-cell scene-element');
+                        text.setAttribute('class', 'dice-text scene-element');
+                    }
+                }
+            }
+
+            document.getElementById('dice-fav').textContent = fav;
+            document.getElementById('dice-num').textContent = fav;
+            
+            let divisor = gcd(fav, 36);
+            document.getElementById('dice-num-simp').textContent = fav / divisor;
+            document.getElementById('dice-den-simp').textContent = 36 / divisor;
+        }
+
+        // --- LOGIC 2: CARD DECK ---
+        const suits = [
+            { name: "Spades", sym: "♠", color: "black" },
+            { name: "Hearts", sym: "♥", color: "red" },
+            { name: "Clubs", sym: "♣", color: "black" },
+            { name: "Diamonds", sym: "♦", color: "red" }
+        ];
+        const values = ["A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
+
+        function initCards() {
+            let svg = document.getElementById('cards-svg');
+            let html = '';
+            let w = 40, h = 55, gapX = 10, gapY = 15;
+            let startX = 30, startY = 30;
+
+            for (let s = 0; s < 4; s++) {
+                let suit = suits[s];
+                html += `<text x="15" y="${startY + s*(h+gapY) + h/2 + 5}" font-weight="bold" fill="${suit.color === 'red' ? '#c62828' : '#333'}" font-size="20" text-anchor="middle">${suit.sym}</text>`;
+                
+                for (let v = 0; v < 13; v++) {
+                    let val = values[v];
+                    let x = startX + v * (w + gapX);
+                    let y = startY + s * (h + gapY);
+                    
+                    html += `<rect id="card-${s}-${v}" class="card-rect scene-element" x="${x}" y="${y}" width="${w}" height="${h}" />`;
+                    html += `<text id="ct-${s}-${v}-1" class="card-text scene-element" x="${x + w/2}" y="${y + 20}" fill="${suit.color === 'red' ? '#c62828' : '#333'}">${val}</text>`;
+                    html += `<text id="ct-${s}-${v}-2" class="card-text scene-element" x="${x + w/2}" y="${y + 45}" fill="${suit.color === 'red' ? '#c62828' : '#333'}">${suit.sym}</text>`;
+                }
+            }
+            svg.innerHTML = html;
+        }
+
+        function updateCards() {
+            let condition = document.getElementById('card-condition').value;
+            let fav = 0;
+
+            for (let s = 0; s < 4; s++) {
+                let suit = suits[s];
+                for (let v = 0; v < 13; v++) {
+                    let val = values[v];
+                    let rect = document.getElementById(`card-${s}-${v}`);
+                    let match = false;
+
+                    if (condition === "red" && suit.color === "red") match = true;
+                    if (condition === "spade" && suit.name === "Spades") match = true;
+                    if (condition === "face" && (val === "J" || val === "Q" || val === "K")) match = true;
+                    if (condition === "red_king" && suit.color === "red" && val === "K") match = true;
+                    if (condition === "not_ace" && val !== "A") match = true;
+
+                    if (match) {
+                        rect.setAttribute('class', `card-rect scene-element ${suit.color === 'red' ? 'active-red' : 'active-black'}`);
+                        fav++;
+                    } else {
+                        rect.setAttribute('class', 'card-rect scene-element');
+                    }
+                }
+            }
+
+            document.getElementById('card-fav').textContent = fav;
+            document.getElementById('card-num').textContent = fav;
+            
+            let divisor = gcd(fav, 52);
+            document.getElementById('card-num-simp').textContent = fav / divisor;
+            document.getElementById('card-den-simp').textContent = 52 / divisor;
+        }
+
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer Step-by-Step';
+                if(id === 'ans2' || id === 'ans3') btn.textContent = 'Show Answer';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        window.onload = function() {
+            initDice();
+            updateDice();
+            initCards();
+            updateCards();
+        };
+    </script>
+</body>
+</html>

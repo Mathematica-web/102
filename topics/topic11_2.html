@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Segments and Combinations - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body class="theme-ch11">
+
+    <div class="top-nav">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>🧩 Areas of Segments and Combinations</h1>
+    <p class="subtitle">Extracting the crust and calculating complex intersecting shapes!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>From Slices to Segments</h2>
+        <p>In the previous topic, we looked at Sectors (the full pizza slice). Now we focus on the <strong>Segment</strong>—the region trapped between a chord and its corresponding arc. We will also explore how to calculate the area of <strong>Combinations of Plane Figures</strong>, where circles overlap with squares, triangles, and other shapes.</p>
+        
+        <table class="formula-table">
+            <tr>
+                <th style="width: 25%;">Shape Type</th>
+                <th>Visual Strategy</th>
+                <th>Mathematical Approach</th>
+            </tr>
+            <tr>
+                <td class="text-center txt-red"><strong>Minor Segment</strong></td>
+                <td>Find the total Sector area, then subtract the area of the Triangle formed by the radii and the chord.</td>
+                <td class="math-text text-center">Area of Sector − Area of Triangle</td>
+            </tr>
+            <tr>
+                <td class="text-center txt-blue"><strong>Major Segment</strong></td>
+                <td>Take the entire area of the circle and subtract the Minor Segment you just calculated.</td>
+                <td class="math-text text-center">πr² − Minor Segment</td>
+            </tr>
+            <tr>
+                <td class="text-center txt-green"><strong>Combinations (Shaded Regions)</strong></td>
+                <td>Identify the primary outer shape and the inner "empty" shapes. Subtract the inner from the outer.</td>
+                <td class="math-text text-center">Area(Outer) − Area(Inner)</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE SEGMENT EXTRACTOR -->
+    <div class="section-box">
+        <h2 class="text-center" style="color: var(--text-main); margin-top: 0;">✂️ 1. The Segment Extractor</h2>
+        <p class="text-center" style="color: #666;">Adjust the angle (θ) and the radius (r). The engine will calculate the total Sector, calculate the Triangle, and subtract them to find the exact area of the shaded Segment!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group bg-cyan">
+                    <label style="color: var(--text-main);">Angle (θ) = <span id="lbl-seg-ang">90</span>°</label>
+                    <input type="range" id="sim1-ang" min="30" max="180" value="90" step="5" oninput="updateSegment()">
+                </div>
+                <div class="slider-group bg-blue">
+                    <label class="txt-blue">Radius (r) = <span id="lbl-seg-rad">10</span> cm</label>
+                    <input type="range" id="sim1-rad" min="5" max="14" value="10" step="1" oninput="updateSegment()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 600 350">
+                <!-- Background Circle -->
+                <circle cx="300" cy="175" r="140" fill="rgba(0,0,0,0.03)" stroke="#ddd" stroke-width="2" />
+                
+                <!-- The Triangle (Behind) -->
+                <polygon id="svg-seg-tri" class="scene-element" points="" fill="var(--bg-light)" stroke="#888" stroke-width="2" stroke-dasharray="4,4" />
+                
+                <!-- The Segment (Front) -->
+                <path id="svg-segment" class="scene-element" d="" fill="var(--btn-main)" stroke="var(--text-main)" stroke-width="3" />
+                
+                <!-- Center Point -->
+                <circle cx="300" cy="175" r="4" fill="#333" />
+                <text x="290" y="195" font-weight="bold" fill="#333">O</text>
+                
+                <!-- Labels -->
+                <text id="txt-chord" x="300" y="80" font-weight="bold" fill="var(--text-main)" text-anchor="middle">Chord</text>
+                <text id="txt-segment-lbl" x="300" y="45" font-weight="bold" fill="#fff" text-anchor="middle">Segment</text>
+            </svg>
+
+            <div class="step-box">
+                <strong style="color: var(--text-main); font-size: 1.1em;">Step-by-Step Calculation:</strong><br><br>
+                1. <strong>Area of Sector:</strong> (θ / 360) × πr² = (<span id="math-seg-ang">90</span> / 360) × 3.1416 × <span id="math-seg-rad">10</span>² = <strong class="txt-blue"><span id="math-sec-res">78.54</span> cm²</strong><br><br>
+                2. <strong>Area of Triangle:</strong> (1/2) × r² × sin(θ) = 0.5 × <span id="math-seg-rad2">10</span>² × sin(<span id="math-seg-ang2">90</span>°) = <strong class="txt-red"><span id="math-tri-res">50.00</span> cm²</strong><br><br>
+                <span class="math-text">3. Area of Segment = Sector − Triangle = <span id="math-final-res" class="txt-green">28.54 cm²</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: COMBINATION SHAPES (SQUARE & CIRCLE) -->
+    <div class="section-box">
+        <h2 class="text-center" style="color: var(--text-main); margin-top: 0;">🖼️ 2. The Inscribed Circle</h2>
+        <p class="text-center" style="color: #666;">A classic problem: A circle is inscribed perfectly inside a square. What is the area of the shaded corner regions? Adjust the size of the square to solve it dynamically!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group bg-blue">
+                    <label class="txt-blue">Side of Square (a) = <span id="lbl-combo-s">14</span> cm</label>
+                    <input type="range" id="sim2-side" min="10" max="24" value="14" step="1" oninput="updateCombo()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 600 350" style="background: #f8fcfc;">
+                <!-- Dimensions Lines -->
+                <line id="svg-dim-line" class="scene-element" x1="150" y1="35" x2="150" y2="315" stroke="#333" stroke-width="2" />
+                <line id="svg-dim-top" class="scene-element" x1="140" y1="35" x2="160" y2="35" stroke="#333" stroke-width="2" />
+                <line id="svg-dim-bot" class="scene-element" x1="140" y1="315" x2="160" y2="315" stroke="#333" stroke-width="2" />
+                <text id="txt-dim-side" class="scene-element" x="130" y="180" font-weight="bold" fill="#333" text-anchor="end">a = 14 cm</text>
+
+                <!-- The Square (Outer shape, filled with theme color to represent shaded corners) -->
+                <rect id="svg-combo-sq" class="scene-element" x="230" y="35" width="140" height="140" fill="var(--btn-main)" stroke="var(--text-main)" stroke-width="3" />
+                
+                <!-- The Circle (Inner shape, filled white to act as a cutout) -->
+                <circle id="svg-combo-circ" class="scene-element" cx="300" cy="175" r="70" fill="#fff" stroke="var(--text-main)" stroke-width="2" stroke-dasharray="4,4" />
+                
+                <!-- Circle Radius Marker -->
+                <line id="svg-rad-line" class="scene-element" x1="300" y1="175" x2="370" y2="175" stroke="#c62828" stroke-width="2" />
+                <circle id="svg-combo-dot" class="scene-element" cx="300" cy="175" r="3" fill="#c62828" />
+                <text id="txt-dim-rad" class="scene-element" x="335" y="165" font-weight="bold" fill="#c62828" text-anchor="middle">r = 7 cm</text>
+            </svg>
+
+            <div class="step-box bg-cyan">
+                <strong style="color: var(--text-main); font-size: 1.1em;">Step-by-Step Logic:</strong><br><br>
+                1. <strong>Find Radius:</strong> The circle fits perfectly, so its diameter equals the square's side. <br>
+                Radius (r) = <span id="math-combo-s1">14</span> / 2 = <strong class="txt-red"><span id="math-combo-r">7.00</span> cm</strong>.<br><br>
+                2. <strong>Area of Square:</strong> a² = <span id="math-combo-s2">14</span>² = <strong class="txt-blue"><span id="math-sq-area">196.00</span> cm²</strong><br><br>
+                3. <strong>Area of Circle:</strong> πr² = 3.1416 × <span id="math-combo-r2">7.00</span>² = <strong class="txt-blue"><span id="math-circ-area">153.94</span> cm²</strong><br><br>
+                <span class="math-text">4. Shaded Area = Square − Circle = <span id="math-shaded-res" class="txt-green">42.06 cm²</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 3: THE CIRCULAR TRACK (CONCENTRIC RINGS) -->
+    <div class="section-box">
+        <h2 class="text-center" style="color: var(--text-main); margin-top: 0;">🍩 3. The Concentric Track</h2>
+        <p class="text-center" style="color: #666;">A path runs perfectly around a circular park. To find the area of this track, we must subtract the inner circular area from the outer circular area!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group bg-cyan">
+                    <label style="color: var(--text-main);">Outer Radius (R) = <span id="lbl-track-R">15</span> cm</label>
+                    <input type="range" id="sim3-R" min="10" max="20" value="15" step="1" oninput="updateTrack()">
+                </div>
+                <div class="slider-group bg-red">
+                    <label class="txt-red">Inner Radius (r) = <span id="lbl-track-r">10</span> cm</label>
+                    <input type="range" id="sim3-r" min="5" max="15" value="10" step="1" oninput="updateTrack()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 600 350" style="background: #f8fcfc;">
+                <!-- Outer Circle (The Track Area) -->
+                <circle id="svg-track-out" class="scene-element" cx="300" cy="175" r="120" fill="var(--btn-main)" stroke="var(--text-main)" stroke-width="2" />
+                
+                <!-- Inner Circle (The Empty Park) -->
+                <circle id="svg-track-in" class="scene-element" cx="300" cy="175" r="80" fill="#fff" stroke="#333" stroke-width="2" stroke-dasharray="4,4" />
+                
+                <!-- Center Point -->
+                <circle cx="300" cy="175" r="4" fill="#333" />
+                
+                <!-- Radii Lines -->
+                <line id="svg-track-r-line" class="scene-element" x1="300" y1="175" x2="380" y2="175" stroke="#c62828" stroke-width="2" />
+                <line id="svg-track-R-line" class="scene-element" x1="300" y1="175" x2="300" y2="55" stroke="#00acc1" stroke-width="2" />
+
+                <!-- Text Labels -->
+                <text id="txt-track-r" class="scene-element" x="340" y="165" font-weight="bold" fill="#c62828" text-anchor="middle">r = 10</text>
+                <text id="txt-track-R" class="scene-element" x="285" y="115" font-weight="bold" fill="#00838f" text-anchor="end">R = 15</text>
+            </svg>
+
+            <div class="step-box bg-blue">
+                <strong style="color: var(--text-main); font-size: 1.1em;">Step-by-Step Logic:</strong><br><br>
+                1. <strong>Area of Outer Circle:</strong> πR² = 3.1416 × <span id="math-track-R">15</span>² = <strong class="txt-blue"><span id="math-out-area">706.86</span> cm²</strong><br><br>
+                2. <strong>Area of Inner Circle:</strong> πr² = 3.1416 × <span id="math-track-r">10</span>² = <strong class="txt-red"><span id="math-in-area">314.16</span> cm²</strong><br><br>
+                <span class="math-text">3. Area of Track = π(R² − r²) = <span id="math-track-res" class="txt-green">392.70 cm²</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: A chord of a circle of radius 10 cm subtends a right angle at the centre. Find the area of the corresponding minor segment. (Use π = 3.14)</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Step 1: Area of the Sector (θ = 90°)</strong><br>
+                Sector Area = (90 / 360) × 3.14 × (10)²<br>
+                Sector Area = (1/4) × 3.14 × 100 = <strong>78.5 cm²</strong><br><br>
+                <strong>Step 2: Area of the Triangle</strong><br>
+                Since it's a right-angled triangle at the center, Area = (1/2) × base × height.<br>
+                Triangle Area = 1/2 × 10 × 10 = <strong>50 cm²</strong><br><br>
+                <strong>Step 3: Area of Minor Segment</strong><br>
+                Segment Area = Sector Area − Triangle Area<br>
+                Segment Area = 78.5 − 50 = <strong>28.5 cm²</strong>
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: A square is inscribed in a circle of radius r. Which shape has the larger area, and how do you calculate the shaded region between them?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                The <strong>Circle</strong> has the larger area because the square is trapped inside it.<br><br>
+                To find the shaded region between them, you calculate:<br>
+                <strong>Area of Circle − Area of Square</strong>.<br><br>
+                <em>Hint:</em> If a square is inscribed in a circle, the diagonal of the square is exactly equal to the diameter of the circle (2r)! You can use this to find the side of the square.
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="topic11_1.html" class="nav-btn">⬅️ Prev Topic </a>
+        <a href="../chapters/chapter11.html" class="nav-btn">📑 Chapter Index</a>
+		<a href="../minigames/m11_2.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="../chapters/chapter12.html" class="nav-btn">Next Chapter ➡️</a>
+    </div>
+
+    <script>
+        // --- UTILITY LOGIC FOR SVG ARCS ---
+        function polarToCartesian(centerX, centerY, radius, angleInDegrees) {
+            // Subtract 90 to make 0 degrees start at the top (12 o'clock)
+            var angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
+            return {
+                x: centerX + (radius * Math.cos(angleInRadians)),
+                y: centerY + (radius * Math.sin(angleInRadians))
+            };
+        }
+
+        // --- LOGIC 1: SEGMENT VISUALIZER ---
+        function updateSegment() {
+            let ang = parseInt(document.getElementById('sim1-ang').value);
+            let r_cm = parseInt(document.getElementById('sim1-rad').value);
+            
+            document.getElementById('lbl-seg-ang').textContent = ang;
+            document.getElementById('lbl-seg-rad').textContent = r_cm;
+
+            // Math Calculations
+            let pi = Math.PI;
+            let secArea = (ang / 360) * pi * r_cm * r_cm;
+            let angRad = ang * pi / 180;
+            let triArea = 0.5 * r_cm * r_cm * Math.sin(angRad);
+            let segArea = secArea - triArea;
+
+            // Cap the output to 0 if rounding causes a negative tiny decimal
+            if(segArea < 0.01) segArea = 0; 
+
+            document.getElementById('math-seg-ang').textContent = ang;
+            document.getElementById('math-seg-ang2').textContent = ang;
+            document.getElementById('math-seg-rad').textContent = r_cm;
+            document.getElementById('math-seg-rad2').textContent = r_cm;
+            
+            document.getElementById('math-sec-res').textContent = secArea.toFixed(2);
+            document.getElementById('math-tri-res').textContent = triArea.toFixed(2);
+            document.getElementById('math-final-res').textContent = segArea.toFixed(2) + " cm²";
+
+            // Visual Mapping
+            let cx = 300, cy = 175;
+            let svgRadius = r_cm * 10; 
+            
+            // Center the angle symmetrically around the top (12 o'clock)
+            let startAng = 360 - (ang / 2);
+            let endAng = ang / 2;
+
+            let start = polarToCartesian(cx, cy, svgRadius, startAng);
+            let end = polarToCartesian(cx, cy, svgRadius, endAng);
+            
+            // Draw Triangle
+            document.getElementById('svg-seg-tri').setAttribute('points', `${cx},${cy} ${start.x},${start.y} ${end.x},${end.y}`);
+
+            // Draw Segment Path
+            // largeArcFlag is 0 because the slider is capped at 180 degrees.
+            let segPath = [
+                "M", start.x, start.y, 
+                "A", svgRadius, svgRadius, 0, 0, 1, end.x, end.y, 
+                "Z" 
+            ].join(" ");
+            document.getElementById('svg-segment').setAttribute('d', segPath);
+
+            // Labels Position
+            let chordMidY = (start.y + end.y) / 2;
+            document.getElementById('txt-chord').setAttribute('y', chordMidY + 15);
+            
+            let arcMid = polarToCartesian(cx, cy, svgRadius, 0); 
+            document.getElementById('txt-segment-lbl').setAttribute('y', (chordMidY + arcMid.y)/2 + 5);
+        }
+
+        // --- LOGIC 2: COMBINATION SHAPES (SQUARE & CIRCLE) ---
+        function updateCombo() {
+            let side_cm = parseInt(document.getElementById('sim2-side').value);
+            document.getElementById('lbl-combo-s').textContent = side_cm;
+
+            // Math
+            let r_cm = side_cm / 2;
+            let sqArea = side_cm * side_cm;
+            let circArea = Math.PI * r_cm * r_cm;
+            let shadedArea = sqArea - circArea;
+
+            document.getElementById('math-combo-s1').textContent = side_cm;
+            document.getElementById('math-combo-s2').textContent = side_cm;
+            document.getElementById('math-combo-r').textContent = r_cm.toFixed(2);
+            document.getElementById('math-combo-r2').textContent = r_cm.toFixed(2);
+
+            document.getElementById('math-sq-area').textContent = sqArea.toFixed(2);
+            document.getElementById('math-circ-area').textContent = circArea.toFixed(2);
+            document.getElementById('math-shaded-res').textContent = shadedArea.toFixed(2) + " cm²";
+
+            // Visual Mapping
+            let cx = 300, cy = 175; // Locked center of canvas
+            let scale = 10; // 10 pixels per cm
+            let svgSide = side_cm * scale;
+            let svgRad = r_cm * scale;
+
+            // Update Square
+            let sq = document.getElementById('svg-combo-sq');
+            sq.setAttribute('x', cx - svgSide / 2);
+            sq.setAttribute('y', cy - svgSide / 2);
+            sq.setAttribute('width', svgSide);
+            sq.setAttribute('height', svgSide);
+
+            // Update Circle (Locked Center)
+            let circ = document.getElementById('svg-combo-circ');
+            circ.setAttribute('cx', cx);
+            circ.setAttribute('cy', cy);
+            circ.setAttribute('r', svgRad);
+            
+            let cDot = document.getElementById('svg-combo-dot');
+            cDot.setAttribute('cx', cx);
+            cDot.setAttribute('cy', cy);
+
+            // Update Radius Marker Line
+            let radLine = document.getElementById('svg-rad-line');
+            radLine.setAttribute('x1', cx);
+            radLine.setAttribute('y1', cy);
+            radLine.setAttribute('x2', cx + svgRad);
+            radLine.setAttribute('y2', cy);
+
+            document.getElementById('txt-dim-rad').textContent = "r = " + r_cm + " cm";
+            document.getElementById('txt-dim-rad').setAttribute('x', cx + svgRad / 2);
+            document.getElementById('txt-dim-rad').setAttribute('y', cy - 10);
+
+            // Update Dimension Bracket (Left side)
+            let dimX = cx - svgSide / 2 - 20;
+            let topY = cy - svgSide / 2;
+            let botY = cy + svgSide / 2;
+
+            document.getElementById('svg-dim-line').setAttribute('x1', dimX);
+            document.getElementById('svg-dim-line').setAttribute('x2', dimX);
+            document.getElementById('svg-dim-line').setAttribute('y1', topY);
+            document.getElementById('svg-dim-line').setAttribute('y2', botY);
+
+            document.getElementById('svg-dim-top').setAttribute('x1', dimX - 10);
+            document.getElementById('svg-dim-top').setAttribute('x2', dimX + 10);
+            document.getElementById('svg-dim-top').setAttribute('y1', topY);
+            document.getElementById('svg-dim-top').setAttribute('y2', topY);
+
+            document.getElementById('svg-dim-bot').setAttribute('x1', dimX - 10);
+            document.getElementById('svg-dim-bot').setAttribute('x2', dimX + 10);
+            document.getElementById('svg-dim-bot').setAttribute('y1', botY);
+            document.getElementById('svg-dim-bot').setAttribute('y2', botY);
+
+            document.getElementById('txt-dim-side').textContent = "a = " + side_cm + " cm";
+            document.getElementById('txt-dim-side').setAttribute('x', dimX - 15);
+            document.getElementById('txt-dim-side').setAttribute('y', cy + 5);
+        }
+
+        // --- LOGIC 3: CIRCULAR TRACK ---
+        function updateTrack() {
+            let R = parseInt(document.getElementById('sim3-R').value);
+            let r = parseInt(document.getElementById('sim3-r').value);
+            
+            // Enforce constraints (Outer radius must be larger than Inner radius)
+            if (r >= R) {
+                R = r + 1;
+                document.getElementById('sim3-R').value = R;
+            }
+
+            document.getElementById('lbl-track-R').textContent = R;
+            document.getElementById('lbl-track-r').textContent = r;
+
+            // Math
+            let pi = Math.PI;
+            let outArea = pi * R * R;
+            let inArea = pi * r * r;
+            let trackArea = outArea - inArea;
+
+            document.getElementById('math-track-R').textContent = R;
+            document.getElementById('math-track-r').textContent = r;
+            document.getElementById('math-out-area').textContent = outArea.toFixed(2);
+            document.getElementById('math-in-area').textContent = inArea.toFixed(2);
+            document.getElementById('math-track-res').textContent = trackArea.toFixed(2) + " cm²";
+
+            // Visual Mapping
+            let cx = 300, cy = 175;
+            let scale = 8; // 8 pixels per cm
+            let svgR = R * scale;
+            let svgr = r * scale;
+
+            document.getElementById('svg-track-out').setAttribute('r', svgR);
+            document.getElementById('svg-track-in').setAttribute('r', svgr);
+
+            document.getElementById('svg-track-r-line').setAttribute('x2', cx + svgr);
+            document.getElementById('svg-track-R-line').setAttribute('y2', cy - svgR);
+
+            document.getElementById('txt-track-r').textContent = "r = " + r;
+            document.getElementById('txt-track-r').setAttribute('x', cx + svgr/2);
+
+            document.getElementById('txt-track-R').textContent = "R = " + R;
+            document.getElementById('txt-track-R').setAttribute('y', cy - svgR/2);
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        // Init
+        window.onload = function() {
+            updateSegment();
+            updateCombo();
+            updateTrack();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Circles & Tangents - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.2em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; }
+        
+        .scene-element { transition: all 0.1s ease-out; }
+    </style>
+</head>
+<body class="theme-ch10">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>⭕ Circles: Tangents and Secants</h1>
+    <p class="subtitle">Exploring the exact moments when lines perfectly graze a curve!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>Lines Meeting Circles</h2>
+        <p>Imagine a straight line and a circle existing in the same plane. There are exactly three possible relationships they can have with each other depending on how close they are. The most interesting and mathematically rich scenario is when they just barely touch at a single point!</p>
+        
+        <table class="formula-table">
+            <tr>
+                <th style="width: 25%;">Term</th>
+                <th>Visual Definition</th>
+                <th style="text-align: center;">Points of Contact</th>
+            </tr>
+            <tr>
+                <td style="color: #c62828; font-weight: bold; text-align: center;">Non-intersecting Line</td>
+                <td>The line passes completely outside the circle without touching it.</td>
+                <td style="color: #c62828; font-weight: bold; font-size: 1.3em; text-align: center;">0</td>
+            </tr>
+            <tr>
+                <td style="color: #2e7d32; font-weight: bold; text-align: center;">Secant</td>
+                <td>The line cuts right through the circle, crossing its boundary in two places.</td>
+                <td style="color: #2e7d32; font-weight: bold; font-size: 1.3em; text-align: center;">2</td>
+            </tr>
+            <tr>
+                <td style="color: #1565c0; font-weight: bold; text-align: center;">Tangent</td>
+                <td>The line perfectly grazes the edge of the circle, touching it at exactly one spot (called the <em>point of contact</em>).</td>
+                <td style="color: #1565c0; font-weight: bold; font-size: 1.3em; text-align: center;">1</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE LINE SWEEPER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🧹 1. The Intersection Sweeper</h2>
+        <p style="text-align: center; color: #666;">Move the slider to sweep the line up and down across the circle. Watch how the line's classification changes based on how many times it hits the boundary!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div id="sweep-container" class="slider-group" style="border-color: #c62828; background: #ffebee;">
+                    <label style="color: #333;">Line Position (y) = <span id="lbl-line-y">260</span></label>
+                    <input type="range" id="sim1-pos" min="10" max="290" value="260" step="1" oninput="updateSweeper()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 700 300">
+                <!-- Grid/Background -->
+                <rect x="0" y="0" width="700" height="300" fill="#f8fcfc" />
+
+                <!-- The Circle (Fixed) -->
+                <circle cx="350" cy="150" r="100" fill="rgba(63, 81, 181, 0.05)" stroke="var(--btn-main)" stroke-width="3" />
+                <circle cx="350" cy="150" r="4" fill="var(--btn-main)" />
+                <text x="345" y="140" font-weight="bold" fill="var(--text-main)">Center O</text>
+
+                <!-- The Line -->
+                <line id="sweep-line" class="scene-element" x1="50" y1="260" x2="650" y2="260" stroke="#c62828" stroke-width="3" />
+
+                <!-- Intersection Points (Dots) -->
+                <circle id="pt-int1" class="scene-element" cx="350" cy="260" r="6" fill="#fff" stroke="#333" stroke-width="2" style="display: none;" />
+                <circle id="pt-int2" class="scene-element" cx="350" cy="260" r="6" fill="#fff" stroke="#333" stroke-width="2" style="display: none;" />
+
+                <!-- Dynamic Labels -->
+                <text id="txt-status" x="350" y="30" font-weight="bold" font-size="20" fill="#c62828" text-anchor="middle">Non-intersecting Line</text>
+            </svg>
+
+            <div id="sweep-verdict" class="step-box" style="border-color: #c62828; background: #ffebee; text-align: center;">
+                <strong style="color: #b71c1c; font-size: 1.2em;">The line is too far away!</strong><br>It has <strong>0</strong> points of intersection with the circle.
+            </div>
+        </div>
+    </div>
+
+    <!-- THEOREM 10.1 -->
+    <div class="section-box">
+        <h2>Theorem 10.1: The Tangent-Radius Property</h2>
+        <div style="background: var(--bg-light); padding: 20px; border-left: 6px solid var(--btn-main); border-radius: 10px; margin-bottom: 20px;">
+            <p style="font-size: 1.2em; margin: 0; color: var(--text-main);"><strong>"The tangent at any point of a circle is perpendicular to the radius through the point of contact."</strong></p>
+        </div>
+        <p>Why is this true? The shortest distance from the center of a circle to a tangent line is the radius drawn exactly to the point of contact. In geometry, the shortest distance from a point to a line is <em>always</em> the perpendicular distance. Therefore, the radius and the tangent must form exactly a 90° angle!</p>
+    </div>
+
+    <!-- INTERACTIVE 2: THE TANGENT ORBITER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">📐 2. The Perpendicular Orbiter</h2>
+        <p style="text-align: center; color: #666;">Drag the slider to move the tangent line around the circumference of the circle. Notice how the radius and the tangent strictly maintain their 90° right-angled lock, no matter where they are!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group" style="border-color: var(--btn-main); background: var(--bg-light);">
+                    <label style="color: var(--text-main);">Position Angle = <span id="lbl-orbit-ang">45</span>°</label>
+                    <input type="range" id="sim2-ang" min="0" max="360" value="45" step="1" oninput="updateOrbiter()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 600 400">
+                <!-- Background -->
+                <rect x="0" y="0" width="600" height="400" fill="#f8fcfc" />
+
+                <!-- The Circle (Fixed) -->
+                <circle cx="300" cy="200" r="120" fill="rgba(63, 81, 181, 0.05)" stroke="var(--btn-main)" stroke-width="3" stroke-dasharray="8,4" />
+                <circle cx="300" cy="200" r="4" fill="#333" />
+                <text x="290" y="225" font-weight="bold" fill="#333">O</text>
+
+                <!-- The Radius -->
+                <line id="orbit-radius" class="scene-element" x1="300" y1="200" x2="384.85" y2="115.15" stroke="#1565c0" stroke-width="4" />
+                
+                <!-- The Tangent Line -->
+                <line id="orbit-tangent" class="scene-element" x1="243.43" y1="25.56" x2="526.27" y2="204.73" stroke="#e65100" stroke-width="4" />
+
+                <!-- The Point of Contact -->
+                <circle id="orbit-pt" class="scene-element" cx="384.85" cy="115.15" r="7" fill="#fff" stroke="#333" stroke-width="2" />
+                <text id="txt-orbit-pt" class="scene-element" x="400" y="105" font-weight="bold" fill="#333">P (Point of Contact)</text>
+
+                <!-- Dynamic Right Angle Marker -->
+                <polygon id="orbit-square" class="scene-element" points="0,0 0,0 0,0 0,0" fill="rgba(244, 67, 54, 0.2)" stroke="#f44336" stroke-width="2" />
+                <text id="txt-90" class="scene-element" x="350" y="150" font-weight="bold" fill="#d32f2f" font-size="14">90°</text>
+
+                <!-- Side Labels -->
+                <text id="txt-rad-lbl" class="scene-element" x="320" y="180" font-weight="bold" fill="#1565c0" font-size="14">Radius</text>
+                <text id="txt-tan-lbl" class="scene-element" x="460" y="90" font-weight="bold" fill="#e65100" font-size="14">Tangent Line</text>
+            </svg>
+
+            <div class="step-box" style="border-color: var(--btn-main); background: var(--bg-light); text-align: center;">
+                <strong style="font-size: 1.2em; color: var(--text-main);">Theorem 10.1 in Action:</strong><br>
+                No matter where point P is on the circle, the radius OP is <strong>always perpendicular (⊥)</strong> to the tangent passing through P!
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: How many tangents can a circle have in total? How many parallel tangents can it have at most?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                A circle can have <strong>infinitely many</strong> tangents in total, because there are infinitely many points on its circumference.<br><br>
+                However, a circle can only have exactly <strong>two</strong> parallel tangents at most. They must be drawn at the opposite endpoints of a single diameter.
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: A tangent PQ at a point P of a circle of radius 5 cm meets a line through the centre O at a point Q so that OQ = 12 cm. What is the length of PQ?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans2">
+                <strong>Step 1: Sketch the geometry.</strong><br>
+                By Theorem 10.1, the radius OP is perpendicular to tangent PQ. Therefore, triangle OPQ is a <strong>Right-Angled Triangle</strong> at P.<br><br>
+                <strong>Step 2: Identify the sides.</strong><br>
+                Radius (OP) = 5 cm (This is a leg).<br>
+                Distance from center (OQ) = 12 cm. Because it's opposite the 90° angle at P, <strong>OQ is the Hypotenuse!</strong><br><br>
+                <strong>Step 3: Apply Pythagoras' Theorem.</strong><br>
+                OP² + PQ² = OQ²<br>
+                5² + PQ² = 12²<br>
+                25 + PQ² = 144<br>
+                PQ² = 144 - 25 = 119<br><br>
+                <strong>Solution:</strong> The length of tangent PQ is <strong>√119 cm</strong>.
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q3: Fill in the blank: A line intersecting a circle in two points is called a _______.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans3')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans3">
+                A line intersecting a circle in two points is called a <strong>secant</strong>.
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="../chapters/chapter10.html" class="nav-btn">📑 Chapter Index</a>
+		<a href="../minigames/m10_1.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="topic10_2.html" class="nav-btn">Next Topic ➡️</a>
+    </div>
+
+    <script>
+        // --- LOGIC 1: THE INTERSECTION SWEEPER ---
+        function updateSweeper() {
+            let yPos = parseInt(document.getElementById('sim1-pos').value);
+            document.getElementById('lbl-line-y').textContent = yPos;
+
+            let cx = 350;
+            let cy = 150;
+            let r = 100;
+
+            let line = document.getElementById('sweep-line');
+            let pt1 = document.getElementById('pt-int1');
+            let pt2 = document.getElementById('pt-int2');
+            let txtStatus = document.getElementById('txt-status');
+            let verdict = document.getElementById('sweep-verdict');
+            let container = document.getElementById('sweep-container');
+
+            line.setAttribute('y1', yPos);
+            line.setAttribute('y2', yPos);
+
+            let dist = Math.abs(cy - yPos);
+
+            if (dist > r) {
+                // Non-intersecting
+                pt1.style.display = 'none';
+                pt2.style.display = 'none';
+                
+                line.setAttribute('stroke', '#c62828'); 
+                txtStatus.textContent = 'Non-intersecting Line';
+                txtStatus.setAttribute('fill', '#c62828');
+                
+                container.style.borderColor = '#c62828';
+                container.style.background = '#ffebee';
+                
+                verdict.style.borderColor = '#c62828';
+                verdict.style.background = '#ffebee';
+                verdict.innerHTML = `<strong style="color: #b71c1c; font-size: 1.2em;">The line is too far away!</strong><br>It has <strong>0</strong> points of intersection with the circle.`;
+
+            } else if (dist === r) {
+                // Tangent
+                pt1.style.display = 'inline';
+                pt2.style.display = 'none';
+                
+                pt1.setAttribute('cx', cx);
+                pt1.setAttribute('cy', yPos);
+                pt1.setAttribute('fill', '#ffeb3b'); 
+
+                line.setAttribute('stroke', '#1976d2'); 
+                txtStatus.textContent = 'Tangent Line';
+                txtStatus.setAttribute('fill', '#1976d2');
+                
+                container.style.borderColor = '#1976d2';
+                container.style.background = '#e3f2fd';
+                
+                verdict.style.borderColor = '#1976d2';
+                verdict.style.background = '#e3f2fd';
+                verdict.innerHTML = `<strong style="color: #0d47a1; font-size: 1.2em;">A Perfect Touch!</strong><br>The line grazes the circle at exactly <strong>1</strong> Point of Contact. It is a <strong>Tangent</strong>.`;
+                
+            } else {
+                // Secant
+                pt1.style.display = 'inline';
+                pt2.style.display = 'inline';
+
+                let dx = Math.sqrt((r * r) - (dist * dist));
+
+                pt1.setAttribute('cx', cx - dx);
+                pt1.setAttribute('cy', yPos);
+                pt1.setAttribute('fill', '#fff');
+                
+                pt2.setAttribute('cx', cx + dx);
+                pt2.setAttribute('cy', yPos);
+
+                line.setAttribute('stroke', '#2e7d32'); 
+                txtStatus.textContent = 'Secant Line';
+                txtStatus.setAttribute('fill', '#2e7d32');
+                
+                container.style.borderColor = '#2e7d32';
+                container.style.background = '#e8f5e9';
+                
+                verdict.style.borderColor = '#2e7d32';
+                verdict.style.background = '#e8f5e9';
+                verdict.innerHTML = `<strong style="color: #1b5e20; font-size: 1.2em;">Slicing Through!</strong><br>The line cuts across the circle boundary at exactly <strong>2</strong> points. It is a <strong>Secant</strong>.`;
+            }
+        }
+
+        // --- LOGIC 2: THE PERPENDICULAR ORBITER ---
+        function updateOrbiter() {
+            let angDeg = parseInt(document.getElementById('sim2-ang').value);
+            document.getElementById('lbl-orbit-ang').textContent = angDeg;
+
+            let cx = 300;
+            let cy = 200;
+            let r = 120;
+
+            let rad = angDeg * Math.PI / 180;
+            
+            let px = cx + r * Math.cos(rad);
+            let py = cy - r * Math.sin(rad);
+
+            document.getElementById('orbit-pt').setAttribute('cx', px);
+            document.getElementById('orbit-pt').setAttribute('cy', py);
+            document.getElementById('txt-orbit-pt').setAttribute('x', px + 15);
+            document.getElementById('txt-orbit-pt').setAttribute('y', py - 10);
+
+            document.getElementById('orbit-radius').setAttribute('x2', px);
+            document.getElementById('orbit-radius').setAttribute('y2', py);
+
+            document.getElementById('txt-rad-lbl').setAttribute('x', cx + (px - cx)/2 - 20);
+            document.getElementById('txt-rad-lbl').setAttribute('y', cy + (py - cy)/2 - 10);
+
+            let tan_rad = rad + (Math.PI / 2);
+            let tan_len = 200; 
+            
+            let tx1 = px + tan_len * Math.cos(tan_rad);
+            let ty1 = py - tan_len * Math.sin(tan_rad);
+            let tx2 = px - tan_len * Math.cos(tan_rad);
+            let ty2 = py + tan_len * Math.sin(tan_rad);
+
+            document.getElementById('orbit-tangent').setAttribute('x1', tx1);
+            document.getElementById('orbit-tangent').setAttribute('y1', ty1);
+            document.getElementById('orbit-tangent').setAttribute('x2', tx2);
+            document.getElementById('orbit-tangent').setAttribute('y2', ty2);
+
+            document.getElementById('txt-tan-lbl').setAttribute('x', tx1 - 20);
+            document.getElementById('txt-tan-lbl').setAttribute('y', ty1 - 15);
+
+            let sq_size = 20;
+            let vC_x = (cx - px) / r;
+            let vC_y = (cy - py) / r;
+            let vT_x = Math.cos(tan_rad);
+            let vT_y = -Math.sin(tan_rad);
+
+            let pt1 = `${px},${py}`;
+            let pt2 = `${px + sq_size * vC_x},${py + sq_size * vC_y}`;
+            let pt3 = `${px + sq_size * vC_x + sq_size * vT_x},${py + sq_size * vC_y + sq_size * vT_y}`;
+            let pt4 = `${px + sq_size * vT_x},${py + sq_size * vT_y}`;
+
+            document.getElementById('orbit-square').setAttribute('points', `${pt1} ${pt2} ${pt3} ${pt4}`);
+
+            let t90_x = px + (sq_size * 2) * vC_x + (sq_size * 2) * vT_x;
+            let t90_y = py + (sq_size * 2) * vC_y + (sq_size * 2) * vT_y;
+            document.getElementById('txt-90').setAttribute('x', t90_x - 10);
+            document.getElementById('txt-90').setAttribute('y', t90_y + 5);
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer Step-by-Step';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        window.onload = function() {
+            updateSweeper();
+            updateOrbiter();
+        };
+    </script>
+</body>
+</html>

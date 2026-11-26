@@ -1,0 +1,1875 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluid Lab 3D - Minigame 12.2</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .lab-banner {
+            background: #141a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .rule-hint {
+            font-family: monospace;
+            font-size: 0.92em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .lab-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 335px;
+            background: #0a1018;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.9em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .lab-controls {
+            background: #141a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .opt-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .lab-btn {
+            flex: 1;
+            min-width: 145px;
+            padding: 13px 8px;
+            border: 2px solid var(--border-main);
+            border-radius: 12px;
+            background: #1d2738;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.08em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0d131c;
+            line-height: 1.25;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .lab-btn:hover { background: var(--btn-main); }
+        .lab-btn:active { transform: translateY(3px); box-shadow: none; }
+        .lab-btn span {
+            display: block;
+            font-family: inherit;
+            font-size: 0.62em;
+            font-weight: 600;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .lab-btn { min-width: 100%; font-size: 0.94em; padding: 10px 6px; }
+            .rule-hint { font-size: 0.8em; }
+        }
+    </style>
+</head>
+<body class="theme-ch12">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter12.html" class="nav-btn">⬅️ Chapter 12</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">💧 Fluid Lab 3D</h1>
+    <p class="subtitle" style="text-align: center;">Master <strong>Volume of Combined Solids</strong> — pour liquid ratios, spot add vs. scoop cavities, and lock clean π-volumes!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 625px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">FLUID LAB 3D</div>
+            <p style="font-size: 1.04em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Unlike Surface Area, glued faces never reduce <strong>Volume</strong>! Three fluid lab experiments rotate:<br><br>
+                • <strong>💧 POUR &amp; FILL RATIOS:</strong> Master visual volume ratios (3 Cones = 1 Cylinder, Cone + Hemisphere = 1 Cylinder!).<br>
+                • <strong>➕ ADD vs. ➖ SCOOP:</strong> Joined solids <strong>ADD</strong> capacity, while hollowed holes or raised glass bottoms <strong>SUBTRACT</strong> capacity.<br>
+                • <strong>🧪 CLEAN π-CAPACITY:</strong> Compute exact combined volumes in crisp π-multiples!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ OPEN VALVES</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">TANK OVERFLOW</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Tanks Calibrated: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REPLAY</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Tank: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="lab-banner">
+            <span class="mode-pill" id="mode-pill">💧 POUR &amp; FILL</span>
+            <span class="rule-hint" id="rule-hint">Volume is additive for joined solids &amp; subtractive for cavities!</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="lab-arena">
+            <canvas id="game-canvas" width="800" height="345"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="lab-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+            <div class="opt-row" id="opt-controls"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let isPlaying = false;
+        let roundActive = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let mission = null;
+        let fillLevel = 0.25; // Animates glowing cyan fluid filling up to 1.0 on hit!
+        let wavePhase = 0;
+        let roundTime = 14;
+        let maxRoundTime = 14;
+        let lastTime = 0;
+        let animId = null;
+        let particles = [];
+        let toastTimer = null;
+        let lastIdx = { pour: -1, op: -1, calc: -1 };
+
+        let highScore = parseInt(localStorage.getItem('math102_m12_2_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function shuffleArr(arr) {
+            const c = [...arr];
+            for (let i = c.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [c[i], c[j]] = [c[j], c[i]];
+            }
+            return c;
+        }
+
+        // Mode 1: Visual Ratio Pouring (Zero messy calculation!)
+        const POUR_BANK = [
+            {
+                visual: 'cone_to_cyl',
+                title: 'CONE → CYLINDER',
+                sub: 'Same radius r & same height h',
+                dims: 'V(Cone) = ⅓πr²h  |  V(Cyl) = πr²h',
+                prompt: 'How many full CONES fill 1 CYLINDER of same r & h?',
+                answer: '3 Cones',
+                options: ['3 Cones', '2 Cones', '4 Cones'],
+                lesson: 'V(Cone) = ⅓ × V(Cylinder) → Exactly 3 full Cones fill 1 Cylinder!'
+            },
+            {
+                visual: 'hemi_to_cyl',
+                title: 'HEMISPHERE → CYLINDER',
+                sub: 'Same radius r, Cylinder height h = r',
+                dims: 'V(Hemi) = ⅔πr³  |  V(Cyl) = πr³',
+                prompt: 'A Hemisphere fills what fraction of a Cylinder (h = r)?',
+                answer: '2/3 Full',
+                options: ['2/3 Full', '1/2 Full', '1/3 Full'],
+                lesson: '⅔πr³ ÷ πr³ = 2/3 of the Cylinder!'
+            },
+            {
+                visual: 'toy_to_cyl',
+                title: 'CONE + HEMISPHERE',
+                sub: 'Same radius r, Cone height h = r',
+                dims: '⅓πr³ + ⅔πr³ = ?',
+                prompt: 'Pouring 1 Cone + 1 Hemisphere (h = r) fills:',
+                answer: '1 Full Cylinder (πr³)',
+                options: ['1 Full Cylinder (πr³)', '2/3 Cylinder', '4/3 Cylinder'],
+                lesson: '⅓πr³ + ⅔πr³ = 1πr³ → Exactly 1 Full Cylinder!'
+            },
+            {
+                visual: 'sphere_to_cone',
+                title: 'CONES → FULL SPHERE',
+                sub: 'Same radius r, Cone height h = r',
+                dims: 'V(Sphere) = ⁴⁄₃πr³  |  V(Cone) = ⅓πr³',
+                prompt: 'How many full Cones (h = r) equal 1 Full Sphere?',
+                answer: '4 Cones',
+                options: ['4 Cones', '3 Cones', '2 Cones'],
+                lesson: '⁴⁄₃πr³ ÷ ⅓πr³ = 4 Cones fill 1 Sphere!'
+            },
+            {
+                visual: 'two_cubes',
+                title: '2 CUBES JOINED',
+                sub: 'Glued face-to-face into a cuboid',
+                dims: 'Each cube has Volume V = a³',
+                prompt: 'Does gluing the two faces reduce the total Volume?',
+                answer: 'NO — Still 2a³',
+                options: ['NO — Still 2a³', 'YES — Less than 2a³', 'YES — Becomes 10a³'],
+                lesson: 'Surface Area drops when glued, but Volume stays strictly additive: 2a³!'
+            }
+        ];
+
+        // Mode 2: Add vs. Scoop Formula Scanner (NCERT Ex 12.2 Classics!)
+        const OP_BANK = [
+            {
+                visual: 'juice_glass',
+                title: 'JUICE GLASS (RAISED BASE)',
+                sub: 'Cylinder with hemispherical bump inside',
+                dims: 'Raised bump takes away liquid space!',
+                prompt: 'Actual juice capacity of the glass is:',
+                answer: 'πr²h − ⅔πr³',
+                options: ['πr²h − ⅔πr³', 'πr²h + ⅔πr³', 'πr²h − ⁴⁄₃πr³'],
+                lesson: 'Raised hemisphere reduces capacity → Actual Vol = πr²h − ⅔πr³!'
+            },
+            {
+                visual: 'capsule',
+                title: 'GULAB JAMUN / CAPSULE',
+                sub: 'Cylinder + 2 Hemispherical Ends',
+                dims: 'Two hemispheres = 1 Full Sphere!',
+                prompt: 'Total volume of the capsule is:',
+                answer: 'πr²h + ⁴⁄₃πr³',
+                options: ['πr²h + ⁴⁄₃πr³', 'πr²h + ⅔πr³', 'πr²h − ⁴⁄₃πr³'],
+                lesson: 'Cylinder (πr²h) + 2 Hemispheres (⁴⁄₃πr³) = πr²h + ⁴⁄₃πr³!'
+            },
+            {
+                visual: 'pen_stand',
+                title: 'WOODEN PEN STAND',
+                sub: 'Cuboid with 4 conical holes carved out',
+                dims: 'Carving holes REMOVES wood volume!',
+                prompt: 'Remaining volume of wood in the stand is:',
+                answer: 'lbh − 4(⅓πr²h)',
+                options: ['lbh − 4(⅓πr²h)', 'lbh + 4(⅓πr²h)', 'lbh − ⅓πr²h'],
+                lesson: 'Subtract all 4 carved cones from the cuboid: lbh − 4(⅓πr²h)!'
+            },
+            {
+                visual: 'rocket',
+                title: 'FUEL ROCKET TANK',
+                sub: 'Cone mounted on top of Cylinder',
+                dims: 'Both chambers hold fuel!',
+                prompt: 'Total fuel capacity of the rocket is:',
+                answer: 'πr²H + ⅓πr²h',
+                options: ['πr²H + ⅓πr²h', 'πr²H − ⅓πr²h', '2πrH + πrl'],
+                lesson: 'Add both volumes: Cylinder (πr²H) + Cone (⅓πr²h)!'
+            },
+            {
+                visual: 'hollow_cone_cyl',
+                title: 'CONICAL CAVITY IN CYLINDER',
+                sub: 'Cone of same r & h hollowed out',
+                dims: 'Cylinder (πr²h) − Cone (⅓πr²h)',
+                prompt: 'Remaining solid volume is:',
+                answer: '⅔πr²h',
+                options: ['⅔πr²h', '⅓πr²h', '⁴⁄₃πr²h'],
+                lesson: '1 − ⅓ = ⅔ → Remaining volume = ⅔πr²h!'
+            }
+        ];
+
+        // Mode 3: Clean π-Capacity Orders (100% verified integer π-multiples!)
+        const CALC_BANK = [
+            {
+                visual: 'ice_cream',
+                title: 'ICE-CREAM CONE',
+                sub: 'r = 3 cm,  Cone h = 4 cm',
+                dims: '⅓πr²h + ⅔πr³',
+                answer: '30π cm³',
+                options: ['30π cm³', '48π cm³', '24π cm³'],
+                lesson: 'Cone (⅓π·9·4 = 12π) + Hemi (⅔π·27 = 18π) = 30π cm³!'
+            },
+            {
+                visual: 'ice_cream',
+                title: 'ICE-CREAM CONE',
+                sub: 'r = 3 cm,  Cone h = 6 cm',
+                dims: '⅓πr²h + ⅔πr³',
+                answer: '36π cm³',
+                options: ['36π cm³', '54π cm³', '27π cm³'],
+                lesson: 'Cone (18π) + Hemi (18π) = 36π cm³!'
+            },
+            {
+                visual: 'juice_glass',
+                title: 'SCOOPED CYLINDER',
+                sub: 'r = 3 cm,  Cyl h = 6 cm (Hemi scooped)',
+                dims: 'πr²h − ⅔πr³',
+                answer: '36π cm³',
+                options: ['36π cm³', '72π cm³', '18π cm³'],
+                lesson: 'Cylinder (π·9·6 = 54π) − Hemi (18π) = 36π cm³!'
+            },
+            {
+                visual: 'capsule',
+                title: 'CAPSULE TANK',
+                sub: 'r = 3 cm,  Cyl h = 5 cm',
+                dims: 'πr²h + ⁴⁄₃πr³',
+                answer: '81π cm³',
+                options: ['81π cm³', '63π cm³', '45π cm³'],
+                lesson: 'Cylinder (45π) + Sphere (36π) = 81π cm³!'
+            },
+            {
+                visual: 'rocket',
+                title: 'ROCKET FUEL TANK',
+                sub: 'r = 2 cm,  Cyl H = 6 cm,  Cone h = 3 cm',
+                dims: 'πr²H + ⅓πr²h',
+                answer: '28π cm³',
+                options: ['28π cm³', '36π cm³', '20π cm³'],
+                lesson: 'Cylinder (π·4·6 = 24π) + Cone (⅓π·4·3 = 4π) = 28π cm³!'
+            },
+            {
+                visual: 'hollow_cone_cyl',
+                title: 'CARVED CYLINDER',
+                sub: 'r = 3 cm,  h = 8 cm (Cone h = 6 cm cut)',
+                dims: 'πr²H − ⅓πr²h',
+                answer: '54π cm³',
+                options: ['54π cm³', '90π cm³', '36π cm³'],
+                lesson: 'Cylinder (72π) − Cone (18π) = 54π cm³!'
+            },
+            {
+                visual: 'two_cubes',
+                title: 'TWIN CUBES TANK',
+                sub: 'Two cubes of side a = 3 cm joined',
+                dims: 'Volume = 2a³',
+                answer: '54 cm³',
+                options: ['54 cm³', '27 cm³', '90 cm³'],
+                lesson: '2 × 3³ = 2 × 27 = 54 cm³ (90 cm² is Surface Area, not Volume)!'
+            }
+        ];
+
+        function pickFresh(bank, key) {
+            let idx;
+            do { idx = Math.floor(Math.random() * bank.length); } while (idx === lastIdx[key]);
+            lastIdx[key] = idx;
+            return bank[idx];
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            lastIdx = { pour: -1, op: -1, calc: -1 };
+            particles = [];
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            roundActive = true;
+            fillLevel = 0.25;
+
+            const mod = wave % 3;
+            if (mod === 1) {
+                const base = pickFresh(POUR_BANK, 'pour');
+                mission = { mode: 'pour', ...base, shuffled: shuffleArr(base.options) };
+                document.getElementById('mode-pill').textContent = "💧 POUR & FILL RATIOS";
+                document.getElementById('rule-hint').textContent = mission.prompt;
+            } else if (mod === 2) {
+                const base = pickFresh(OP_BANK, 'op');
+                mission = { mode: 'op', ...base, shuffled: shuffleArr(base.options) };
+                document.getElementById('mode-pill').textContent = "➕ ADD vs. ➖ SCOOP";
+                document.getElementById('rule-hint').textContent = mission.prompt;
+            } else {
+                const base = pickFresh(CALC_BANK, 'calc');
+                mission = { mode: 'calc', ...base, shuffled: shuffleArr(base.options) };
+                document.getElementById('mode-pill').textContent = "🧪 CLEAN π-CAPACITY";
+                document.getElementById('rule-hint').textContent = `${mission.title} (${mission.sub}) → Exact Volume?`;
+            }
+
+            maxRoundTime = Math.max(9, 15.5 - wave * 0.3);
+            roundTime = maxRoundTime;
+
+            const box = document.getElementById('opt-controls');
+            box.innerHTML = '';
+            mission.shuffled.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'lab-btn';
+                btn.innerHTML = `${opt}<span>Key ${i + 1}</span>`;
+                btn.onclick = () => submitAnswer(opt);
+                box.appendChild(btn);
+            });
+
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function submitAnswer(choice) {
+            if (!isPlaying || !roundActive || !mission) return;
+            roundActive = false;
+
+            const hit = choice === mission.answer;
+            if (hit) {
+                const timeBonus = Math.round((roundTime / maxRoundTime) * 65);
+                const pts = (100 + timeBonus) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(275, 175, "#29b6f6", 30);
+                spawnParticles(275, 175, "#ffd54f", 16);
+                showToast(`✓ ${mission.lesson} (+${pts})`, "#4caf50");
+                setTimeout(() => { if (isPlaying) loadWave(); }, 1350);
+            } else {
+                lives--;
+                combo = 1;
+                updateHUD();
+                triggerShake();
+                spawnParticles(275, 175, "#f44336", 24);
+                showToast(`✗ ${mission.lesson}`, "#f44336");
+
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m12_2_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    }, 1050);
+                } else {
+                    setTimeout(() => { if (isPlaying) loadWave(); }, 1700);
+                }
+            }
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            wavePhase += dt * 4.5;
+            if (!roundActive && fillLevel < 1) {
+                fillLevel = Math.min(1, fillLevel + dt * 2.4);
+            }
+
+            if (isPlaying && roundActive) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+                if (roundTime <= 0) {
+                    submitAnswer('__TIMEOUT__');
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0 || (!roundActive && fillLevel < 1)) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function drawLiquidTank(kind) {
+            const cx = 275, cy = 180;
+            const fluidFill = "rgba(41, 182, 246, 0.42)";
+            const fluidTop = "#4fc3f7";
+            const glassStroke = "#90caf9";
+            const cutCol = "#ef5350";
+            const waveY = Math.sin(wavePhase) * 3;
+
+            ctx.lineWidth = 3;
+            ctx.lineJoin = "round";
+
+            if (kind === 'cone_to_cyl' || kind === 'hemi_to_cyl' || kind === 'toy_to_cyl' || kind === 'sphere_to_cone') {
+                // Side-by-side Pouring Beakers! Left = Source Solid(s), Right = Target Tank!
+                const lx = 155, rx = 355, r = 46, h = 110;
+                const botY = cy + 62;
+                const topY = botY - h;
+
+                // Source shape on left
+                ctx.fillStyle = "rgba(255, 213, 79, 0.28)";
+                ctx.strokeStyle = "#ffd54f";
+                if (kind === 'cone_to_cyl' || kind === 'sphere_to_cone') {
+                    ctx.beginPath();
+                    ctx.moveTo(lx, topY);
+                    ctx.lineTo(lx + r, botY);
+                    ctx.ellipse(lx, botY, r, 12, 0, 0, Math.PI);
+                    ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                } else if (kind === 'hemi_to_cyl') {
+                    ctx.beginPath();
+                    ctx.arc(lx, botY - 12, r, Math.PI, 0);
+                    ctx.ellipse(lx, botY - 12, r, 12, 0, 0, Math.PI);
+                    ctx.fill(); ctx.stroke();
+                } else {
+                    // Cone + Hemisphere stacked
+                    const midY = botY - r;
+                    ctx.beginPath();
+                    ctx.moveTo(lx, midY - r * 1.15);
+                    ctx.lineTo(lx + r, midY);
+                    ctx.arc(lx, midY, r, 0, Math.PI);
+                    ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                }
+
+                // Pouring arrow in middle
+                ctx.fillStyle = "#4fc3f7";
+                ctx.font = "900 24px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("➜", 252, cy);
+
+                // Target Tank on right (Cylinder or Sphere)
+                if (kind === 'sphere_to_cone') {
+                    const sr = 58;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(rx, cy + 6, sr, 0, Math.PI * 2);
+                    ctx.clip();
+                    const liqH = sr * 2 * fillLevel;
+                    ctx.fillStyle = fluidFill;
+                    ctx.fillRect(rx - sr, cy + 6 + sr - liqH + waveY, sr * 2, liqH + 10);
+                    ctx.restore();
+
+                    ctx.strokeStyle = glassStroke;
+                    ctx.beginPath();
+                    ctx.arc(rx, cy + 6, sr, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.ellipse(rx, cy + 6, sr, 15, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                } else {
+                    // Cylindrical receiving tank with animated rising water!
+                    const targetCap = kind === 'hemi_to_cyl' ? 0.67 : 1.0;
+                    const curFill = Math.min(targetCap, fillLevel);
+                    const liqH = h * curFill;
+
+                    ctx.fillStyle = fluidFill;
+                    ctx.beginPath();
+                    ctx.rect(rx - r, botY - liqH + waveY, r * 2, liqH);
+                    ctx.fill();
+
+                    ctx.fillStyle = fluidTop;
+                    ctx.beginPath();
+                    ctx.ellipse(rx, botY - liqH + waveY, r, 11, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = glassStroke;
+                    ctx.beginPath();
+                    ctx.moveTo(rx - r, topY);
+                    ctx.lineTo(rx - r, botY);
+                    ctx.ellipse(rx, botY, r, 12, 0, Math.PI, 0, true);
+                    ctx.lineTo(rx + r, topY);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.ellipse(rx, topY, r, 12, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Labels under beakers
+                ctx.fillStyle = "#ffd54f";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "alphabetic";
+                ctx.fillText(kind === 'toy_to_cyl' ? "CONE + HEMI" : (kind === 'hemi_to_cyl' ? "HEMISPHERE" : "CONE"), lx, botY + 28);
+                ctx.fillStyle = "#81d4fa";
+                ctx.fillText(kind === 'sphere_to_cone' ? "SPHERE" : "CYLINDER", rx, botY + 28);
+            } else if (kind === 'juice_glass' || kind === 'hollow_cone_cyl') {
+                const r = 64, h = 136;
+                const topY = cy - h / 2;
+                const botY = cy + h / 2;
+
+                // Fluid inside cylinder
+                const liqH = h * (0.65 + fillLevel * 0.3);
+                ctx.fillStyle = fluidFill;
+                ctx.beginPath();
+                ctx.rect(cx - r, botY - liqH + waveY, r * 2, liqH);
+                ctx.fill();
+
+                ctx.strokeStyle = glassStroke;
+                ctx.beginPath();
+                ctx.moveTo(cx - r, topY); ctx.lineTo(cx - r, botY);
+                ctx.ellipse(cx, botY, r, 16, 0, Math.PI, 0, true);
+                ctx.lineTo(cx + r, topY);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.ellipse(cx, topY, r, 16, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Subtracted cavity (Red dashed!)
+                ctx.fillStyle = "rgba(239, 83, 80, 0.34)";
+                ctx.strokeStyle = cutCol;
+                ctx.lineWidth = 3;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                if (kind === 'juice_glass') {
+                    // Raised hemispherical bump at bottom
+                    ctx.arc(cx, botY, r, Math.PI, 0);
+                    ctx.closePath();
+                } else {
+                    // Hollowed cone from top
+                    ctx.moveTo(cx - r, topY);
+                    ctx.lineTo(cx, botY - 8);
+                    ctx.lineTo(cx + r, topY);
+                    ctx.closePath();
+                }
+                ctx.fill(); ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = "#ef9a9a";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText(kind === 'juice_glass' ? "− RAISED HEMISPHERE" : "− HOLLOWED CONE", cx, botY + 34);
+            } else if (kind === 'capsule') {
+                const r = 48, halfL = 74;
+                ctx.fillStyle = fluidFill;
+                ctx.strokeStyle = glassStroke;
+                ctx.beginPath();
+                ctx.arc(cx - halfL, cy, r, Math.PI / 2, -Math.PI / 2);
+                ctx.lineTo(cx + halfL, cy - r);
+                ctx.arc(cx + halfL, cy, r, -Math.PI / 2, Math.PI / 2);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = "#81d4fa";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText("CYLINDER + 2 HEMISPHERES", cx, cy + r + 26);
+            } else if (kind === 'ice_cream') {
+                const r = 62, coneH = 114;
+                const joinY = cy - 6;
+
+                ctx.fillStyle = fluidFill;
+                ctx.strokeStyle = glassStroke;
+                ctx.beginPath();
+                ctx.arc(cx, joinY, r, Math.PI, 0);
+                ctx.lineTo(cx, joinY + coneH);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+
+                ctx.strokeStyle = "#ffd54f";
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.ellipse(cx, joinY, r, 14, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = "#ffd54f";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText("+ HEMISPHERE & CONE", cx, joinY + coneH + 22);
+            } else if (kind === 'rocket') {
+                const r = 58, cylH = 88, coneH = 80;
+                const topY = cy - 10;
+                const botY = topY + cylH;
+
+                ctx.fillStyle = fluidFill;
+                ctx.strokeStyle = glassStroke;
+                ctx.beginPath();
+                ctx.moveTo(cx, topY - coneH);
+                ctx.lineTo(cx + r, topY);
+                ctx.lineTo(cx + r, botY);
+                ctx.ellipse(cx, botY, r, 15, 0, 0, Math.PI);
+                ctx.lineTo(cx - r, topY);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = "#81d4fa";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText("CYLINDER + CONE", cx, botY + 34);
+            } else if (kind === 'pen_stand') {
+                // Isometric wooden block with 4 red conical depressions!
+                const w = 180, h = 66, ox = 38, oy = -26;
+                const x0 = cx - w / 2 - ox / 2;
+                const y0 = cy - h / 2 + 24;
+
+                ctx.fillStyle = "rgba(141, 110, 99, 0.38)";
+                ctx.strokeStyle = "#bcaaa4";
+                ctx.beginPath();
+                ctx.rect(x0, y0, w, h);
+                ctx.fill(); ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x0, y0); ctx.lineTo(x0 + ox, y0 + oy);
+                ctx.lineTo(x0 + w + ox, y0 + oy); ctx.lineTo(x0 + w, y0);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x0 + w, y0); ctx.lineTo(x0 + w + ox, y0 + oy);
+                ctx.lineTo(x0 + w + ox, y0 + h + oy); ctx.lineTo(x0 + w, y0 + h);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+
+                // 4 Carved Conical Holes on top face
+                for (let k = 0; k < 4; k++) {
+                    const hx = x0 + 28 + k * 42 + ox / 2;
+                    const hy = y0 + oy / 2;
+                    ctx.fillStyle = "rgba(239, 83, 80, 0.45)";
+                    ctx.strokeStyle = cutCol;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.ellipse(hx, hy, 12, 6, 0, 0, Math.PI * 2);
+                    ctx.fill(); ctx.stroke();
+
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(hx - 12, hy); ctx.lineTo(hx, hy + 34); ctx.lineTo(hx + 12, hy);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                ctx.fillStyle = "#ef9a9a";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText("CUBOID − 4 CONICAL HOLES", cx, y0 + h + 28);
+            } else {
+                // two_cubes
+                const s = 82, ox = 28, oy = -22;
+                const x0 = cx - s - ox / 2;
+                const y0 = cy - s / 2 + 16;
+
+                for (let k = 0; k < 2; k++) {
+                    const bx = x0 + k * s;
+                    ctx.fillStyle = fluidFill;
+                    ctx.strokeStyle = glassStroke;
+                    ctx.beginPath();
+                    ctx.rect(bx, y0, s, s);
+                    ctx.fill(); ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(bx, y0); ctx.lineTo(bx + ox, y0 + oy);
+                    ctx.lineTo(bx + s + ox, y0 + oy); ctx.lineTo(bx + s, y0);
+                    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+                    if (k === 1) {
+                        ctx.beginPath();
+                        ctx.moveTo(bx + s, y0); ctx.lineTo(bx + s + ox, y0 + oy);
+                        ctx.lineTo(bx + s + ox, y0 + s + oy); ctx.lineTo(bx + s, y0 + s);
+                        ctx.closePath(); ctx.fill(); ctx.stroke();
+                    }
+                }
+
+                ctx.fillStyle = "#81d4fa";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText("VOLUME = CUBE 1 + CUBE 2", cx, y0 + s + 26);
+            }
+        }
+
+        function drawInfoCard() {
+            const x = 468, y = 74, w = 294, h = 196;
+            ctx.fillStyle = "#162030";
+            ctx.strokeStyle = "#ffd54f";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#90caf9";
+            ctx.font = "bold 12px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText(
+                mission.mode === 'pour' ? "💧 FLUID RATIO TEST" : (mission.mode === 'op' ? "➕ ADD vs. ➖ SCOOP" : "🧪 EXACT π-CAPACITY"),
+                x + w / 2, y + 34
+            );
+
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "900 20px monospace";
+            ctx.fillText(mission.title, x + w / 2, y + 80);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 13px monospace";
+            ctx.fillText(mission.sub, x + w / 2, y + 122);
+
+            ctx.fillStyle = "#a5d6a7";
+            ctx.font = "bold 13px monospace";
+            ctx.fillText(mission.dims, x + w / 2, y + 158);
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Lab Grid
+            ctx.strokeStyle = "rgba(255,255,255,0.04)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x += 36) { ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); }
+            for (let y = 0; y < canvas.height; y += 36) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+            ctx.stroke();
+
+            if (mission) {
+                drawLiquidTank(mission.visual);
+                drawInfoCard();
+            }
+
+            // Particles (strictly guarded against negative radius)
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || !roundActive || !mission) return;
+            const idx = ['1', '2', '3'].indexOf(e.key);
+            if (idx !== -1 && mission.shuffled[idx]) submitAnswer(mission.shuffled[idx]);
+        });
+
+        render(0);
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fluid Lab 3D - Minigame 12.2</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .lab-banner {
+            background: #141a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .rule-hint {
+            font-family: monospace;
+            font-size: 0.92em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .lab-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 335px;
+            background: #0a1018;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.9em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .lab-controls {
+            background: #141a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .opt-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .lab-btn {
+            flex: 1;
+            min-width: 145px;
+            padding: 13px 8px;
+            border: 2px solid var(--border-main);
+            border-radius: 12px;
+            background: #1d2738;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.08em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0d131c;
+            line-height: 1.25;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .lab-btn:hover { background: var(--btn-main); }
+        .lab-btn:active { transform: translateY(3px); box-shadow: none; }
+        .lab-btn span {
+            display: block;
+            font-family: inherit;
+            font-size: 0.62em;
+            font-weight: 600;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .lab-btn { min-width: 100%; font-size: 0.94em; padding: 10px 6px; }
+            .rule-hint { font-size: 0.8em; }
+        }
+    </style>
+</head>
+<body class="theme-ch12">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter12.html" class="nav-btn">⬅️ Chapter 12</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">💧 Fluid Lab 3D</h1>
+    <p class="subtitle" style="text-align: center;">Master <strong>Volume of Combined Solids</strong> — pour liquid ratios, spot add vs. scoop cavities, and lock clean π-volumes!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 625px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">FLUID LAB 3D</div>
+            <p style="font-size: 1.04em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Unlike Surface Area, glued faces never reduce <strong>Volume</strong>! Three fluid lab experiments rotate:<br><br>
+                • <strong>💧 POUR &amp; FILL RATIOS:</strong> Master visual volume ratios (3 Cones = 1 Cylinder, Cone + Hemisphere = 1 Cylinder!).<br>
+                • <strong>➕ ADD vs. ➖ SCOOP:</strong> Joined solids <strong>ADD</strong> capacity, while hollowed holes or raised glass bottoms <strong>SUBTRACT</strong> capacity.<br>
+                • <strong>🧪 CLEAN π-CAPACITY:</strong> Compute exact combined volumes in crisp π-multiples!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ OPEN VALVES</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">TANK OVERFLOW</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Tanks Calibrated: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REPLAY</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Tank: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="lab-banner">
+            <span class="mode-pill" id="mode-pill">💧 POUR &amp; FILL</span>
+            <span class="rule-hint" id="rule-hint">Volume is additive for joined solids &amp; subtractive for cavities!</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="lab-arena">
+            <canvas id="game-canvas" width="800" height="345"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="lab-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+            <div class="opt-row" id="opt-controls"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let isPlaying = false;
+        let roundActive = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let mission = null;
+        let fillLevel = 0.25; // Animates glowing cyan fluid filling up to 1.0 on hit!
+        let wavePhase = 0;
+        let roundTime = 14;
+        let maxRoundTime = 14;
+        let lastTime = 0;
+        let animId = null;
+        let particles = [];
+        let toastTimer = null;
+        let lastIdx = { pour: -1, op: -1, calc: -1 };
+
+        let highScore = parseInt(localStorage.getItem('math102_m12_2_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function shuffleArr(arr) {
+            const c = [...arr];
+            for (let i = c.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [c[i], c[j]] = [c[j], c[i]];
+            }
+            return c;
+        }
+
+        // Mode 1: Visual Ratio Pouring (Zero messy calculation!)
+        const POUR_BANK = [
+            {
+                visual: 'cone_to_cyl',
+                title: 'CONE → CYLINDER',
+                sub: 'Same radius r & same height h',
+                dims: 'V(Cone) = ⅓πr²h  |  V(Cyl) = πr²h',
+                prompt: 'How many full CONES fill 1 CYLINDER of same r & h?',
+                answer: '3 Cones',
+                options: ['3 Cones', '2 Cones', '4 Cones'],
+                lesson: 'V(Cone) = ⅓ × V(Cylinder) → Exactly 3 full Cones fill 1 Cylinder!'
+            },
+            {
+                visual: 'hemi_to_cyl',
+                title: 'HEMISPHERE → CYLINDER',
+                sub: 'Same radius r, Cylinder height h = r',
+                dims: 'V(Hemi) = ⅔πr³  |  V(Cyl) = πr³',
+                prompt: 'A Hemisphere fills what fraction of a Cylinder (h = r)?',
+                answer: '2/3 Full',
+                options: ['2/3 Full', '1/2 Full', '1/3 Full'],
+                lesson: '⅔πr³ ÷ πr³ = 2/3 of the Cylinder!'
+            },
+            {
+                visual: 'toy_to_cyl',
+                title: 'CONE + HEMISPHERE',
+                sub: 'Same radius r, Cone height h = r',
+                dims: '⅓πr³ + ⅔πr³ = ?',
+                prompt: 'Pouring 1 Cone + 1 Hemisphere (h = r) fills:',
+                answer: '1 Full Cylinder (πr³)',
+                options: ['1 Full Cylinder (πr³)', '2/3 Cylinder', '4/3 Cylinder'],
+                lesson: '⅓πr³ + ⅔πr³ = 1πr³ → Exactly 1 Full Cylinder!'
+            },
+            {
+                visual: 'sphere_to_cone',
+                title: 'CONES → FULL SPHERE',
+                sub: 'Same radius r, Cone height h = r',
+                dims: 'V(Sphere) = ⁴⁄₃πr³  |  V(Cone) = ⅓πr³',
+                prompt: 'How many full Cones (h = r) equal 1 Full Sphere?',
+                answer: '4 Cones',
+                options: ['4 Cones', '3 Cones', '2 Cones'],
+                lesson: '⁴⁄₃πr³ ÷ ⅓πr³ = 4 Cones fill 1 Sphere!'
+            },
+            {
+                visual: 'two_cubes',
+                title: '2 CUBES JOINED',
+                sub: 'Glued face-to-face into a cuboid',
+                dims: 'Each cube has Volume V = a³',
+                prompt: 'Does gluing the two faces reduce the total Volume?',
+                answer: 'NO — Still 2a³',
+                options: ['NO — Still 2a³', 'YES — Less than 2a³', 'YES — Becomes 10a³'],
+                lesson: 'Surface Area drops when glued, but Volume stays strictly additive: 2a³!'
+            }
+        ];
+
+        // Mode 2: Add vs. Scoop Formula Scanner (NCERT Ex 12.2 Classics!)
+        const OP_BANK = [
+            {
+                visual: 'juice_glass',
+                title: 'JUICE GLASS (RAISED BASE)',
+                sub: 'Cylinder with hemispherical bump inside',
+                dims: 'Raised bump takes away liquid space!',
+                prompt: 'Actual juice capacity of the glass is:',
+                answer: 'πr²h − ⅔πr³',
+                options: ['πr²h − ⅔πr³', 'πr²h + ⅔πr³', 'πr²h − ⁴⁄₃πr³'],
+                lesson: 'Raised hemisphere reduces capacity → Actual Vol = πr²h − ⅔πr³!'
+            },
+            {
+                visual: 'capsule',
+                title: 'GULAB JAMUN / CAPSULE',
+                sub: 'Cylinder + 2 Hemispherical Ends',
+                dims: 'Two hemispheres = 1 Full Sphere!',
+                prompt: 'Total volume of the capsule is:',
+                answer: 'πr²h + ⁴⁄₃πr³',
+                options: ['πr²h + ⁴⁄₃πr³', 'πr²h + ⅔πr³', 'πr²h − ⁴⁄₃πr³'],
+                lesson: 'Cylinder (πr²h) + 2 Hemispheres (⁴⁄₃πr³) = πr²h + ⁴⁄₃πr³!'
+            },
+            {
+                visual: 'pen_stand',
+                title: 'WOODEN PEN STAND',
+                sub: 'Cuboid with 4 conical holes carved out',
+                dims: 'Carving holes REMOVES wood volume!',
+                prompt: 'Remaining volume of wood in the stand is:',
+                answer: 'lbh − 4(⅓πr²h)',
+                options: ['lbh − 4(⅓πr²h)', 'lbh + 4(⅓πr²h)', 'lbh − ⅓πr²h'],
+                lesson: 'Subtract all 4 carved cones from the cuboid: lbh − 4(⅓πr²h)!'
+            },
+            {
+                visual: 'rocket',
+                title: 'FUEL ROCKET TANK',
+                sub: 'Cone mounted on top of Cylinder',
+                dims: 'Both chambers hold fuel!',
+                prompt: 'Total fuel capacity of the rocket is:',
+                answer: 'πr²H + ⅓πr²h',
+                options: ['πr²H + ⅓πr²h', 'πr²H − ⅓πr²h', '2πrH + πrl'],
+                lesson: 'Add both volumes: Cylinder (πr²H) + Cone (⅓πr²h)!'
+            },
+            {
+                visual: 'hollow_cone_cyl',
+                title: 'CONICAL CAVITY IN CYLINDER',
+                sub: 'Cone of same r & h hollowed out',
+                dims: 'Cylinder (πr²h) − Cone (⅓πr²h)',
+                prompt: 'Remaining solid volume is:',
+                answer: '⅔πr²h',
+                options: ['⅔πr²h', '⅓πr²h', '⁴⁄₃πr²h'],
+                lesson: '1 − ⅓ = ⅔ → Remaining volume = ⅔πr²h!'
+            }
+        ];
+
+        // Mode 3: Clean π-Capacity Orders (100% verified integer π-multiples!)
+        const CALC_BANK = [
+            {
+                visual: 'ice_cream',
+                title: 'ICE-CREAM CONE',
+                sub: 'r = 3 cm,  Cone h = 4 cm',
+                dims: '⅓πr²h + ⅔πr³',
+                answer: '30π cm³',
+                options: ['30π cm³', '48π cm³', '24π cm³'],
+                lesson: 'Cone (⅓π·9·4 = 12π) + Hemi (⅔π·27 = 18π) = 30π cm³!'
+            },
+            {
+                visual: 'ice_cream',
+                title: 'ICE-CREAM CONE',
+                sub: 'r = 3 cm,  Cone h = 6 cm',
+                dims: '⅓πr²h + ⅔πr³',
+                answer: '36π cm³',
+                options: ['36π cm³', '54π cm³', '27π cm³'],
+                lesson: 'Cone (18π) + Hemi (18π) = 36π cm³!'
+            },
+            {
+                visual: 'juice_glass',
+                title: 'SCOOPED CYLINDER',
+                sub: 'r = 3 cm,  Cyl h = 6 cm (Hemi scooped)',
+                dims: 'πr²h − ⅔πr³',
+                answer: '36π cm³',
+                options: ['36π cm³', '72π cm³', '18π cm³'],
+                lesson: 'Cylinder (π·9·6 = 54π) − Hemi (18π) = 36π cm³!'
+            },
+            {
+                visual: 'capsule',
+                title: 'CAPSULE TANK',
+                sub: 'r = 3 cm,  Cyl h = 5 cm',
+                dims: 'πr²h + ⁴⁄₃πr³',
+                answer: '81π cm³',
+                options: ['81π cm³', '63π cm³', '45π cm³'],
+                lesson: 'Cylinder (45π) + Sphere (36π) = 81π cm³!'
+            },
+            {
+                visual: 'rocket',
+                title: 'ROCKET FUEL TANK',
+                sub: 'r = 2 cm,  Cyl H = 6 cm,  Cone h = 3 cm',
+                dims: 'πr²H + ⅓πr²h',
+                answer: '28π cm³',
+                options: ['28π cm³', '36π cm³', '20π cm³'],
+                lesson: 'Cylinder (π·4·6 = 24π) + Cone (⅓π·4·3 = 4π) = 28π cm³!'
+            },
+            {
+                visual: 'hollow_cone_cyl',
+                title: 'CARVED CYLINDER',
+                sub: 'r = 3 cm,  h = 8 cm (Cone h = 6 cm cut)',
+                dims: 'πr²H − ⅓πr²h',
+                answer: '54π cm³',
+                options: ['54π cm³', '90π cm³', '36π cm³'],
+                lesson: 'Cylinder (72π) − Cone (18π) = 54π cm³!'
+            },
+            {
+                visual: 'two_cubes',
+                title: 'TWIN CUBES TANK',
+                sub: 'Two cubes of side a = 3 cm joined',
+                dims: 'Volume = 2a³',
+                answer: '54 cm³',
+                options: ['54 cm³', '27 cm³', '90 cm³'],
+                lesson: '2 × 3³ = 2 × 27 = 54 cm³ (90 cm² is Surface Area, not Volume)!'
+            }
+        ];
+
+        function pickFresh(bank, key) {
+            let idx;
+            do { idx = Math.floor(Math.random() * bank.length); } while (idx === lastIdx[key]);
+            lastIdx[key] = idx;
+            return bank[idx];
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            lastIdx = { pour: -1, op: -1, calc: -1 };
+            particles = [];
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            roundActive = true;
+            fillLevel = 0.25;
+
+            const mod = wave % 3;
+            if (mod === 1) {
+                const base = pickFresh(POUR_BANK, 'pour');
+                mission = { mode: 'pour', ...base, shuffled: shuffleArr(base.options) };
+                document.getElementById('mode-pill').textContent = "💧 POUR & FILL RATIOS";
+                document.getElementById('rule-hint').textContent = mission.prompt;
+            } else if (mod === 2) {
+                const base = pickFresh(OP_BANK, 'op');
+                mission = { mode: 'op', ...base, shuffled: shuffleArr(base.options) };
+                document.getElementById('mode-pill').textContent = "➕ ADD vs. ➖ SCOOP";
+                document.getElementById('rule-hint').textContent = mission.prompt;
+            } else {
+                const base = pickFresh(CALC_BANK, 'calc');
+                mission = { mode: 'calc', ...base, shuffled: shuffleArr(base.options) };
+                document.getElementById('mode-pill').textContent = "🧪 CLEAN π-CAPACITY";
+                document.getElementById('rule-hint').textContent = `${mission.title} (${mission.sub}) → Exact Volume?`;
+            }
+
+            maxRoundTime = Math.max(9, 15.5 - wave * 0.3);
+            roundTime = maxRoundTime;
+
+            const box = document.getElementById('opt-controls');
+            box.innerHTML = '';
+            mission.shuffled.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'lab-btn';
+                btn.innerHTML = `${opt}<span>Key ${i + 1}</span>`;
+                btn.onclick = () => submitAnswer(opt);
+                box.appendChild(btn);
+            });
+
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function submitAnswer(choice) {
+            if (!isPlaying || !roundActive || !mission) return;
+            roundActive = false;
+
+            const hit = choice === mission.answer;
+            if (hit) {
+                const timeBonus = Math.round((roundTime / maxRoundTime) * 65);
+                const pts = (100 + timeBonus) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(275, 175, "#29b6f6", 30);
+                spawnParticles(275, 175, "#ffd54f", 16);
+                showToast(`✓ ${mission.lesson} (+${pts})`, "#4caf50");
+                setTimeout(() => { if (isPlaying) loadWave(); }, 1350);
+            } else {
+                lives--;
+                combo = 1;
+                updateHUD();
+                triggerShake();
+                spawnParticles(275, 175, "#f44336", 24);
+                showToast(`✗ ${mission.lesson}`, "#f44336");
+
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m12_2_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    }, 1050);
+                } else {
+                    setTimeout(() => { if (isPlaying) loadWave(); }, 1700);
+                }
+            }
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            wavePhase += dt * 4.5;
+            if (!roundActive && fillLevel < 1) {
+                fillLevel = Math.min(1, fillLevel + dt * 2.4);
+            }
+
+            if (isPlaying && roundActive) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+                if (roundTime <= 0) {
+                    submitAnswer('__TIMEOUT__');
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0 || (!roundActive && fillLevel < 1)) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function drawLiquidTank(kind) {
+            const cx = 275, cy = 180;
+            const fluidFill = "rgba(41, 182, 246, 0.42)";
+            const fluidTop = "#4fc3f7";
+            const glassStroke = "#90caf9";
+            const cutCol = "#ef5350";
+            const waveY = Math.sin(wavePhase) * 3;
+
+            ctx.lineWidth = 3;
+            ctx.lineJoin = "round";
+
+            if (kind === 'cone_to_cyl' || kind === 'hemi_to_cyl' || kind === 'toy_to_cyl' || kind === 'sphere_to_cone') {
+                // Side-by-side Pouring Beakers! Left = Source Solid(s), Right = Target Tank!
+                const lx = 155, rx = 355, r = 46, h = 110;
+                const botY = cy + 62;
+                const topY = botY - h;
+
+                // Source shape on left
+                ctx.fillStyle = "rgba(255, 213, 79, 0.28)";
+                ctx.strokeStyle = "#ffd54f";
+                if (kind === 'cone_to_cyl' || kind === 'sphere_to_cone') {
+                    ctx.beginPath();
+                    ctx.moveTo(lx, topY);
+                    ctx.lineTo(lx + r, botY);
+                    ctx.ellipse(lx, botY, r, 12, 0, 0, Math.PI);
+                    ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                } else if (kind === 'hemi_to_cyl') {
+                    ctx.beginPath();
+                    ctx.arc(lx, botY - 12, r, Math.PI, 0);
+                    ctx.ellipse(lx, botY - 12, r, 12, 0, 0, Math.PI);
+                    ctx.fill(); ctx.stroke();
+                } else {
+                    // Cone + Hemisphere stacked
+                    const midY = botY - r;
+                    ctx.beginPath();
+                    ctx.moveTo(lx, midY - r * 1.15);
+                    ctx.lineTo(lx + r, midY);
+                    ctx.arc(lx, midY, r, 0, Math.PI);
+                    ctx.closePath();
+                    ctx.fill(); ctx.stroke();
+                }
+
+                // Pouring arrow in middle
+                ctx.fillStyle = "#4fc3f7";
+                ctx.font = "900 24px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("➜", 252, cy);
+
+                // Target Tank on right (Cylinder or Sphere)
+                if (kind === 'sphere_to_cone') {
+                    const sr = 58;
+                    ctx.save();
+                    ctx.beginPath();
+                    ctx.arc(rx, cy + 6, sr, 0, Math.PI * 2);
+                    ctx.clip();
+                    const liqH = sr * 2 * fillLevel;
+                    ctx.fillStyle = fluidFill;
+                    ctx.fillRect(rx - sr, cy + 6 + sr - liqH + waveY, sr * 2, liqH + 10);
+                    ctx.restore();
+
+                    ctx.strokeStyle = glassStroke;
+                    ctx.beginPath();
+                    ctx.arc(rx, cy + 6, sr, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([4, 4]);
+                    ctx.beginPath();
+                    ctx.ellipse(rx, cy + 6, sr, 15, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                } else {
+                    // Cylindrical receiving tank with animated rising water!
+                    const targetCap = kind === 'hemi_to_cyl' ? 0.67 : 1.0;
+                    const curFill = Math.min(targetCap, fillLevel);
+                    const liqH = h * curFill;
+
+                    ctx.fillStyle = fluidFill;
+                    ctx.beginPath();
+                    ctx.rect(rx - r, botY - liqH + waveY, r * 2, liqH);
+                    ctx.fill();
+
+                    ctx.fillStyle = fluidTop;
+                    ctx.beginPath();
+                    ctx.ellipse(rx, botY - liqH + waveY, r, 11, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = glassStroke;
+                    ctx.beginPath();
+                    ctx.moveTo(rx - r, topY);
+                    ctx.lineTo(rx - r, botY);
+                    ctx.ellipse(rx, botY, r, 12, 0, Math.PI, 0, true);
+                    ctx.lineTo(rx + r, topY);
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.ellipse(rx, topY, r, 12, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                // Labels under beakers
+                ctx.fillStyle = "#ffd54f";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "alphabetic";
+                ctx.fillText(kind === 'toy_to_cyl' ? "CONE + HEMI" : (kind === 'hemi_to_cyl' ? "HEMISPHERE" : "CONE"), lx, botY + 28);
+                ctx.fillStyle = "#81d4fa";
+                ctx.fillText(kind === 'sphere_to_cone' ? "SPHERE" : "CYLINDER", rx, botY + 28);
+            } else if (kind === 'juice_glass' || kind === 'hollow_cone_cyl') {
+                const r = 64, h = 136;
+                const topY = cy - h / 2;
+                const botY = cy + h / 2;
+
+                // Fluid inside cylinder
+                const liqH = h * (0.65 + fillLevel * 0.3);
+                ctx.fillStyle = fluidFill;
+                ctx.beginPath();
+                ctx.rect(cx - r, botY - liqH + waveY, r * 2, liqH);
+                ctx.fill();
+
+                ctx.strokeStyle = glassStroke;
+                ctx.beginPath();
+                ctx.moveTo(cx - r, topY); ctx.lineTo(cx - r, botY);
+                ctx.ellipse(cx, botY, r, 16, 0, Math.PI, 0, true);
+                ctx.lineTo(cx + r, topY);
+                ctx.stroke();
+                ctx.beginPath();
+                ctx.ellipse(cx, topY, r, 16, 0, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // Subtracted cavity (Red dashed!)
+                ctx.fillStyle = "rgba(239, 83, 80, 0.34)";
+                ctx.strokeStyle = cutCol;
+                ctx.lineWidth = 3;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                if (kind === 'juice_glass') {
+                    // Raised hemispherical bump at bottom
+                    ctx.arc(cx, botY, r, Math.PI, 0);
+                    ctx.closePath();
+                } else {
+                    // Hollowed cone from top
+                    ctx.moveTo(cx - r, topY);
+                    ctx.lineTo(cx, botY - 8);
+                    ctx.lineTo(cx + r, topY);
+                    ctx.closePath();
+                }
+                ctx.fill(); ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = "#ef9a9a";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText(kind === 'juice_glass' ? "− RAISED HEMISPHERE" : "− HOLLOWED CONE", cx, botY + 34);
+            } else if (kind === 'capsule') {
+                const r = 48, halfL = 74;
+                ctx.fillStyle = fluidFill;
+                ctx.strokeStyle = glassStroke;
+                ctx.beginPath();
+                ctx.arc(cx - halfL, cy, r, Math.PI / 2, -Math.PI / 2);
+                ctx.lineTo(cx + halfL, cy - r);
+                ctx.arc(cx + halfL, cy, r, -Math.PI / 2, Math.PI / 2);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = "#81d4fa";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText("CYLINDER + 2 HEMISPHERES", cx, cy + r + 26);
+            } else if (kind === 'ice_cream') {
+                const r = 62, coneH = 114;
+                const joinY = cy - 6;
+
+                ctx.fillStyle = fluidFill;
+                ctx.strokeStyle = glassStroke;
+                ctx.beginPath();
+                ctx.arc(cx, joinY, r, Math.PI, 0);
+                ctx.lineTo(cx, joinY + coneH);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+
+                ctx.strokeStyle = "#ffd54f";
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.ellipse(cx, joinY, r, 14, 0, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = "#ffd54f";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText("+ HEMISPHERE & CONE", cx, joinY + coneH + 22);
+            } else if (kind === 'rocket') {
+                const r = 58, cylH = 88, coneH = 80;
+                const topY = cy - 10;
+                const botY = topY + cylH;
+
+                ctx.fillStyle = fluidFill;
+                ctx.strokeStyle = glassStroke;
+                ctx.beginPath();
+                ctx.moveTo(cx, topY - coneH);
+                ctx.lineTo(cx + r, topY);
+                ctx.lineTo(cx + r, botY);
+                ctx.ellipse(cx, botY, r, 15, 0, 0, Math.PI);
+                ctx.lineTo(cx - r, topY);
+                ctx.closePath();
+                ctx.fill(); ctx.stroke();
+
+                ctx.fillStyle = "#81d4fa";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText("CYLINDER + CONE", cx, botY + 34);
+            } else if (kind === 'pen_stand') {
+                // Isometric wooden block with 4 red conical depressions!
+                const w = 180, h = 66, ox = 38, oy = -26;
+                const x0 = cx - w / 2 - ox / 2;
+                const y0 = cy - h / 2 + 24;
+
+                ctx.fillStyle = "rgba(141, 110, 99, 0.38)";
+                ctx.strokeStyle = "#bcaaa4";
+                ctx.beginPath();
+                ctx.rect(x0, y0, w, h);
+                ctx.fill(); ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x0, y0); ctx.lineTo(x0 + ox, y0 + oy);
+                ctx.lineTo(x0 + w + ox, y0 + oy); ctx.lineTo(x0 + w, y0);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x0 + w, y0); ctx.lineTo(x0 + w + ox, y0 + oy);
+                ctx.lineTo(x0 + w + ox, y0 + h + oy); ctx.lineTo(x0 + w, y0 + h);
+                ctx.closePath(); ctx.fill(); ctx.stroke();
+
+                // 4 Carved Conical Holes on top face
+                for (let k = 0; k < 4; k++) {
+                    const hx = x0 + 28 + k * 42 + ox / 2;
+                    const hy = y0 + oy / 2;
+                    ctx.fillStyle = "rgba(239, 83, 80, 0.45)";
+                    ctx.strokeStyle = cutCol;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.ellipse(hx, hy, 12, 6, 0, 0, Math.PI * 2);
+                    ctx.fill(); ctx.stroke();
+
+                    ctx.setLineDash([3, 3]);
+                    ctx.beginPath();
+                    ctx.moveTo(hx - 12, hy); ctx.lineTo(hx, hy + 34); ctx.lineTo(hx + 12, hy);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                ctx.fillStyle = "#ef9a9a";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText("CUBOID − 4 CONICAL HOLES", cx, y0 + h + 28);
+            } else {
+                // two_cubes
+                const s = 82, ox = 28, oy = -22;
+                const x0 = cx - s - ox / 2;
+                const y0 = cy - s / 2 + 16;
+
+                for (let k = 0; k < 2; k++) {
+                    const bx = x0 + k * s;
+                    ctx.fillStyle = fluidFill;
+                    ctx.strokeStyle = glassStroke;
+                    ctx.beginPath();
+                    ctx.rect(bx, y0, s, s);
+                    ctx.fill(); ctx.stroke();
+
+                    ctx.beginPath();
+                    ctx.moveTo(bx, y0); ctx.lineTo(bx + ox, y0 + oy);
+                    ctx.lineTo(bx + s + ox, y0 + oy); ctx.lineTo(bx + s, y0);
+                    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+                    if (k === 1) {
+                        ctx.beginPath();
+                        ctx.moveTo(bx + s, y0); ctx.lineTo(bx + s + ox, y0 + oy);
+                        ctx.lineTo(bx + s + ox, y0 + s + oy); ctx.lineTo(bx + s, y0 + s);
+                        ctx.closePath(); ctx.fill(); ctx.stroke();
+                    }
+                }
+
+                ctx.fillStyle = "#81d4fa";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText("VOLUME = CUBE 1 + CUBE 2", cx, y0 + s + 26);
+            }
+        }
+
+        function drawInfoCard() {
+            const x = 468, y = 74, w = 294, h = 196;
+            ctx.fillStyle = "#162030";
+            ctx.strokeStyle = "#ffd54f";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#90caf9";
+            ctx.font = "bold 12px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText(
+                mission.mode === 'pour' ? "💧 FLUID RATIO TEST" : (mission.mode === 'op' ? "➕ ADD vs. ➖ SCOOP" : "🧪 EXACT π-CAPACITY"),
+                x + w / 2, y + 34
+            );
+
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "900 20px monospace";
+            ctx.fillText(mission.title, x + w / 2, y + 80);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 13px monospace";
+            ctx.fillText(mission.sub, x + w / 2, y + 122);
+
+            ctx.fillStyle = "#a5d6a7";
+            ctx.font = "bold 13px monospace";
+            ctx.fillText(mission.dims, x + w / 2, y + 158);
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Lab Grid
+            ctx.strokeStyle = "rgba(255,255,255,0.04)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x += 36) { ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); }
+            for (let y = 0; y < canvas.height; y += 36) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+            ctx.stroke();
+
+            if (mission) {
+                drawLiquidTank(mission.visual);
+                drawInfoCard();
+            }
+
+            // Particles (strictly guarded against negative radius)
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || !roundActive || !mission) return;
+            const idx = ['1', '2', '3'].indexOf(e.key);
+            if (idx !== -1 && mission.shuffled[idx]) submitAnswer(mission.shuffled[idx]);
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

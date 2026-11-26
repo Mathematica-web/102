@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chance Launcher - Minigame 14.1</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .prob-banner {
+            background: #141a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .rule-hint {
+            font-family: monospace;
+            font-size: 0.92em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .prob-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 335px;
+            background: #0a1018;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.9em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .prob-controls {
+            background: #141a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .opt-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .prob-btn {
+            flex: 1;
+            min-width: 118px;
+            padding: 13px 8px;
+            border: 2px solid var(--border-main);
+            border-radius: 12px;
+            background: #1d2738;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.2em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0d131c;
+            line-height: 1.25;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .prob-btn:hover { background: var(--btn-main); }
+        .prob-btn:active { transform: translateY(3px); box-shadow: none; }
+        .prob-btn span {
+            display: block;
+            font-family: inherit;
+            font-size: 0.58em;
+            font-weight: 600;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .prob-btn { min-width: 88px; font-size: 1em; padding: 10px 5px; }
+            .rule-hint { font-size: 0.8em; }
+        }
+    </style>
+</head>
+<body class="theme-ch14">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter14.html" class="nav-btn">⬅️ Chapter 14</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">🎲 Chance Launcher</h1>
+    <p class="subtitle" style="text-align: center;">Fire exact <strong>P(E) = Favourable / Total</strong> ratios, flip complements <strong>P(Ē) = 1 − P(E)</strong>, and dodge impossible traps!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 625px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">CHANCE LAUNCHER</div>
+            <p style="font-size: 1.04em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Master NCERT Class 10 Probability with fast, visual experiments:<br><br>
+                • <strong>🎲 PROBABILITY BLASTER:</strong> Count favourable outcomes over total outcomes for dice, coins, bags of balls, and cards.<br>
+                • <strong>🚫 IMPOSSIBLE &amp; SURE EVENTS:</strong> Impossible event = <strong>0</strong>; Certain/Sure event = <strong>1</strong>.<br>
+                • <strong>🔄 COMPLEMENT RADAR:</strong> Since <strong>P(E) + P(Ē) = 1</strong>, find <strong>P(Ē) = 1 − P(E)</strong> in a flash!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ LAUNCH EXPERIMENT</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">ODDS AGAINST YOU</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Events Solved: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 TRY AGAIN</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Trial: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="prob-banner">
+            <span class="mode-pill" id="mode-pill">🎲 PROBABILITY BLASTER</span>
+            <span class="rule-hint" id="rule-hint">P(E) = Favourable Outcomes / Total Possible Outcomes</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="prob-arena">
+            <canvas id="game-canvas" width="800" height="345"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="prob-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+            <div class="opt-row" id="opt-controls"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let isPlaying = false;
+        let roundActive = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let mission = null;
+        let spinPhase = 0;
+        let revealBadge = false;
+        let roundTime = 12;
+        let maxRoundTime = 12;
+        let lastTime = 0;
+        let animId = null;
+        let particles = [];
+        let toastTimer = null;
+
+        let highScore = parseInt(localStorage.getItem('math102_m14_1_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function shuffleArr(arr) {
+            const c = [...arr];
+            for (let i = c.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [c[i], c[j]] = [c[j], c[i]];
+            }
+            return c;
+        }
+
+        function pickFrom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // Mode 1: Crisp Probability Blaster (Dice, Bag of Balls, 52-Card Deck, Impossible/Sure)
+        const BLASTER_BANK = [
+            // Single Die (Total = 6)
+            {
+                visual: 'die', face: 4,
+                title: 'SINGLE DIE ROLL',
+                sub: 'Total outcomes = 6 (1 to 6)',
+                ask: 'Event E: Rolling an EVEN number (2, 4, 6)',
+                answer: '1/2',
+                options: ['1/2', '1/3', '1/6'],
+                lesson: 'Even faces {2, 4, 6} = 3 out of 6 → 3/6 = 1/2!'
+            },
+            {
+                visual: 'die', face: 3,
+                title: 'SINGLE DIE ROLL',
+                sub: 'Total outcomes = 6 (1 to 6)',
+                ask: 'Event E: Rolling a PRIME number (2, 3, 5)',
+                answer: '1/2',
+                options: ['1/2', '2/3', '1/3'],
+                lesson: 'Prime faces {2, 3, 5} = 3 out of 6 → 3/6 = 1/2! (1 is not prime)'
+            },
+            {
+                visual: 'die', face: 6,
+                title: 'SINGLE DIE ROLL',
+                sub: 'Total outcomes = 6 (1 to 6)',
+                ask: 'Event E: Rolling a number > 4 (5 or 6)',
+                answer: '1/3',
+                options: ['1/3', '1/2', '2/3'],
+                lesson: 'Numbers > 4 are {5, 6} = 2 out of 6 → 2/6 = 1/3!'
+            },
+            {
+                visual: 'die', face: 2,
+                title: 'SINGLE DIE ROLL',
+                sub: 'Total outcomes = 6 (1 to 6)',
+                ask: 'Event E: Rolling a 7 on one die',
+                answer: '0',
+                options: ['0', '1/6', '1/7'],
+                lesson: 'A standard die only has 1..6 → Impossible Event → P(7) = 0!'
+            },
+            {
+                visual: 'die', face: 5,
+                title: 'SINGLE DIE ROLL',
+                sub: 'Total outcomes = 6 (1 to 6)',
+                ask: 'Event E: Rolling a number < 7 (1 to 6)',
+                answer: '1',
+                options: ['1', '5/6', '6/7'],
+                lesson: 'All 6 faces are < 7 → Certain / Sure Event → P(< 7) = 6/6 = 1!'
+            },
+            // Bag of Balls
+            {
+                visual: 'bag', red: 3, blue: 5, green: 2,
+                title: 'BAG OF 10 BALLS',
+                sub: '3 Red, 5 Blue, 2 Green (Total = 10)',
+                ask: 'Event E: Picking a BLUE ball',
+                answer: '1/2',
+                options: ['1/2', '3/10', '1/5'],
+                lesson: '5 Blue out of 10 total balls → 5/10 = 1/2!'
+            },
+            {
+                visual: 'bag', red: 4, blue: 3, green: 3,
+                title: 'BAG OF 10 BALLS',
+                sub: '4 Red, 3 Blue, 3 Green (Total = 10)',
+                ask: 'Event E: Picking a RED ball',
+                answer: '2/5',
+                options: ['2/5', '3/10', '1/2'],
+                lesson: '4 Red out of 10 total balls → 4/10 = 2/5!'
+            },
+            {
+                visual: 'bag', red: 2, blue: 3, green: 5,
+                title: 'BAG OF 10 BALLS',
+                sub: '2 Red, 3 Blue, 5 Green (Total = 10)',
+                ask: 'Event E: Picking a GREEN ball',
+                answer: '1/2',
+                options: ['1/2', '1/5', '3/10'],
+                lesson: '5 Green out of 10 total balls → 5/10 = 1/2!'
+            },
+            // Deck of 52 Playing Cards
+            {
+                visual: 'card', suit: '♠', rank: 'A',
+                title: 'DECK OF 52 CARDS',
+                sub: 'Total cards = 52 (4 suits × 13)',
+                ask: 'Event E: Drawing an ACE (4 Aces in deck)',
+                answer: '1/13',
+                options: ['1/13', '1/4', '1/52'],
+                lesson: '4 Aces out of 52 cards → 4/52 = 1/13!'
+            },
+            {
+                visual: 'card', suit: '♥', rank: 'Q',
+                title: 'DECK OF 52 CARDS',
+                sub: '26 Red cards, 26 Black cards',
+                ask: 'Event E: Drawing a RED card (Hearts/Diamonds)',
+                answer: '1/2',
+                options: ['1/2', '1/4', '1/13'],
+                lesson: '26 Red cards out of 52 → 26/52 = 1/2!'
+            },
+            {
+                visual: 'card', suit: '♣', rank: 'K',
+                title: 'DECK OF 52 CARDS',
+                sub: '4 suits: ♠ ♥ ♣ ♦ (13 each)',
+                ask: 'Event E: Drawing a SPADE (♠)',
+                answer: '1/4',
+                options: ['1/4', '1/13', '1/2'],
+                lesson: '13 Spades out of 52 cards → 13/52 = 1/4!'
+            },
+            {
+                visual: 'card', suit: '♦', rank: 'J',
+                title: 'DECK OF 52 CARDS',
+                sub: '12 Face Cards (J, Q, K × 4 suits)',
+                ask: 'Event E: Drawing a FACE CARD (J, Q, K)',
+                answer: '3/13',
+                options: ['3/13', '1/13', '1/4'],
+                lesson: '12 Face Cards out of 52 → 12/52 = 3/13!'
+            }
+        ];
+
+        // Mode 2: Complement Event P(Ē) = 1 − P(E) & Probability Bounds!
+        const COMP_BANK = [
+            {
+                visual: 'comp',
+                title: 'COMPLEMENTARY EVENT',
+                sub: 'P(E) + P(Ē) = 1',
+                ask: 'If P(E) = 1/4, find P(Ē) (not happening)',
+                answer: '3/4',
+                options: ['3/4', '1/4', '1/2'],
+                lesson: 'P(Ē) = 1 − 1/4 = 3/4!'
+            },
+            {
+                visual: 'comp',
+                title: 'COMPLEMENTARY EVENT',
+                sub: 'P(E) + P(Ē) = 1',
+                ask: 'If P(E) = 2/5, find P(Ē) (not happening)',
+                answer: '3/5',
+                options: ['3/5', '2/5', '4/5'],
+                lesson: 'P(Ē) = 1 − 2/5 = 3/5!'
+            },
+            {
+                visual: 'comp',
+                title: 'COMPLEMENTARY EVENT',
+                sub: 'P(E) + P(Ē) = 1',
+                ask: 'If P(winning) = 0.35, find P(losing)',
+                answer: '0.65',
+                options: ['0.65', '0.35', '0.75'],
+                lesson: 'P(losing) = 1 − 0.35 = 0.65!'
+            },
+            {
+                visual: 'comp',
+                title: 'COMPLEMENTARY EVENT',
+                sub: 'P(E) + P(Ē) = 1',
+                ask: 'If P(rain) = 0.2, find P(no rain)',
+                answer: '0.8',
+                options: ['0.8', '0.2', '0.6'],
+                lesson: 'P(no rain) = 1 − 0.2 = 0.8!'
+            },
+            {
+                visual: 'comp',
+                title: 'PROBABILITY RANGE TRAP',
+                sub: '0 ≤ P(E) ≤ 1 ALWAYS!',
+                ask: 'Which value CANNOT be the probability of an event?',
+                answer: '1.25',
+                options: ['1.25', '0.75', '0'],
+                lesson: 'Probability can NEVER exceed 1 (1.25 > 1 is impossible)!'
+            },
+            {
+                visual: 'comp',
+                title: 'PROBABILITY RANGE TRAP',
+                sub: '0 ≤ P(E) ≤ 1 ALWAYS!',
+                ask: 'Which value CANNOT be the probability of an event?',
+                answer: '−0.4',
+                options: ['−0.4', '0.4', '1'],
+                lesson: 'Probability can NEVER be negative (−0.4 < 0 is impossible)!'
+            }
+        ];
+
+        let lastBlasterIdx = -1;
+        let lastCompIdx = -1;
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            lastBlasterIdx = -1;
+            lastCompIdx = -1;
+            particles = [];
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            roundActive = true;
+            revealBadge = false;
+
+            const isComp = wave % 3 === 0;
+            if (!isComp) {
+                let idx;
+                do { idx = Math.floor(Math.random() * BLASTER_BANK.length); } while (idx === lastBlasterIdx);
+                lastBlasterIdx = idx;
+                mission = { mode: 'blaster', ...BLASTER_BANK[idx] };
+                document.getElementById('mode-pill').textContent = "🎲 PROBABILITY BLASTER";
+            } else {
+                let idx;
+                do { idx = Math.floor(Math.random() * COMP_BANK.length); } while (idx === lastCompIdx);
+                lastCompIdx = idx;
+                mission = { mode: 'comp', ...COMP_BANK[idx] };
+                document.getElementById('mode-pill').textContent = "🔄 COMPLEMENT & BOUNDS";
+            }
+
+            maxRoundTime = Math.max(8, 14 - wave * 0.25);
+            roundTime = maxRoundTime;
+            document.getElementById('rule-hint').textContent = mission.ask;
+
+            const box = document.getElementById('opt-controls');
+            box.innerHTML = '';
+            mission.options.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'prob-btn';
+                btn.innerHTML = `${opt}<span>Key ${i + 1}</span>`;
+                btn.onclick = () => submitAnswer(opt);
+                box.appendChild(btn);
+            });
+
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function submitAnswer(choice) {
+            if (!isPlaying || !roundActive || !mission) return;
+            roundActive = false;
+            revealBadge = true;
+
+            const hit = choice === mission.answer;
+            if (hit) {
+                const timeBonus = Math.round((roundTime / maxRoundTime) * 65);
+                const pts = (100 + timeBonus) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(275, 175, "#4caf50", 30);
+                spawnParticles(275, 175, "#ffd54f", 18);
+                showToast(`✓ ${mission.lesson} (+${pts})`, "#4caf50");
+                setTimeout(() => { if (isPlaying) loadWave(); }, 1300);
+            } else {
+                lives--;
+                combo = 1;
+                updateHUD();
+                triggerShake();
+                spawnParticles(275, 175, "#f44336", 24);
+                showToast(`✗ ${mission.lesson}`, "#f44336");
+
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m14_1_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    }, 1050);
+                } else {
+                    setTimeout(() => { if (isPlaying) loadWave(); }, 1700);
+                }
+            }
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (roundActive) spinPhase += dt * 2.2;
+
+            if (isPlaying && roundActive) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+                if (roundTime <= 0) {
+                    submitAnswer('__TIMEOUT__');
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function drawVisualSample() {
+            const cx = 275, cy = 180;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            if (mission.visual === 'die') {
+                const s = 96;
+                ctx.fillStyle = "#1a2536";
+                ctx.strokeStyle = "#ffd54f";
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.roundRect(cx - s / 2, cy - s / 2, s, s, 18);
+                ctx.fill();
+                ctx.stroke();
+
+                // Die pips for mission.face (1..6)
+                const pipMap = {
+                    1: [[0, 0]],
+                    2: [[-22, -22], [22, 22]],
+                    3: [[-24, -24], [0, 0], [24, 24]],
+                    4: [[-22, -22], [22, -22], [-22, 22], [22, 22]],
+                    5: [[-22, -22], [22, -22], [0, 0], [-22, 22], [22, 22]],
+                    6: [[-22, -24], [22, -24], [-22, 0], [22, 0], [-22, 24], [22, 24]]
+                };
+                ctx.fillStyle = "#ffffff";
+                (pipMap[mission.face] || pipMap[1]).forEach(([dx, dy]) => {
+                    ctx.beginPath();
+                    ctx.arc(cx + dx, cy + dy, 7, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+
+                ctx.fillStyle = "#90caf9";
+                ctx.font = "bold 12px monospace";
+                ctx.fillText("SAMPLE SPACE: {1, 2, 3, 4, 5, 6}", cx, cy + 72);
+            } else if (mission.visual === 'bag') {
+                // Draw colored balls in a neat visual tray
+                const items = [];
+                for (let i = 0; i < mission.red; i++) items.push("#ef5350");
+                for (let i = 0; i < mission.blue; i++) items.push("#42a5f5");
+                for (let i = 0; i < mission.green; i++) items.push("#66bb6a");
+
+                ctx.strokeStyle = "rgba(255,255,255,0.22)";
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(cx - 122, cy - 54, 244, 108, 16);
+                ctx.stroke();
+
+                items.forEach((col, idx) => {
+                    const row = Math.floor(idx / 5);
+                    const colIdx = idx % 5;
+                    const bx = cx - 88 + colIdx * 44;
+                    const by = cy - 22 + row * 44;
+                    ctx.fillStyle = col;
+                    ctx.beginPath();
+                    ctx.arc(bx, by, 16, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = "#ffffff";
+                    ctx.lineWidth = 1.8;
+                    ctx.stroke();
+                });
+
+                ctx.fillStyle = "#cfd8dc";
+                ctx.font = "bold 12px monospace";
+                ctx.fillText(`🔴 ${mission.red}   🔵 ${mission.blue}   🟢 ${mission.green}   (Total = 10)`, cx, cy + 74);
+            } else if (mission.visual === 'card') {
+                const isRedSuit = mission.suit === '♥' || mission.suit === '♦';
+                const col = isRedSuit ? "#ef5350" : "#e0e0e0";
+
+                ctx.fillStyle = "#182232";
+                ctx.strokeStyle = "#ffd54f";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.roundRect(cx - 56, cy - 74, 112, 148, 14);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = col;
+                ctx.font = "900 28px monospace";
+                ctx.fillText(mission.rank, cx - 32, cy - 42);
+                ctx.font = "44px sans-serif";
+                ctx.fillText(mission.suit, cx, cy + 8);
+            } else {
+                // Complement & Bounds Wheel
+                const r = 74;
+                ctx.fillStyle = "rgba(76, 175, 80, 0.25)";
+                ctx.strokeStyle = "#66bb6a";
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = "#ffd54f";
+                ctx.font = "900 22px monospace";
+                ctx.fillText("P + P̄ = 1", cx, cy - 8);
+                ctx.fillStyle = "#a5d6a7";
+                ctx.font = "bold 13px monospace";
+                ctx.fillText("0 ≤ P(E) ≤ 1", cx, cy + 20);
+            }
+        }
+
+        function drawInfoCard() {
+            const x = 468, y = 74, w = 294, h = 196;
+            ctx.fillStyle = "#162030";
+            ctx.strokeStyle = "#ffd54f";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#90caf9";
+            ctx.font = "bold 12px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText(mission.mode === 'blaster' ? "🎲 CLASSICAL PROBABILITY" : "🔄 COMPLEMENT & BOUNDS", x + w / 2, y + 34);
+
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "900 19px monospace";
+            ctx.fillText(mission.title, x + w / 2, y + 78);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 13px monospace";
+            ctx.fillText(mission.sub, x + w / 2, y + 118);
+
+            ctx.fillStyle = revealBadge ? "#66bb6a" : "#a5d6a7";
+            ctx.font = "900 15px monospace";
+            ctx.fillText(revealBadge ? `P = ${mission.answer}` : "Find exact probability!", x + w / 2, y + 160);
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            ctx.strokeStyle = "rgba(255,255,255,0.04)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x += 36) { ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); }
+            for (let y = 0; y < canvas.height; y += 36) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+            ctx.stroke();
+
+            if (mission) {
+                drawVisualSample();
+                drawInfoCard();
+            }
+
+            // Particles (strictly guarded against negative radius)
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || !roundActive || !mission) return;
+            const idx = ['1', '2', '3'].indexOf(e.key);
+            if (idx !== -1 && mission.options[idx]) submitAnswer(mission.options[idx]);
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

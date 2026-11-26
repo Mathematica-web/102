@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Supply Drop - Minigame 7.2</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .drop-banner {
+            background: #121a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .mission-order {
+            font-family: monospace;
+            font-size: 0.96em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .drop-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 335px;
+            background: #091017;
+            overflow: hidden;
+            cursor: crosshair;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.9em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .drop-controls {
+            background: #121a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .grid-status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #cfd8dc;
+            font-size: 0.94em;
+            font-weight: 700;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .coord-pill {
+            background: #1a2535;
+            border: 1px solid #ffd54f;
+            color: #ffd54f;
+            padding: 5px 12px;
+            border-radius: 12px;
+            font-family: monospace;
+            font-weight: 900;
+        }
+        .ratio-choices-row {
+            display: none;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .ratio-btn {
+            flex: 1;
+            min-width: 125px;
+            padding: 13px 8px;
+            border: 2px solid var(--border-main);
+            border-radius: 12px;
+            background: #1a2535;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.25em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0b1017;
+            line-height: 1.2;
+        }
+        .ratio-btn:hover { background: var(--btn-main); }
+        .ratio-btn:active { transform: translateY(3px); box-shadow: none; }
+        .ratio-btn span {
+            display: block;
+            font-family: inherit;
+            font-size: 0.58em;
+            font-weight: 600;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+        @media (max-width: 600px) {
+            .ratio-btn { min-width: 90px; font-size: 1.05em; padding: 10px 6px; }
+            .mission-order { font-size: 0.84em; }
+            .grid-status-row { font-size: 0.85em; }
+        }
+    </style>
+</head>
+<body class="theme-ch7">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter7.html" class="nav-btn">⬅️ Chapter 7</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">🪂 Supply Drop</h1>
+    <p class="subtitle" style="text-align: center;">Master the <strong>Section Formula</strong> &amp; <strong>Midpoint Formula</strong> by calling in precision parachute drops between allied bases!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 620px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">SUPPLY DROP</div>
+            <p style="font-size: 1.04em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Allied bases <strong>A</strong> and <strong>B</strong> need supply crates at exact coordinates! Three NCERT missions rotate:<br><br>
+                • <strong>🪂 RATIO DROP:</strong> Tap the exact grid point <strong>P(x, y)</strong> dividing <strong>AB</strong> in ratio <strong>m₁ : m₂</strong> (remember: <strong>1 : 2</strong> is closer to <strong>A</strong>!).<br>
+                • <strong>📡 RATIO RADAR:</strong> A crate landed on <strong>AB</strong> (or on the X-Axis!) — identify its exact ratio <strong>m₁ : m₂</strong>.<br>
+                • <strong>🛰️ MISSING BASE:</strong> Given Base <strong>A</strong> and Midpoint <strong>M</strong>, tap where hidden Base <strong>B</strong> is located!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ DEPLOY CHOPPER</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">DROP ZONE LOST</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Drops Completed: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REDEPLOY</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Drop: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="drop-banner">
+            <span class="mode-pill" id="mode-pill">🪂 RATIO DROP</span>
+            <span class="mission-order" id="mission-order">Drop at Midpoint (1 : 1)</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="drop-arena">
+            <canvas id="game-canvas" width="800" height="350"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="drop-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+
+            <!-- Grid Tap Mode Status -->
+            <div class="grid-status-row" id="grid-controls">
+                <span id="grid-hint">Tap the exact drop coordinate (x, y) on the corridor!</span>
+                <span class="coord-pill" id="hover-pill">Crosshair: (0, 0)</span>
+            </div>
+
+            <!-- Ratio Radar Choice Buttons -->
+            <div class="ratio-choices-row" id="ratio-controls"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const CX = canvas.width / 2;
+        const CY = canvas.height / 2;
+        const UNIT = 34; // Clean visible integer grid: X in [-7, 7], Y in [-4, 4]
+        const MAX_X = 7;
+        const MAX_Y = 4;
+
+        let isPlaying = false;
+        let roundActive = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let mission = null;
+        let hoverPt = null;
+        let crateAnim = null; // { targetX, targetY, startY, y, landed, hit }
+        let revealSegments = false;
+        let roundTime = 18;
+        let maxRoundTime = 18;
+        let lastTime = 0;
+        let animId = null;
+        let particles = [];
+        let toastTimer = null;
+
+        let highScore = parseInt(localStorage.getItem('math102_m7_2_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function getX(mx) { return CX + mx * UNIT; }
+        function getY(my) { return CY - my * UNIT; }
+        function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+        function fmtNum(n) { return n < 0 ? `−${Math.abs(n)}` : `${n}`; }
+        function fmtPt(p) { return `(${fmtNum(p.x)}, ${fmtNum(p.y)})`; }
+
+        // Mode 1: Parachute Drop — guaranteed exact integer P(x, y) dividing AB in m1 : m2
+        function generateDropMission(waveNum) {
+            const ratios = waveNum === 1
+                ? [[1, 1]]
+                : (waveNum === 2
+                    ? [[1, 2], [2, 1]]
+                    : [[1, 1], [1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2]]);
+
+            for (let tries = 0; tries < 90; tries++) {
+                const [m1, m2] = ratios[Math.floor(Math.random() * ratios.length)];
+                const S = m1 + m2;
+                const sx = randInt(-3, 3);
+                const sy = randInt(-2, 2);
+                if (sx === 0 && sy === 0) continue;
+
+                const dx = S * sx;
+                const dy = S * sy;
+                if (Math.hypot(dx, dy) < 4) continue;
+                if (Math.abs(dx) > MAX_X * 2 || Math.abs(dy) > MAX_Y * 2) continue;
+
+                const minX1 = Math.max(-MAX_X, -MAX_X - dx);
+                const maxX1 = Math.min(MAX_X, MAX_X - dx);
+                const minY1 = Math.max(-MAX_Y, -MAX_Y - dy);
+                const maxY1 = Math.min(MAX_Y, MAX_Y - dy);
+                if (minX1 > maxX1 || minY1 > maxY1) continue;
+
+                const x1 = randInt(minX1, maxX1);
+                const y1 = randInt(minY1, maxY1);
+                const A = { x: x1, y: y1 };
+                const B = { x: x1 + dx, y: y1 + dy };
+                const P = { x: x1 + m1 * sx, y: y1 + m1 * sy };
+                const Pswap = { x: x1 + m2 * sx, y: y1 + m2 * sy };
+
+                const label = (m1 === 1 && m2 === 1) ? "MIDPOINT (1 : 1)" : `RATIO ${m1} : ${m2}`;
+                const lesson = (m1 === 1 && m2 === 1)
+                    ? `Midpoint = ((${A.x}+${B.x})/2, (${A.y}+${B.y})/2) = ${fmtPt(P)}!`
+                    : `Ratio ${m1}:${m2} from A to B lands at P${fmtPt(P)}!`;
+
+                return {
+                    mode: 'drop',
+                    A, B, P, Pswap, m1, m2, S, sx, sy,
+                    label, lesson
+                };
+            }
+            return {
+                mode: 'drop',
+                A: { x: -4, y: -2 }, B: { x: 2, y: 4 }, P: { x: -2, y: 0 }, Pswap: { x: 0, y: 2 },
+                m1: 1, m2: 2, S: 3, sx: 2, sy: 2,
+                label: "RATIO 1 : 2",
+                lesson: "Ratio 1:2 from A to B lands at P(−2, 0)!"
+            };
+        }
+
+        // Mode 2: Ratio Radar — find m1 : m2 (includes classic X-axis division!)
+        function generateRatioMission() {
+            const xAxisCase = Math.random() < 0.45;
+
+            if (xAxisCase) {
+                // Classic NCERT Ex 7.2 Q5: X-axis (y = 0) divides AB in ratio |y1| : |y2|!
+                const pairs = [[1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2], [1, 1]];
+                for (let tries = 0; tries < 60; tries++) {
+                    const [m1, m2] = pairs[Math.floor(Math.random() * pairs.length)];
+                    const S = m1 + m2;
+                    const y1 = m1; // Above X-axis (or flip sign!)
+                    const y2 = -m2;
+                    const flip = Math.random() < 0.5 ? 1 : -1;
+                    const ay = y1 * flip;
+                    const by = y2 * flip;
+
+                    const sx = [1, 2, -1, -2][Math.floor(Math.random() * 4)];
+                    const px = randInt(-2, 2);
+                    const ax = px - m1 * sx;
+                    const bx = px + m2 * sx;
+                    if (Math.abs(ax) > MAX_X || Math.abs(bx) > MAX_X) continue;
+
+                    const A = { x: ax, y: ay };
+                    const B = { x: bx, y: by };
+                    const P = { x: px, y: 0 };
+                    const correct = `${m1} : ${m2}`;
+                    const options = buildRatioOptions(m1, m2);
+
+                    return {
+                        mode: 'ratio',
+                        isXAxis: true,
+                        A, B, P, m1, m2, S,
+                        correct, options,
+                        lesson: `On X-Axis (y = 0), ratio = |y₁| : |y₂| = ${m1} : ${m2}!`
+                    };
+                }
+            }
+
+            const base = generateDropMission(4);
+            const correct = `${base.m1} : ${base.m2}`;
+            const options = buildRatioOptions(base.m1, base.m2);
+            return {
+                mode: 'ratio',
+                isXAxis: false,
+                A: base.A, B: base.B, P: base.P,
+                m1: base.m1, m2: base.m2, S: base.S,
+                correct, options,
+                lesson: `P${fmtPt(base.P)} splits AB into ${base.m1} part(s) from A & ${base.m2} from B → ${correct}!`
+            };
+        }
+
+        function buildRatioOptions(m1, m2) {
+            const correct = `${m1} : ${m2}`;
+            const set = new Set([correct]);
+            if (m1 !== m2) set.add(`${m2} : ${m1}`); // Classic swap distractor!
+            const pool = ["1 : 1", "1 : 2", "2 : 1", "1 : 3", "3 : 1", "2 : 3", "3 : 2"];
+            for (const cand of pool) {
+                if (set.size < 3) set.add(cand);
+            }
+            const arr = Array.from(set);
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        // Mode 3: Missing Base Rescue — given A and Midpoint M, locate hidden Base B!
+        function generateMissingBaseMission() {
+            for (let tries = 0; tries < 60; tries++) {
+                const mx = randInt(-2, 2);
+                const my = randInt(-1, 1);
+                const dx = randInt(-4, 4);
+                const dy = randInt(-3, 3);
+                if (Math.hypot(dx, dy) < 2.2) continue;
+
+                const A = { x: mx - dx, y: my - dy };
+                const B = { x: mx + dx, y: my + dy };
+                if (Math.abs(A.x) > MAX_X || Math.abs(B.x) > MAX_X) continue;
+                if (Math.abs(A.y) > MAX_Y || Math.abs(B.y) > MAX_Y) continue;
+
+                return {
+                    mode: 'rescue',
+                    A, M: { x: mx, y: my }, B,
+                    foundB: false,
+                    lesson: `M is midpoint → B = (2×${mx} − ${A.x}, 2×${my} − ${A.y}) = ${fmtPt(B)}!`
+                };
+            }
+            return {
+                mode: 'rescue',
+                A: { x: -3, y: -2 }, M: { x: 0, y: 1 }, B: { x: 3, y: 4 },
+                foundB: false,
+                lesson: "M is midpoint → B = (3, 4)!"
+            };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            particles = [];
+            crateAnim = null;
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            roundActive = true;
+            hoverPt = null;
+            crateAnim = null;
+            revealSegments = false;
+
+            if (wave % 4 === 0) mission = generateMissingBaseMission();
+            else if (wave % 3 === 0) mission = generateRatioMission();
+            else mission = generateDropMission(wave);
+
+            const gridBox = document.getElementById('grid-controls');
+            const ratioBox = document.getElementById('ratio-controls');
+
+            if (mission.mode === 'drop') {
+                maxRoundTime = Math.max(12, 20 - wave * 0.45);
+                document.getElementById('mode-pill').textContent = "🪂 RATIO DROP";
+                document.getElementById('mission-order').textContent = `A${fmtPt(mission.A)} → B${fmtPt(mission.B)}  |  Drop at ${mission.label}`;
+                document.getElementById('grid-hint').textContent = `Tap the exact (x, y) point dividing AB in ${mission.label} (from A to B)!`;
+                gridBox.style.display = 'flex';
+                ratioBox.style.display = 'none';
+            } else if (mission.mode === 'ratio') {
+                maxRoundTime = Math.max(9, 15 - wave * 0.35);
+                document.getElementById('mode-pill').textContent = mission.isXAxis ? "📡 X-AXIS RATIO" : "📡 RATIO RADAR";
+                document.getElementById('mission-order').textContent = mission.isXAxis
+                    ? `In what ratio does the X-Axis divide A${fmtPt(mission.A)} to B${fmtPt(mission.B)}?`
+                    : `In what ratio does P${fmtPt(mission.P)} divide A${fmtPt(mission.A)} to B${fmtPt(mission.B)}?`;
+                gridBox.style.display = 'none';
+                ratioBox.style.display = 'flex';
+                ratioBox.innerHTML = '';
+
+                mission.options.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'ratio-btn';
+                    btn.innerHTML = `${opt}<span>Key ${idx + 1}</span>`;
+                    btn.onclick = () => pickRatio(opt);
+                    ratioBox.appendChild(btn);
+                });
+            } else {
+                maxRoundTime = Math.max(12, 19 - wave * 0.4);
+                document.getElementById('mode-pill').textContent = "🛰️ MISSING BASE RESCUE";
+                document.getElementById('mission-order').textContent = `Base A${fmtPt(mission.A)}, Midpoint M${fmtPt(mission.M)} → Locate Base B!`;
+                document.getElementById('grid-hint').textContent = "Tap the exact grid point where hidden Base B must sit!";
+                gridBox.style.display = 'flex';
+                ratioBox.style.display = 'none';
+            }
+
+            roundTime = maxRoundTime;
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function resolveRound(isCorrect, burstX, burstY, msg) {
+            roundActive = false;
+            revealSegments = true;
+            if (isCorrect) {
+                const timeBonus = Math.round((roundTime / maxRoundTime) * 70);
+                const pts = (100 + timeBonus) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(burstX, burstY, "#4caf50", 28);
+                spawnParticles(burstX, burstY, "#ffd54f", 18);
+                showToast(`✓ ${msg} (+${pts})`, "#4caf50");
+                setTimeout(() => { if (isPlaying) loadWave(); }, 1350);
+            } else {
+                lives--;
+                combo = 1;
+                updateHUD();
+                triggerShake();
+                spawnParticles(burstX, burstY, "#f44336", 22);
+                showToast(`✗ ${msg}`, "#f44336");
+
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m7_2_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    }, 1050);
+                } else {
+                    setTimeout(() => { if (isPlaying) loadWave(); }, 1700);
+                }
+            }
+        }
+
+        function dropAtPoint(pt) {
+            if (!isPlaying || !roundActive || !mission) return;
+
+            if (mission.mode === 'drop') {
+                const hit = pt.x === mission.P.x && pt.y === mission.P.y;
+                const px = getX(pt.x), py = getY(pt.y);
+                crateAnim = { x: px, y: Math.max(15, py - 85), targetY: py, hit };
+
+                let msg = mission.lesson;
+                if (!hit) {
+                    if (mission.m1 !== mission.m2 && pt.x === mission.Pswap.x && pt.y === mission.Pswap.y) {
+                        msg = `Swapped ratio! ${mission.m1}:${mission.m2} is ${mission.m1} part from A & ${mission.m2} from B → P${fmtPt(mission.P)}!`;
+                    } else {
+                        msg = `Missed at ${fmtPt(pt)}! ${mission.lesson}`;
+                    }
+                }
+                resolveRound(hit, px, py, msg);
+            } else if (mission.mode === 'rescue') {
+                const hit = pt.x === mission.B.x && pt.y === mission.B.y;
+                mission.foundB = true;
+                const px = getX(pt.x), py = getY(pt.y);
+                crateAnim = { x: px, y: Math.max(15, py - 85), targetY: py, hit };
+                resolveRound(hit, px, py, hit ? mission.lesson : `Not ${fmtPt(pt)}! ${mission.lesson}`);
+            }
+        }
+
+        function pickRatio(choice) {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'ratio') return;
+            const hit = choice === mission.correct;
+            resolveRound(
+                hit,
+                getX(mission.P.x),
+                getY(mission.P.y),
+                hit ? mission.lesson : `Not ${choice}! ${mission.lesson}`
+            );
+        }
+
+        function getNearestGridPoint(e) {
+            const rect = canvas.getBoundingClientRect();
+            const px = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const py = (e.clientY - rect.top) * (canvas.height / rect.height);
+            const gx = Math.round((px - CX) / UNIT);
+            const gy = Math.round((CY - py) / UNIT);
+            if (gx < -MAX_X || gx > MAX_X || gy < -MAX_Y || gy > MAX_Y) return null;
+            if (Math.hypot(px - getX(gx), py - getY(gy)) > 24) return null;
+            return { x: gx, y: gy };
+        }
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!isPlaying || !roundActive || !mission || mission.mode === 'ratio') {
+                hoverPt = null;
+                return;
+            }
+            hoverPt = getNearestGridPoint(e);
+            if (hoverPt) {
+                document.getElementById('hover-pill').textContent = `Crosshair: ${fmtPt(hoverPt)}`;
+            }
+        });
+
+        canvas.addEventListener('pointerleave', () => { hoverPt = null; });
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (!isPlaying || !roundActive || !mission || mission.mode === 'ratio') return;
+            const pt = getNearestGridPoint(e);
+            if (pt) dropAtPoint(pt);
+        });
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (crateAnim && crateAnim.y < crateAnim.targetY) {
+                crateAnim.y = Math.min(crateAnim.targetY, crateAnim.y + dt * 260);
+            }
+
+            if (isPlaying && roundActive) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+                if (roundTime <= 0) {
+                    if (mission.mode === 'rescue') mission.foundB = true;
+                    resolveRound(false, CX, CY, `⏱️ Time's up! ${mission.lesson}`);
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0 || (crateAnim && crateAnim.y < crateAnim.targetY)) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function drawBase(pt, col, name) {
+            const px = getX(pt.x), py = getY(pt.y);
+            ctx.fillStyle = col;
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = col;
+            ctx.beginPath();
+            ctx.arc(px, py, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2.4;
+            ctx.stroke();
+
+            const dy = pt.y >= 3 ? 22 : -17;
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "900 13px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(`${name}${fmtPt(pt)}`, px, py + dy);
+        }
+
+        function drawParachuteCrate(x, y, hit) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // Parachute canopy while descending
+            if (crateAnim && crateAnim.y < crateAnim.targetY - 2) {
+                ctx.fillStyle = hit ? "#4caf50" : "#ef5350";
+                ctx.beginPath();
+                ctx.arc(0, -24, 16, Math.PI, 0);
+                ctx.fill();
+                ctx.strokeStyle = "#cfd8dc";
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(-14, -24); ctx.lineTo(-7, -8);
+                ctx.moveTo(14, -24); ctx.lineTo(7, -8);
+                ctx.stroke();
+            }
+
+            // Supply Crate Box
+            ctx.fillStyle = hit ? "#4caf50" : "#ef5350";
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.roundRect(-10, -10, 20, 20, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "900 12px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(hit ? "✓" : "✕", 0, 1);
+
+            ctx.restore();
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Grid lines
+            ctx.strokeStyle = "rgba(255,255,255,0.07)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = -11; x <= 11; x++) {
+                ctx.moveTo(getX(x), 0); ctx.lineTo(getX(x), canvas.height);
+            }
+            for (let y = -5; y <= 5; y++) {
+                ctx.moveTo(0, getY(y)); ctx.lineTo(canvas.width, getY(y));
+            }
+            ctx.stroke();
+
+            // Axes
+            ctx.strokeStyle = (mission && mission.isXAxis) ? "#ffd54f" : "rgba(255,255,255,0.45)";
+            ctx.lineWidth = (mission && mission.isXAxis) ? 3 : 2;
+            ctx.beginPath();
+            ctx.moveTo(0, CY); ctx.lineTo(canvas.width, CY);
+            ctx.stroke();
+
+            ctx.strokeStyle = "rgba(255,255,255,0.45)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(CX, 0); ctx.lineTo(CX, canvas.height);
+            ctx.stroke();
+
+            // Axis labels
+            ctx.fillStyle = "rgba(255,255,255,0.48)";
+            ctx.font = "11px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            for (let x = -MAX_X; x <= MAX_X; x++) {
+                if (x !== 0) ctx.fillText(x, getX(x), CY + 15);
+            }
+            ctx.textAlign = "right";
+            for (let y = -MAX_Y; y <= MAX_Y; y++) {
+                if (y !== 0) ctx.fillText(y, CX - 6, getY(y) + 4);
+            }
+
+            // Faint tappable grid dots on interactive grid waves
+            if (mission && mission.mode !== 'ratio') {
+                ctx.fillStyle = "rgba(255,255,255,0.2)";
+                for (let x = -MAX_X; x <= MAX_X; x++) {
+                    for (let y = -MAX_Y; y <= MAX_Y; y++) {
+                        ctx.beginPath();
+                        ctx.arc(getX(x), getY(y), 2.3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+
+            if (mission) {
+                if (mission.mode === 'drop' || mission.mode === 'ratio') {
+                    const ax = getX(mission.A.x), ay = getY(mission.A.y);
+                    const bx = getX(mission.B.x), by = getY(mission.B.y);
+                    const px = getX(mission.P.x), py = getY(mission.P.y);
+
+                    if (revealSegments) {
+                        // Visual proof: draw AP in cyan (m1 parts) & PB in gold (m2 parts)!
+                        ctx.strokeStyle = "#29b6f6";
+                        ctx.lineWidth = 5;
+                        ctx.beginPath();
+                        ctx.moveTo(ax, ay); ctx.lineTo(px, py);
+                        ctx.stroke();
+
+                        ctx.strokeStyle = "#ffd54f";
+                        ctx.lineWidth = 5;
+                        ctx.beginPath();
+                        ctx.moveTo(px, py); ctx.lineTo(bx, by);
+                        ctx.stroke();
+
+                        // Equal division tick marks along AB
+                        ctx.fillStyle = "#ffffff";
+                        for (let k = 1; k < mission.S; k++) {
+                            const tx = ax + ((bx - ax) * k) / mission.S;
+                            const ty = ay + ((by - ay) * k) / mission.S;
+                            ctx.beginPath();
+                            ctx.arc(tx, ty, 3.5, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+
+                        // Ratio tags on AP and PB
+                        ctx.fillStyle = "#81d4fa";
+                        ctx.font = "900 14px monospace";
+                        ctx.textAlign = "center";
+                        ctx.fillText(`m₁=${mission.m1}`, (ax + px) / 2, (ay + py) / 2 - 12);
+                        ctx.fillStyle = "#ffe082";
+                        ctx.fillText(`m₂=${mission.m2}`, (px + bx) / 2, (py + by) / 2 - 12);
+                    } else {
+                        // Dashed flight corridor between A and B
+                        ctx.strokeStyle = "rgba(144, 202, 249, 0.55)";
+                        ctx.lineWidth = 3;
+                        ctx.setLineDash([7, 6]);
+                        ctx.beginPath();
+                        ctx.moveTo(ax, ay); ctx.lineTo(bx, by);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
+
+                    drawBase(mission.A, "#29b6f6", "A");
+                    drawBase(mission.B, "#ab47bc", "B");
+
+                    if (mission.mode === 'ratio' || revealSegments) {
+                        drawBase(mission.P, "#ffd54f", "P");
+                    }
+                } else {
+                    // MISSING BASE RESCUE MODE
+                    const ax = getX(mission.A.x), ay = getY(mission.A.y);
+                    const mx = getX(mission.M.x), my = getY(mission.M.y);
+                    const bx = getX(mission.B.x), by = getY(mission.B.y);
+
+                    ctx.strokeStyle = "#29b6f6";
+                    ctx.lineWidth = 3.5;
+                    ctx.beginPath();
+                    ctx.moveTo(ax, ay); ctx.lineTo(mx, my);
+                    ctx.stroke();
+
+                    if (mission.foundB) {
+                        ctx.strokeStyle = "#66bb6a";
+                        ctx.lineWidth = 3.5;
+                        ctx.beginPath();
+                        ctx.moveTo(mx, my); ctx.lineTo(bx, by);
+                        ctx.stroke();
+                        drawBase(mission.B, "#66bb6a", "B");
+                    }
+
+                    drawBase(mission.A, "#29b6f6", "A");
+                    drawBase(mission.M, "#ffd54f", "M");
+                }
+
+                // Hover Drop Crosshair
+                if (hoverPt && roundActive && mission.mode !== 'ratio') {
+                    const hx = getX(hoverPt.x), hy = getY(hoverPt.y);
+                    ctx.strokeStyle = "#ffd54f";
+                    ctx.lineWidth = 2.2;
+                    ctx.beginPath();
+                    ctx.arc(hx, hy, 13, 0, Math.PI * 2);
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#ffd54f";
+                    ctx.font = "bold 12px monospace";
+                    ctx.textAlign = "center";
+                    ctx.fillText(fmtPt(hoverPt), hx, hy - 18);
+                }
+
+                // Parachute Crate Animation
+                if (crateAnim) {
+                    drawParachuteCrate(crateAnim.x, crateAnim.y, crateAnim.hit);
+                }
+            }
+
+            // Particles (strictly guarded against negative radius)
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'ratio') return;
+            if (e.key === '1' && mission.options[0]) pickRatio(mission.options[0]);
+            else if (e.key === '2' && mission.options[1]) pickRatio(mission.options[1]);
+            else if (e.key === '3' && mission.options[2]) pickRatio(mission.options[2]);
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

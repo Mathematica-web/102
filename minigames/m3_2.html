@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sub-Swap Vault - Minigame 3.2</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .stage-banner {
+            background: #141b26;
+            color: #fff;
+            padding: 10px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .stage-steps {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .step-pill {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.82em;
+            font-weight: 800;
+            background: #232f40;
+            color: #90a4ae;
+            border: 1px solid #37474f;
+        }
+        .step-pill.active {
+            background: var(--btn-main);
+            color: #fff;
+            border-color: #fff;
+        }
+        .step-pill.done {
+            background: #2e7d32;
+            color: #fff;
+            border-color: #81c784;
+        }
+        .stage-prompt {
+            font-size: 0.94em;
+            font-weight: 800;
+            color: #ffd54f;
+        }
+        .vault-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 260px;
+            background: #0b1017;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.92em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .vault-controls {
+            background: #141b26;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .isolate-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .iso-btn {
+            flex: 1;
+            min-width: 155px;
+            padding: 14px 10px;
+            border: 2px solid var(--border-main);
+            border-radius: 12px;
+            background: #1f2b3d;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.2em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0d131c;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .iso-btn:hover { background: var(--btn-main); }
+        .iso-btn:active { transform: translateY(3px); box-shadow: none; }
+
+        .keypad-panel {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .keypad-readout {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0d131c;
+            border: 2px solid var(--border-main);
+            border-radius: 12px;
+            padding: 8px 16px;
+            font-family: monospace;
+            font-size: 1.4em;
+            font-weight: 900;
+            color: #ffd54f;
+        }
+        .keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+        .kp-btn {
+            padding: 11px 4px;
+            border: none;
+            border-radius: 10px;
+            background: #263238;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.15em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #111;
+        }
+        .kp-btn:active { transform: translateY(3px); box-shadow: none; }
+        .kp-btn.neg { background: #455a64; }
+        .kp-btn.clr { background: #c62828; }
+        .kp-btn.submit {
+            grid-column: span 2;
+            background: var(--btn-main);
+            box-shadow: 0 3px 0 var(--btn-hover);
+            font-family: inherit;
+            font-size: 1em;
+        }
+        @media (max-width: 600px) {
+            .iso-btn { min-width: 100%; font-size: 1.05em; padding: 11px 8px; }
+            .keypad-grid { grid-template-columns: repeat(5, 1fr); }
+            .kp-btn.submit { grid-column: span 3; }
+            .keypad-readout { font-size: 1.15em; }
+        }
+    </style>
+</head>
+<body class="theme-ch3">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter3.html" class="nav-btn">⬅️ Chapter 3</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">🔐 Sub-Swap Vault</h1>
+    <p class="subtitle" style="text-align: center;">Isolate one variable, substitute it into Equation 2, and crack <strong>(x, y)</strong> before the vault alarm trips!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 620px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">SUB-SWAP VAULT</div>
+            <p style="font-size: 1.05em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Every vault hides a pair of linear equations. Crack all 3 security rings using the <strong>Substitution Method</strong>:<br><br>
+                • <strong>RING 1 — ISOLATE:</strong> Express <em>x</em> in terms of <em>y</em> (or <em>y</em> in terms of <em>x</em>) from Eq. 1.<br>
+                • <strong>RING 2 — SUBSTITUTE:</strong> Inject that expression into Eq. 2 and solve for the first variable.<br>
+                • <strong>RING 3 — BACK-SUB:</strong> Plug it back in to unlock the second variable and blast open the vault!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ CRACK VAULT</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">ALARM TRIGGERED</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Vaults Cracked: <strong id="final-vaults">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 TRY AGAIN</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Vault: <span id="vault-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- STAGE BANNER -->
+        <div class="stage-banner">
+            <div class="stage-steps">
+                <span class="step-pill active" id="pill-1">1. Isolate</span>
+                <span class="step-pill" id="pill-2">2. Substitute</span>
+                <span class="step-pill" id="pill-3">3. Back-Sub</span>
+            </div>
+            <div class="stage-prompt" id="stage-prompt">Isolate variable from Eq. 1!</div>
+        </div>
+
+        <!-- CANVAS VAULT ARENA -->
+        <div class="vault-arena">
+            <canvas id="game-canvas" width="800" height="290"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="vault-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+
+            <!-- STAGE 1: ISOLATE CHOICES -->
+            <div class="isolate-row" id="isolate-controls"></div>
+
+            <!-- STAGES 2 & 3: VAULT KEYPAD -->
+            <div class="keypad-panel" id="keypad-controls">
+                <div class="keypad-readout">
+                    <span id="kp-label">Solve for y:</span>
+                    <span id="kp-input">_</span>
+                </div>
+                <div class="keypad-grid">
+                    <button class="kp-btn" onclick="kpTap('1')">1</button>
+                    <button class="kp-btn" onclick="kpTap('2')">2</button>
+                    <button class="kp-btn" onclick="kpTap('3')">3</button>
+                    <button class="kp-btn" onclick="kpTap('4')">4</button>
+                    <button class="kp-btn" onclick="kpTap('5')">5</button>
+                    <button class="kp-btn neg" onclick="kpToggleSign()">±</button>
+                    <button class="kp-btn clr" onclick="kpBackspace()">⌫</button>
+                    <button class="kp-btn" onclick="kpTap('6')">6</button>
+                    <button class="kp-btn" onclick="kpTap('7')">7</button>
+                    <button class="kp-btn" onclick="kpTap('8')">8</button>
+                    <button class="kp-btn" onclick="kpTap('9')">9</button>
+                    <button class="kp-btn" onclick="kpTap('0')">0</button>
+                    <button class="kp-btn submit" onclick="kpSubmit()">🔓 UNLOCK</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let isPlaying = false;
+        let vaultTransition = false;
+        let vaultNum = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+
+        let puzzle = null;
+        let stage = 1; // 1 = Isolate, 2 = Substitute & Solve 1st var, 3 = Back-Sub 2nd var
+        let inputStr = "";
+        let roundTime = 35;
+        let maxRoundTime = 35;
+        let lastTime = 0;
+        let animId = null;
+
+        // Visual FX state
+        let ringAngles = [0, 0, 0];
+        let chipFly = null; // Animated flying substitution chip
+        let particles = [];
+        let toastTimer = null;
+
+        let highScore = parseInt(localStorage.getItem('math102_m3_2_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function formatLinear(a, b, c) {
+            let s = "";
+            if (a === 1) s += "x";
+            else if (a === -1) s += "−x";
+            else s += `${a}x`;
+
+            const bSign = b > 0 ? " + " : " − ";
+            const bMag = Math.abs(b) === 1 ? "" : Math.abs(b);
+            s += `${bSign}${bMag}y = ${c < 0 ? "−" + Math.abs(c) : c}`;
+            return s;
+        }
+
+        function formatExpr(constVal, coeff, varName) {
+            // Formats constVal + coeff*varName cleanly
+            if (constVal === 0) {
+                if (coeff === 1) return varName;
+                if (coeff === -1) return `−${varName}`;
+                return `${coeff < 0 ? "−" + Math.abs(coeff) : coeff}${varName}`;
+            }
+            const cStr = constVal < 0 ? `−${Math.abs(constVal)}` : `${constVal}`;
+            const sign = coeff > 0 ? " + " : " − ";
+            const mag = Math.abs(coeff) === 1 ? "" : Math.abs(coeff);
+            return `${cStr}${sign}${mag}${varName}`;
+        }
+
+        function formatSubstitutedEq2(p) {
+            const expr = `(${p.isoExpr})`;
+            if (p.isoVar === 'x') {
+                const aStr = p.a2 === 1 ? "" : (p.a2 === -1 ? "−" : `${p.a2 < 0 ? "−" + Math.abs(p.a2) : p.a2}`);
+                const bSign = p.b2 > 0 ? " + " : " − ";
+                const bMag = Math.abs(p.b2) === 1 ? "" : Math.abs(p.b2);
+                const cStr = p.c2 < 0 ? `−${Math.abs(p.c2)}` : `${p.c2}`;
+                return `${aStr}${expr}${bSign}${bMag}y = ${cStr}`;
+            } else {
+                const aStr = p.a2 === 1 ? "x" : (p.a2 === -1 ? "−x" : `${p.a2 < 0 ? "−" + Math.abs(p.a2) : p.a2}x`);
+                const bSign = p.b2 > 0 ? " + " : " − ";
+                const bMag = Math.abs(p.b2) === 1 ? "" : Math.abs(p.b2);
+                const cStr = p.c2 < 0 ? `−${Math.abs(p.c2)}` : `${p.c2}`;
+                return `${aStr}${bSign}${bMag}${expr} = ${cStr}`;
+            }
+        }
+
+        function formatBackSubLine(p) {
+            const solvedVal = p.solveFirstVal < 0 ? `(−${Math.abs(p.solveFirstVal)})` : `(${p.solveFirstVal})`;
+            if (p.c1 === 0) {
+                const coefStr = p.isoOtherCoeff === 1 ? "" : (p.isoOtherCoeff === -1 ? "−" : `${p.isoOtherCoeff < 0 ? "−" + Math.abs(p.isoOtherCoeff) : p.isoOtherCoeff}`);
+                return `${p.isoVar} = ${coefStr}${solvedVal}`;
+            }
+            const cStr = p.c1 < 0 ? `−${Math.abs(p.c1)}` : `${p.c1}`;
+            const sign = p.isoOtherCoeff > 0 ? " + " : " − ";
+            const mag = Math.abs(p.isoOtherCoeff) === 1 ? "" : Math.abs(p.isoOtherCoeff);
+            return `${p.isoVar} = ${cStr}${sign}${mag}${solvedVal}`;
+        }
+
+        function generatePuzzle(num) {
+            const range = num <= 2 ? 4 : 5;
+            for (let attempt = 0; attempt < 80; attempt++) {
+                const x = randInt(-range, range);
+                const y = randInt(-range, range);
+                if (x === 0 && y === 0) continue;
+
+                const isoVar = Math.random() < 0.5 ? 'x' : 'y';
+                const otherVar = isoVar === 'x' ? 'y' : 'x';
+                const otherCoeffPool = num <= 2 ? [-2, -1, 1, 2] : [-3, -2, -1, 1, 2, 3];
+                const eq1Other = otherCoeffPool[Math.floor(Math.random() * otherCoeffPool.length)];
+
+                const a1 = isoVar === 'x' ? 1 : eq1Other;
+                const b1 = isoVar === 'y' ? 1 : eq1Other;
+                const c1 = a1 * x + b1 * y;
+                if (Math.abs(c1) > 14) continue;
+
+                // Eq 2 coefficients
+                const a2Pool = num <= 2 ? [1, 2, 3] : [-2, 1, 2, 3, 4];
+                const b2Pool = num <= 2 ? [-2, -1, 1, 2, 3] : [-3, -2, -1, 1, 2, 3];
+                const a2 = a2Pool[Math.floor(Math.random() * a2Pool.length)];
+                const b2 = b2Pool[Math.floor(Math.random() * b2Pool.length)];
+
+                const det = a1 * b2 - a2 * b1;
+                if (det === 0 || Math.abs(det) > 9) continue;
+
+                const c2 = a2 * x + b2 * y;
+                if (Math.abs(c2) > 22) continue;
+
+                const isoOtherCoeff = -eq1Other;
+                const isoExpr = formatExpr(c1, isoOtherCoeff, otherVar);
+                const correctLabel = `${isoVar} = ${isoExpr}`;
+
+                // Build 2 distinct NCERT sign-trap distractors
+                const choices = [{ text: correctLabel, isCorrect: true }];
+                const used = new Set([correctLabel]);
+
+                const trap1 = `${isoVar} = ${formatExpr(c1, eq1Other, otherVar)}`; // Forgot to flip sign!
+                if (!used.has(trap1)) { choices.push({ text: trap1, isCorrect: false }); used.add(trap1); }
+
+                const trap2 = c1 !== 0
+                    ? `${isoVar} = ${formatExpr(-c1, isoOtherCoeff, otherVar)}` // Flipped constant sign!
+                    : `${isoVar} = ${formatExpr(Math.abs(eq1Other), isoOtherCoeff, otherVar)}`;
+                if (!used.has(trap2)) { choices.push({ text: trap2, isCorrect: false }); used.add(trap2); }
+
+                if (choices.length < 3) {
+                    const trap3 = `${isoVar} = ${formatExpr(c1 + 2, isoOtherCoeff, otherVar)}`;
+                    choices.push({ text: trap3, isCorrect: false });
+                }
+
+                // Shuffle choices
+                for (let i = choices.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [choices[i], choices[j]] = [choices[j], choices[i]];
+                }
+
+                return {
+                    x, y,
+                    a1, b1, c1,
+                    a2, b2, c2,
+                    isoVar,
+                    otherVar,
+                    isoOtherCoeff,
+                    isoExpr,
+                    correctLabel,
+                    choices,
+                    solveFirstVar: otherVar,
+                    solveFirstVal: otherVar === 'y' ? y : x,
+                    solveSecondVar: isoVar,
+                    solveSecondVal: isoVar === 'x' ? x : y
+                };
+            }
+            // Safe fallback
+            return {
+                x: 3, y: 2, a1: 1, b1: 1, c1: 5, a2: 2, b2: -1, c2: 4,
+                isoVar: 'x', otherVar: 'y', isoOtherCoeff: -1, isoExpr: '5 − y',
+                correctLabel: 'x = 5 − y',
+                choices: [
+                    { text: 'x = 5 − y', isCorrect: true },
+                    { text: 'x = 5 + y', isCorrect: false },
+                    { text: 'x = −5 − y', isCorrect: false }
+                ],
+                solveFirstVar: 'y', solveFirstVal: 2, solveSecondVar: 'x', solveSecondVal: 3
+            };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            vaultNum = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            particles = [];
+            chipFly = null;
+            isPlaying = true;
+
+            loadVault();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadVault() {
+            vaultTransition = false;
+            puzzle = generatePuzzle(vaultNum);
+            stage = 1;
+            inputStr = "";
+            chipFly = null;
+            maxRoundTime = Math.max(22, 42 - vaultNum * 1.5);
+            roundTime = maxRoundTime;
+            renderStageUI();
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('vault-val').textContent = vaultNum;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function renderStageUI() {
+            for (let i = 1; i <= 3; i++) {
+                const pill = document.getElementById(`pill-${i}`);
+                pill.className = 'step-pill';
+                if (i < stage) pill.classList.add('done');
+                else if (i === stage) pill.classList.add('active');
+            }
+
+            const isoBox = document.getElementById('isolate-controls');
+            const kpBox = document.getElementById('keypad-controls');
+
+            if (stage === 1) {
+                document.getElementById('stage-prompt').textContent = `Step 1: Isolate ${puzzle.isoVar} from Eq. 1!`;
+                isoBox.style.display = 'flex';
+                kpBox.style.display = 'none';
+                isoBox.innerHTML = '';
+                puzzle.choices.forEach(ch => {
+                    const btn = document.createElement('button');
+                    btn.className = 'iso-btn';
+                    btn.textContent = ch.text;
+                    btn.onclick = () => pickIsolate(ch.isCorrect);
+                    isoBox.appendChild(btn);
+                });
+            } else if (stage === 2) {
+                document.getElementById('stage-prompt').textContent = `Step 2: Expand & solve for ${puzzle.solveFirstVar}!`;
+                isoBox.style.display = 'none';
+                kpBox.style.display = 'flex';
+                inputStr = "";
+                document.getElementById('kp-label').textContent = `Enter ${puzzle.solveFirstVar} =`;
+                document.getElementById('kp-input').textContent = "_";
+            } else {
+                document.getElementById('stage-prompt').textContent = `Step 3: Back-substitute to unlock ${puzzle.solveSecondVar}!`;
+                isoBox.style.display = 'none';
+                kpBox.style.display = 'flex';
+                inputStr = "";
+                document.getElementById('kp-label').textContent = `Enter ${puzzle.solveSecondVar} =`;
+                document.getElementById('kp-input').textContent = "_";
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function loseLife(msg) {
+            lives--;
+            combo = 1;
+            updateHUD();
+            triggerShake();
+            showToast(msg, "#f44336");
+
+            if (lives <= 0) {
+                isPlaying = false;
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('math102_m3_2_highscore', highScore);
+                    document.getElementById('high-score-disp').textContent = highScore;
+                }
+                document.getElementById('final-score').textContent = score;
+                document.getElementById('final-vaults').textContent = vaultNum - 1;
+                document.getElementById('game-over-screen').style.display = 'flex';
+            }
+        }
+
+        function pickIsolate(isCorrect) {
+            if (!isPlaying || vaultTransition || stage !== 1) return;
+
+            if (isCorrect) {
+                score += 50 * combo;
+                spawnParticles(400, 95, "#4caf50", 20);
+                // Launch animated substitution chip from Eq. 1 down into Eq. 2!
+                chipFly = {
+                    text: puzzle.isoExpr,
+                    x: 400, y: 95,
+                    tx: 400, ty: 190,
+                    t: 0
+                };
+                stage = 2;
+                showToast(`✓ Ring 1 Unlocked! Substituting ${puzzle.correctLabel} into Eq. 2...`, "#4caf50");
+                renderStageUI();
+                updateHUD();
+            } else {
+                spawnParticles(400, 95, "#ef5350", 14);
+                loseLife(`✗ Sign trap! Moving a term across '=' flips its sign!`);
+            }
+        }
+
+        function kpTap(digit) {
+            if (!isPlaying || vaultTransition || stage === 1) return;
+            if (inputStr.replace('-', '').length >= 2) return;
+            inputStr += digit;
+            document.getElementById('kp-input').textContent = inputStr;
+        }
+
+        function kpToggleSign() {
+            if (!isPlaying || vaultTransition || stage === 1) return;
+            if (inputStr.startsWith('-')) inputStr = inputStr.slice(1);
+            else inputStr = '-' + inputStr;
+            document.getElementById('kp-input').textContent = inputStr || "_";
+        }
+
+        function kpBackspace() {
+            if (!isPlaying || vaultTransition || stage === 1) return;
+            inputStr = inputStr.slice(0, -1);
+            document.getElementById('kp-input').textContent = inputStr || "_";
+        }
+
+        function kpSubmit() {
+            if (!isPlaying || vaultTransition || stage === 1) return;
+            if (inputStr === "" || inputStr === "-") return;
+            const val = parseInt(inputStr, 10);
+
+            if (stage === 2) {
+                if (val === puzzle.solveFirstVal) {
+                    score += 80 * combo;
+                    spawnParticles(400, 190, "#4caf50", 22);
+                    chipFly = {
+                        text: `${puzzle.solveFirstVar} = ${val}`,
+                        x: 400, y: 190,
+                        tx: 400, ty: 105,
+                        t: 0
+                    };
+                    stage = 3;
+                    showToast(`✓ Ring 2 Unlocked! ${puzzle.solveFirstVar} = ${val}. Now find ${puzzle.solveSecondVar}!`, "#4caf50");
+                    renderStageUI();
+                    updateHUD();
+                } else {
+                    spawnParticles(400, 190, "#ef5350", 14);
+                    inputStr = "";
+                    document.getElementById('kp-input').textContent = "_";
+                    loseLife(`✗ Not ${val}! Carefully expand brackets & combine ${puzzle.solveFirstVar} terms.`);
+                }
+            } else if (stage === 3) {
+                if (val === puzzle.solveSecondVal) {
+                    vaultTransition = true;
+                    const timeBonus = Math.round(roundTime * 6);
+                    const gained = (120 + timeBonus) * combo;
+                    score += gained;
+                    combo = Math.min(8, combo + 1);
+                    vaultNum++;
+                    updateHUD();
+
+                    spawnParticles(400, 145, "#4caf50", 34);
+                    spawnParticles(400, 145, "#ffd54f", 24);
+                    showToast(`🔓 VAULT CRACKED! Solution: (x = ${puzzle.x}, y = ${puzzle.y}) (+${gained})`, "#4caf50");
+
+                    setTimeout(() => {
+                        if (isPlaying) loadVault();
+                    }, 1250);
+                } else {
+                    spawnParticles(400, 145, "#ef5350", 14);
+                    inputStr = "";
+                    document.getElementById('kp-input').textContent = "_";
+                    loseLife(`✗ Recheck ${formatBackSubLine(puzzle)}!`);
+                }
+            }
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            ringAngles[0] += dt * (stage >= 2 ? 0.3 : 1.1);
+            ringAngles[1] -= dt * (stage >= 3 ? 0.3 : 0.8);
+            ringAngles[2] += dt * (vaultTransition ? 2.5 : 0.5);
+
+            if (chipFly) {
+                chipFly.t += dt * 3.2;
+                if (chipFly.t >= 1) chipFly = null;
+            }
+
+            if (isPlaying && !vaultTransition) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+
+                if (roundTime <= 0) {
+                    loseLife(`⏱️ Alarm tripped! Solution was (${puzzle.x}, ${puzzle.y})`);
+                    if (isPlaying) {
+                        vaultTransition = true;
+                        setTimeout(() => { if (isPlaying) loadVault(); }, 1300);
+                    }
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Subtle vault blueprint background rings
+            const cx = 400, cy = 145;
+            [120, 92, 64].forEach((rad, idx) => {
+                const unlocked = (idx === 0 && stage >= 2) || (idx === 1 && stage >= 3) || vaultTransition;
+                ctx.save();
+                ctx.translate(cx, cy);
+                ctx.rotate(ringAngles[idx]);
+                ctx.strokeStyle = unlocked ? "rgba(76, 175, 80, 0.38)" : "rgba(144, 202, 249, 0.14)";
+                ctx.lineWidth = unlocked ? 4 : 2;
+                ctx.setLineDash([28, 16]);
+                ctx.beginPath();
+                ctx.arc(0, 0, rad, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            });
+            ctx.setLineDash([]);
+
+            if (puzzle) {
+                // Top Eq 1 Card
+                const eq1Active = stage === 1 || stage === 3;
+                ctx.fillStyle = "rgba(18, 26, 38, 0.92)";
+                ctx.strokeStyle = vaultTransition ? "#4caf50" : (eq1Active ? "#ffd54f" : "#455a64");
+                ctx.lineWidth = eq1Active ? 3 : 2;
+                ctx.beginPath();
+                ctx.roundRect(140, 26, 520, 96, 14);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = "#81d4fa";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "alphabetic";
+                if (stage === 1) {
+                    ctx.fillText("EQUATION 1 — ISOLATE " + puzzle.isoVar.toUpperCase(), 400, 50);
+                    ctx.fillStyle = "#ffffff";
+                    ctx.font = "900 26px monospace";
+                    ctx.fillText(formatLinear(puzzle.a1, puzzle.b1, puzzle.c1), 400, 90);
+                } else if (stage === 2) {
+                    ctx.fillStyle = "#81c784";
+                    ctx.fillText("✓ RING 1 ISOLATED FORMULA", 400, 50);
+                    ctx.fillStyle = "#a5d6a7";
+                    ctx.font = "900 26px monospace";
+                    ctx.fillText(puzzle.correctLabel, 400, 90);
+                } else {
+                    ctx.fillStyle = "#ffd54f";
+                    ctx.fillText(`RING 3 — PLUG ${puzzle.solveFirstVar} = ${puzzle.solveFirstVal} BACK INTO FORMULA`, 400, 50);
+                    ctx.fillStyle = "#ffffff";
+                    ctx.font = "900 26px monospace";
+                    ctx.fillText(formatBackSubLine(puzzle), 400, 90);
+                }
+
+                // Bottom Eq 2 Card
+                const eq2Active = stage === 2;
+                ctx.fillStyle = "rgba(18, 26, 38, 0.92)";
+                ctx.strokeStyle = vaultTransition ? "#4caf50" : (eq2Active ? "#ffd54f" : "#455a64");
+                ctx.lineWidth = eq2Active ? 3 : 2;
+                ctx.beginPath();
+                ctx.roundRect(140, 146, 520, 102, 14);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = "center";
+                if (stage === 1) {
+                    ctx.fillStyle = "#90a4ae";
+                    ctx.font = "bold 12px monospace";
+                    ctx.fillText("EQUATION 2 (WAITING FOR SUBSTITUTION)", 400, 172);
+                    ctx.fillStyle = "#cfd8dc";
+                    ctx.font = "900 24px monospace";
+                    ctx.fillText(formatLinear(puzzle.a2, puzzle.b2, puzzle.c2), 400, 212);
+                } else if (stage === 2) {
+                    ctx.fillStyle = "#ffd54f";
+                    ctx.font = "bold 12px monospace";
+                    ctx.fillText(`RING 2 — SUBSTITUTED INTO EQ. 2 (SOLVE FOR ${puzzle.solveFirstVar.toUpperCase()})`, 400, 170);
+                    ctx.fillStyle = "#ffffff";
+                    ctx.font = "900 24px monospace";
+                    ctx.fillText(formatSubstitutedEq2(puzzle), 400, 208);
+                    ctx.fillStyle = "#90a4ae";
+                    ctx.font = "bold 12px monospace";
+                    ctx.fillText(`Original Eq. 2: ${formatLinear(puzzle.a2, puzzle.b2, puzzle.c2)}`, 400, 234);
+                } else {
+                    ctx.fillStyle = "#81c784";
+                    ctx.font = "bold 12px monospace";
+                    ctx.fillText("✓ RING 2 SOLVED", 400, 174);
+                    ctx.fillStyle = "#a5d6a7";
+                    ctx.font = "900 26px monospace";
+                    ctx.fillText(
+                        vaultTransition
+                            ? `CRACKED: (x = ${puzzle.x}, y = ${puzzle.y})`
+                            : `${puzzle.solveFirstVar} = ${puzzle.solveFirstVal}`,
+                        400, 214
+                    );
+                }
+            }
+
+            // Animated flying substitution chip
+            if (chipFly) {
+                const curX = chipFly.x + (chipFly.tx - chipFly.x) * chipFly.t;
+                const curY = chipFly.y + (chipFly.ty - chipFly.y) * chipFly.t;
+                ctx.fillStyle = "#ffd54f";
+                ctx.shadowBlur = 16;
+                ctx.shadowColor = "#ffd54f";
+                ctx.beginPath();
+                ctx.roundRect(curX - 65, curY - 20, 130, 40, 10);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+
+                ctx.fillStyle = "#111";
+                ctx.font = "900 18px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(chipFly.text, curX, curY);
+            }
+
+            // Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || vaultTransition || stage === 1) return;
+            if (e.key >= '0' && e.key <= '9') kpTap(e.key);
+            else if (e.key === '-') kpToggleSign();
+            else if (e.key === 'Backspace') kpBackspace();
+            else if (e.key === 'Enter') { e.preventDefault(); kpSubmit(); }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

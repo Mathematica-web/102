@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elimination Method - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; width: 60px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .eq-display-box { background: #fff; border: 2px solid #ddd; border-radius: 10px; padding: 15px; margin-bottom: 15px; text-align: center; flex: 1; min-width: 250px; }
+        
+        .calc-step { display: none; padding: 15px; margin-top: 10px; border-radius: 8px; border-left: 4px solid var(--btn-main); background: var(--bg-light); font-size: 1.1em; animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        .comparison-table th, .comparison-table td { padding: 15px; border: 2px solid var(--border-main); text-align: left; font-size: 1.05em; line-height: 1.4; }
+        .comparison-table th { background: var(--btn-main); color: white; text-align: center; }
+
+        .highlight-var { color: #f44336; font-weight: bold; font-style: italic; }
+        .highlight-val { color: #4caf50; font-weight: bold; }
+    </style>
+</head>
+<body class="theme-ch3">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>💥 The Elimination Method</h1>
+    <p class="subtitle">Destroying variables to solve equations fast!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>What is the Elimination Method?</h2>
+        <p>Unlike substitution where we isolate a variable, the <strong>Elimination Method</strong> works by physically adding or subtracting the two equations together to completely destroy (eliminate) one of the variables. It is often much faster and avoids messy fractions!</p>
+        
+        <table class="comparison-table">
+            <tr>
+                <th>Step</th>
+                <th>Action</th>
+            </tr>
+            <tr>
+                <td><strong>1. Multiply</strong></td>
+                <td>Multiply one or both equations by a carefully chosen number so that the coefficients of one variable (either x or y) become the exact same (or exact opposites).</td>
+            </tr>
+            <tr>
+                <td><strong>2. Add / Subtract</strong></td>
+                <td>Add the two new equations together (if the coefficients are opposites) or subtract them (if they are exactly the same). One variable will completely disappear!</td>
+            </tr>
+            <tr>
+                <td><strong>3. Solve</strong></td>
+                <td>You are now left with a simple equation containing only one variable. Solve for it.</td>
+            </tr>
+            <tr>
+                <td><strong>4. Back-Substitute</strong></td>
+                <td>Take your concrete answer and plug it back into either of the original equations to find the remaining variable.</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE ELIMINATION SOLVER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">⚙️ The Step-by-Step Elimination Engine</h2>
+        <p style="text-align: center; color: #666;">Enter the coefficients for two linear equations. Click the button to watch the engine multiply, eliminate the 'y' variable, and solve dynamically!</p>
+
+        <div class="interactive-container">
+            <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; margin-bottom: 20px;">
+                <div class="eq-display-box" style="border-color: #2196f3;">
+                    <strong style="color: #2196f3;">Equation 1</strong><br>
+                    <input type="number" id="a1" class="input-box" value="3"> x + 
+                    <input type="number" id="b1" class="input-box" value="4"> y = 
+                    <input type="number" id="c1" class="input-box" value="10">
+                </div>
+                <div class="eq-display-box" style="border-color: #f44336;">
+                    <strong style="color: #f44336;">Equation 2</strong><br>
+                    <input type="number" id="a2" class="input-box" value="2"> x + 
+                    <input type="number" id="b2" class="input-box" value="-2"> y = 
+                    <input type="number" id="c2" class="input-box" value="2">
+                </div>
+            </div>
+            
+            <button class="action-btn" onclick="solveElimination()">Eliminate y & Solve!</button>
+
+            <div id="solution-container" style="margin-top: 25px; text-align: left;">
+                <div id="step-error" class="calc-step" style="border-left-color: #f44336; background: #ffebee; color: #b71c1c;"></div>
+                <div id="step-1" class="calc-step" style="border-left-color: #2196f3;"></div>
+                <div id="step-2" class="calc-step" style="border-left-color: #9c27b0;"></div>
+                <div id="step-3" class="calc-step" style="border-left-color: #ff9800;"></div>
+                <div id="step-4" class="calc-step" style="border-left-color: #4caf50; background: #e8f5e9;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: Why choose elimination over substitution?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer</button>
+            <div class="qa-answer" id="ans1">
+                Elimination is usually much better when the coefficients are complex integers. Substitution forces you to isolate a variable, which often creates messy fractions (like y = (10 - 3x) / 4) that are difficult to plug into the next equation. Elimination keeps everything as clean integers!
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: Solve the following pair using elimination: <br> x + y = 5 <br> 2x - 3y = 4</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans2">
+                <strong>Step 1 (Multiply):</strong> Multiply the first equation by 3 to match the y coefficients.<br>
+                3(x + y) = 3(5) &nbsp;=>&nbsp; 3x + 3y = 15<br><br>
+                
+                <strong>Step 2 (Add):</strong> Add this new equation to Equation 2.<br>
+                (3x + 3y) + (2x - 3y) = 15 + 4<br>
+                5x = 19<br><br>
+                
+                <strong>Step 3 (Solve):</strong><br>
+                <strong>x = 19 / 5 = 3.8</strong><br><br>
+                
+                <strong>Step 4 (Back-Substitute):</strong> Plug x into the first equation.<br>
+                3.8 + y = 5<br>
+                <strong>y = 1.2</strong><br><br>
+                <strong>Solution:</strong> (x, y) = (3.8, 1.2)
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="topic3_2.html" class="nav-btn chapter-btn">⬅️ Prev Topic</a>
+        <a href="../chapters/chapter3.html" class="nav-btn">📑 Chapter Index</a>
+        <a href="../minigames/m3_3.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="../chapters/chapter4.html" class="nav-btn">Next Chapter ➡️</a>
+    </div>
+
+    <script>
+        function fmtTerm(coeff, variable, isFirst) {
+            if (coeff === 0) return "";
+            let sign = coeff > 0 ? "+" : "-";
+            if (isFirst && coeff > 0) sign = ""; 
+            if (isFirst && coeff < 0) sign = "-";
+            
+            let val = Math.abs(coeff);
+            let displayVal = (val === 1 && variable !== "") ? "" : val;
+            
+            return `${sign ? sign + ' ' : ''}${displayVal}${variable}`;
+        }
+
+        function formatEq(a, b, c) {
+            let termA = fmtTerm(a, "x", true);
+            let termB = fmtTerm(b, "y", termA === "");
+            if (termA === "" && termB === "") return `0 = ${c}`;
+            return `${termA} ${termB} = ${c}`;
+        }
+
+        function solveElimination() {
+            let a1 = parseFloat(document.getElementById('a1').value);
+            let b1 = parseFloat(document.getElementById('b1').value);
+            let c1 = parseFloat(document.getElementById('c1').value);
+            
+            let a2 = parseFloat(document.getElementById('a2').value);
+            let b2 = parseFloat(document.getElementById('b2').value);
+            let c2 = parseFloat(document.getElementById('c2').value);
+            
+            let sErr = document.getElementById('step-error');
+            let s1 = document.getElementById('step-1');
+            let s2 = document.getElementById('step-2');
+            let s3 = document.getElementById('step-3');
+            let s4 = document.getElementById('step-4');
+
+            sErr.style.display = 'none';
+            s1.style.display = 'none';
+            s2.style.display = 'none';
+            s3.style.display = 'none';
+            s4.style.display = 'none';
+
+            if (isNaN(a1) || isNaN(b1) || isNaN(c1) || isNaN(a2) || isNaN(b2) || isNaN(c2)) {
+                sErr.innerHTML = "Please enter valid numbers in all fields.";
+                sErr.style.display = 'block';
+                return;
+            }
+
+            let det = a1 * b2 - a2 * b1;
+            if (Math.abs(det) < 0.0001) {
+                sErr.innerHTML = "<strong>Error:</strong> The lines are either parallel or coincident. There is no unique solution!";
+                sErr.style.display = 'block';
+                return;
+            }
+
+            if (b1 === 0 || b2 === 0) {
+                sErr.innerHTML = "<strong>Notice:</strong> For this visualizer, please ensure the 'y' coefficients are not zero so we can properly demonstrate their elimination.";
+                sErr.style.display = 'block';
+                return;
+            }
+
+            let m1 = Math.abs(b2);
+            let m2 = Math.abs(b1);
+
+            let A1 = a1 * m1, B1 = b1 * m1, C1 = c1 * m1;
+            let A2 = a2 * m2, B2 = b2 * m2, C2 = c2 * m2;
+
+            // Step 1: Multiply
+            setTimeout(() => {
+                s1.innerHTML = `<strong>Step 1: Multiply to match 'y' coefficients</strong><br>
+                                Multiply Eq 1 by <strong>${m1}</strong>: <br><span class="math-text">${formatEq(A1, B1, C1)}</span> <small>(New Eq 1)</small><br><br>
+                                Multiply Eq 2 by <strong>${m2}</strong>: <br><span class="math-text">${formatEq(A2, B2, C2)}</span> <small>(New Eq 2)</small>`;
+                s1.style.display = 'block';
+            }, 100);
+
+            // Step 2 & 3: Add/Subtract and Solve for X
+            setTimeout(() => {
+                let isAdd = Math.sign(B1) !== Math.sign(B2);
+                let operation = isAdd ? "ADD" : "SUBTRACT";
+                let operatorSign = isAdd ? "+" : "-";
+
+                let finalA = isAdd ? (A1 + A2) : (A1 - A2);
+                let finalC = isAdd ? (C1 + C2) : (C1 - C2);
+
+                let xVal = finalC / finalA;
+                let xFmt = Number.isInteger(xVal) ? xVal : xVal.toFixed(2);
+
+                s2.innerHTML = `<strong>Step 2: ${operation} the Equations</strong><br>
+                                Because the 'y' coefficients are ${isAdd ? 'opposites' : 'identical'}, we <strong>${operation}</strong> the equations to eliminate y:<br><br>
+                                &nbsp;&nbsp;&nbsp; ${formatEq(A1, B1, C1)}<br>
+                                ${operatorSign} (${formatEq(A2, B2, C2)})<br>
+                                ---------------------------<br>
+                                &nbsp;&nbsp;&nbsp; <strong>${finalA}x = ${finalC}</strong>`;
+                s2.style.display = 'block';
+
+                s3.innerHTML = `<strong>Step 3: Solve for <span class="highlight-var">x</span></strong><br>
+                                ${finalA}x = ${finalC} <br>
+                                <span class="math-text">x = <span class="highlight-val">${xFmt}</span></span>`;
+                s3.style.display = 'block';
+                
+            }, 1000);
+
+            // Step 4: Back-Substitute for Y
+            setTimeout(() => {
+                let xVal = (c1 * b2 - c2 * b1) / (a1 * b2 - a2 * b1);
+                let xFmt = Number.isInteger(xVal) ? xVal : xVal.toFixed(2);
+                let yVal = (a1 * c2 - a2 * c1) / (a1 * b2 - a2 * b1);
+                let yFmt = Number.isInteger(yVal) ? yVal : yVal.toFixed(2);
+                
+                let subVal = a1 * xVal;
+                let subFmt = Number.isInteger(subVal) ? subVal : subVal.toFixed(2);
+
+                s4.innerHTML = `<strong>Step 4: Back-Substitute to find <span class="highlight-var">y</span></strong><br>
+                                Take Original Eq 1 and plug in our new <span class="highlight-var">x</span> value:<br>
+                                ${a1}(<span class="highlight-val">${xFmt}</span>) + ${b1}y = ${c1}<br>
+                                ${subFmt} + ${b1}y = ${c1}<br>
+                                ${b1}y = ${c1} - (${subFmt})<br>
+                                <span class="math-text">y = <span class="highlight-val">${yFmt}</span></span><br><br>
+                                <strong>🎉 Final Solution:</strong> <span class="math-text">(x, y) = (${xFmt}, ${yFmt})</span>`;
+                s4.style.display = 'block';
+            }, 2000);
+        }
+
+        // Q&A LOGIC
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = id === 'ans1' ? 'Show Answer' : 'Show Answer Step-by-Step';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+    </script>
+</body>
+</html>

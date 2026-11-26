@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Quadratic Formula - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; width: 60px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        .comparison-table th, .comparison-table td { padding: 15px; border: 2px solid var(--border-main); text-align: left; font-size: 1.05em; line-height: 1.4; }
+        .comparison-table th { background: var(--btn-main); color: white; text-align: center; }
+
+        .slider-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .slider-group { background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--border-main); flex: 1; min-width: 120px; text-align: center; }
+        .slider-group label { display: block; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        .svg-canvas { width: 100%; max-width: 500px; height: 350px; background: #fff; border-radius: 10px; border: 2px solid #ddd; margin: 0 auto 20px auto; display: block; }
+        
+        .highlight-var { color: #f44336; font-weight: bold; font-style: italic; }
+        .highlight-val { color: #4caf50; font-weight: bold; }
+        .math-step { background: white; padding: 15px; margin: 10px 0; border-radius: 10px; border-left: 5px solid var(--btn-main); font-size: 1.2em; color: #333; text-align: left; }
+        .math-step.final { background: var(--bg-dark); font-weight: bold; border-left: 5px solid #4caf50; color: #1b5e20; }
+        
+        .formula-card { background: #f3e5f5; padding: 20px; border-radius: 10px; border: 2px dashed #9c27b0; text-align: center; margin: 20px 0; }
+        .formula-card h3 { color: #7b1fa2; margin-top: 0; }
+        .fraction { display: inline-block; vertical-align: middle; text-align: center; margin: 0 5px; }
+        .fraction span { display: block; padding: 2px; }
+        .fraction span.fdn { border-top: 2px solid var(--text-main); }
+    </style>
+</head>
+<body class="theme-ch4">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>🔮 The Quadratic Formula</h1>
+    <p class="subtitle">The ultimate master key for solving any quadratic equation!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>What is the Quadratic Formula?</h2>
+        <p>While factorisation is a great tool, it doesn't work easily for every equation (especially when roots are messy decimals or fractions). The <strong>Quadratic Formula</strong> is a mathematical cheat code that guarantees a solution for <em>any</em> quadratic equation in the form <strong>ax² + bx + c = 0</strong>.</p>
+        
+        <div class="formula-card">
+            <h3>The Master Formula</h3>
+            <div class="math-text" style="font-size: 1.8em;">
+                x = 
+                <div class="fraction">
+                    <span>-b ± √(b² - 4ac)</span>
+                    <span class="fdn">2a</span>
+                </div>
+            </div>
+            <p style="margin-top: 15px; color: #555; font-size: 0.9em;">(The ± symbol means you calculate it once with a plus, and once with a minus, giving you your two roots!)</p>
+        </div>
+    </div>
+
+    <!-- VISUALIZING COMPLETING THE SQUARE -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🧩 Visualizing "Completing the Square"</h2>
+        <p style="text-align: center; color: #666;">Where does the formula come from? It comes from a geometric trick called <strong>Completing the Square</strong>. We take an incomplete shape made of <strong>x² + bx</strong> and figure out what tiny corner block is missing to make it a perfect square!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>Value of b: <span id="lbl-b-val">6</span></label>
+                    <input type="range" id="sim1-b" min="2" max="10" value="6" step="2" oninput="updateVisualSquare()">
+                </div>
+            </div>
+
+            <svg id="square-svg" class="svg-canvas" viewBox="0 0 400 400">
+                <!-- x^2 square -->
+                <rect x="50" y="50" width="150" height="150" fill="#e3f2fd" stroke="#2196f3" stroke-width="2"/>
+                <text x="125" y="130" font-size="24" font-weight="bold" fill="#1565c0" text-anchor="middle">x²</text>
+                
+                <!-- (b/2)x right rectangle -->
+                <rect id="rect-right" x="200" y="50" width="45" height="150" fill="#e8f5e9" stroke="#4caf50" stroke-width="2"/>
+                <text id="txt-right" x="222.5" y="130" font-size="16" font-weight="bold" fill="#2e7d32" text-anchor="middle">3x</text>
+                
+                <!-- (b/2)x bottom rectangle -->
+                <rect id="rect-bottom" x="50" y="200" width="150" height="45" fill="#e8f5e9" stroke="#4caf50" stroke-width="2"/>
+                <text id="txt-bottom" x="125" y="227.5" font-size="16" font-weight="bold" fill="#2e7d32" text-anchor="middle">3x</text>
+                
+                <!-- The Missing Corner -->
+                <rect id="rect-corner" x="200" y="200" width="45" height="45" fill="#ffebee" stroke="#f44336" stroke-width="2" stroke-dasharray="4,4"/>
+                <text id="txt-corner" x="222.5" y="227.5" font-size="16" font-weight="bold" fill="#c62828" text-anchor="middle">3²</text>
+
+                <!-- Labels -->
+                <text x="125" y="40" font-weight="bold" fill="#333" text-anchor="middle">x</text>
+                <text id="lbl-top-b" x="222.5" y="40" font-weight="bold" fill="#333" text-anchor="middle">b/2</text>
+                <text x="35" y="130" font-weight="bold" fill="#333" text-anchor="middle">x</text>
+                <text id="lbl-side-b" x="30" y="227.5" font-weight="bold" fill="#333" text-anchor="middle">b/2</text>
+            </svg>
+            
+            <div class="step-box" style="border-color: #ff9800; background: #fff3e0;">
+                <strong>The Logic:</strong> We start with area <strong>x² + bx</strong>. We split the <strong>bx</strong> part into two rectangles of <strong>(b/2)x</strong>. To complete the massive perfect square, we are missing the bottom-right corner! That corner always has an area of <strong>(b/2)²</strong>.
+            </div>
+        </div>
+    </div>
+
+    <!-- DERIVING THE FORMULA -->
+    <div class="section-box">
+        <h2>📜 Deriving the Quadratic Formula</h2>
+        <p>By applying the visual "Completing the Square" trick to standard algebra, we can derive the master formula step-by-step.</p>
+        
+        <table class="comparison-table">
+            <tr>
+                <th>Step</th>
+                <th>Algebraic Action</th>
+            </tr>
+            <tr>
+                <td><strong>1. Standard Form</strong></td>
+                <td class="math-text">ax² + bx + c = 0</td>
+            </tr>
+            <tr>
+                <td><strong>2. Divide by 'a'</strong></td>
+                <td class="math-text">x² + (b/a)x + (c/a) = 0</td>
+            </tr>
+            <tr>
+                <td><strong>3. Move constant to right</strong></td>
+                <td class="math-text">x² + (b/a)x = -c/a</td>
+            </tr>
+            <tr>
+                <td><strong>4. Complete the Square</strong><br><small>(Add the missing corner: half of the middle term, squared)</small></td>
+                <td class="math-text">x² + (b/a)x + (b/2a)² = (b/2a)² - c/a</td>
+            </tr>
+            <tr>
+                <td><strong>5. Factor Left & Simplify Right</strong></td>
+                <td class="math-text">(x + b/2a)² = (b² - 4ac) / 4a²</td>
+            </tr>
+            <tr>
+                <td><strong>6. Take the Square Root</strong></td>
+                <td class="math-text">x + b/2a = ±√(b² - 4ac) / 2a</td>
+            </tr>
+            <tr>
+                <td><strong>7. Isolate x (Final Formula!)</strong></td>
+                <td class="math-text">x = [-b ± √(b² - 4ac)] / 2a</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 2: THE FORMULA ENGINE -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">⚙️ Interactive Formula Solver</h2>
+        <p style="text-align: center; color: #666;">Enter a, b, and c to watch the Quadratic Formula shred through the math and find the roots!</p>
+
+        <div class="interactive-container">
+            <div style="display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 1.5em; font-weight: bold; flex-wrap: wrap; margin-bottom: 20px;">
+                <input type="number" id="val-a" class="input-box" value="2"> 
+                <span>x² + </span>
+                <input type="number" id="val-b" class="input-box" value="-5"> 
+                <span>x + </span>
+                <input type="number" id="val-c" class="input-box" value="3">
+                <span>= 0</span>
+            </div>
+
+            <button class="action-btn" onclick="solveQuadraticFormula()">Apply Formula!</button>
+
+            <div id="steps-container" style="display: none; margin-top: 20px;">
+                <div id="step1" class="math-step"></div>
+                <div id="step2" class="math-step"></div>
+                <div id="step3" class="math-step"></div>
+                <div id="step4" class="math-step final"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: What happens if the value under the square root (b² - 4ac) is negative?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer</button>
+            <div class="qa-answer" id="ans1">
+                You cannot take the square root of a negative number using real numbers! If (b² - 4ac) is negative, the quadratic equation has <strong>no real roots</strong>. (Graphically, the parabola floats above or below the x-axis and never crosses it).
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: Solve x² + 4x - 5 = 0 using completing the square.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans2">
+                <strong>Step 1:</strong> Move constant to right: x² + 4x = 5<br>
+                <strong>Step 2:</strong> Find missing corner. Half of 4 is 2. Squared is 4.<br>
+                <strong>Step 3:</strong> Add 4 to both sides: x² + 4x + 4 = 5 + 4<br>
+                <strong>Step 4:</strong> Factor left side: (x + 2)² = 9<br>
+                <strong>Step 5:</strong> Square root: x + 2 = ±3<br>
+                <strong>Step 6:</strong> Solve: x = -2 + 3 <strong>(x = 1)</strong> OR x = -2 - 3 <strong>(x = -5)</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="topic4_1.html" class="nav-btn chapter-btn">⬅️ Prev Topic</a>
+        <a href="../chapters/chapter4.html" class="nav-btn">📑 Chapter Index</a>
+        <a href="topic4_3.html" class="nav-btn">Next Topic ➡️</a>
+    </div>
+
+    <script>
+        // --- LOGIC 1: COMPLETING THE SQUARE VISUALIZER ---
+        function updateVisualSquare() {
+            let b = parseInt(document.getElementById('sim1-b').value);
+            document.getElementById('lbl-b-val').textContent = b;
+
+            let halfB = b / 2;
+            let scaleFactor = 15; // pixels per unit
+            let rectWidth = halfB * scaleFactor;
+
+            // Update Rectangles
+            document.getElementById('rect-right').setAttribute('width', rectWidth);
+            document.getElementById('rect-bottom').setAttribute('height', rectWidth);
+            document.getElementById('rect-corner').setAttribute('width', rectWidth);
+            document.getElementById('rect-corner').setAttribute('height', rectWidth);
+
+            // Update Texts
+            document.getElementById('txt-right').textContent = `${halfB}x`;
+            document.getElementById('txt-right').setAttribute('x', 200 + rectWidth / 2);
+            
+            document.getElementById('txt-bottom').textContent = `${halfB}x`;
+            document.getElementById('txt-bottom').setAttribute('y', 200 + rectWidth / 2 + 5);
+            
+            document.getElementById('txt-corner').textContent = `${halfB}²`;
+            document.getElementById('txt-corner').setAttribute('x', 200 + rectWidth / 2);
+            document.getElementById('txt-corner').setAttribute('y', 200 + rectWidth / 2 + 5);
+
+            // Update External Labels
+            document.getElementById('lbl-top-b').textContent = `${halfB}`;
+            document.getElementById('lbl-top-b').setAttribute('x', 200 + rectWidth / 2);
+            document.getElementById('lbl-side-b').textContent = `${halfB}`;
+            document.getElementById('lbl-side-b').setAttribute('y', 200 + rectWidth / 2 + 5);
+        }
+
+        // --- LOGIC 2: QUADRATIC FORMULA SOLVER ---
+        function solveQuadraticFormula() {
+            let a = parseFloat(document.getElementById('val-a').value);
+            let b = parseFloat(document.getElementById('val-b').value);
+            let c = parseFloat(document.getElementById('val-c').value);
+            let container = document.getElementById('steps-container');
+            
+            let s1 = document.getElementById('step1');
+            let s2 = document.getElementById('step2');
+            let s3 = document.getElementById('step3');
+            let s4 = document.getElementById('step4');
+
+            container.style.display = 'block';
+
+            if (isNaN(a) || isNaN(b) || isNaN(c)) {
+                s1.innerHTML = "Please enter valid numbers for a, b, and c.";
+                s1.style.color = "#f44336"; s1.style.borderLeftColor = "#f44336";
+                s2.style.display = "none"; s3.style.display = "none"; s4.style.display = "none";
+                return;
+            }
+
+            if (a === 0) {
+                s1.innerHTML = "If a = 0, you divide by zero! This is a linear equation, not a quadratic.";
+                s1.style.color = "#f44336"; s1.style.borderLeftColor = "#f44336";
+                s2.style.display = "none"; s3.style.display = "none"; s4.style.display = "none";
+                return;
+            }
+
+            // Restore defaults
+            s1.style.color = "#333"; s1.style.borderLeftColor = "var(--btn-main)";
+            s2.style.display = "block"; s3.style.display = "block"; s4.style.display = "block";
+
+            let discriminant = (b * b) - (4 * a * c);
+            
+            // Format helpers for negative numbers
+            let fmtB = b < 0 ? `(${b})` : `${b}`;
+            let fmtC = c < 0 ? `(${c})` : `${c}`;
+            let fmtA = a < 0 ? `(${a})` : `${a}`;
+            let minusB = -b;
+
+            // Step 1: Substitute
+            s1.innerHTML = `<strong>Step 1: Substitute a, b, c into the Formula</strong><br>
+                            x = [ -${fmtB} ± √(${fmtB}² - 4(${fmtA})(${fmtC})) ] / 2(${fmtA})`;
+
+            // Step 2: Calculate Discriminant
+            s2.innerHTML = `<strong>Step 2: Simplify the values</strong><br>
+                            x = [ ${minusB} ± √(${b*b} - ${4*a*c}) ] / ${2*a}<br>
+                            x = [ ${minusB} ± √(<span class="highlight-var">${discriminant}</span>) ] / ${2*a}`;
+
+            // Handle Nature of Roots
+            if (discriminant < 0) {
+                s3.innerHTML = `<strong>Step 3: Evaluate the Square Root</strong><br>
+                                Since ${discriminant} is negative, we cannot take a real square root!`;
+                s4.innerHTML = `<strong>Conclusion:</strong> There are <strong>No Real Roots</strong> for this equation.`;
+                s4.style.borderLeftColor = "#f44336"; s4.style.color = "#b71c1c"; s4.style.background = "#ffebee";
+                return;
+            }
+
+            let rootVal = Math.sqrt(discriminant);
+            let rootStr = Number.isInteger(rootVal) ? rootVal : rootVal.toFixed(3);
+
+            s3.innerHTML = `<strong>Step 3: Evaluate the Square Root</strong><br>
+                            √${discriminant} = ${rootStr}<br>
+                            x = [ ${minusB} ± ${rootStr} ] / ${2*a}`;
+
+            // Calculate final x values
+            let x1 = (-b + rootVal) / (2 * a);
+            let x2 = (-b - rootVal) / (2 * a);
+            
+            let x1Str = Number.isInteger(x1) ? x1 : x1.toFixed(3);
+            let x2Str = Number.isInteger(x2) ? x2 : x2.toFixed(3);
+
+            if (discriminant === 0) {
+                s4.innerHTML = `<strong>Step 4: Final Calculation</strong><br>
+                                Since the square root is 0, we only have one repeated root!<br>
+                                x = ${minusB} / ${2*a}<br><br>
+                                🎉 <strong>x = ${x1Str}</strong>`;
+                s4.style.borderLeftColor = "#4caf50"; s4.style.color = "#1b5e20"; s4.style.background = "#e8f5e9";
+            } else {
+                s4.innerHTML = `<strong>Step 4: Branch into Plus and Minus</strong><br>
+                                <strong>With (+):</strong> x = (${minusB} + ${rootStr}) / ${2*a} ➔ <strong>x = ${x1Str}</strong><br>
+                                <strong>With (-):</strong> x = (${minusB} - ${rootStr}) / ${2*a} ➔ <strong>x = ${x2Str}</strong><br><br>
+                                🎉 The roots are <strong>x = ${x1Str}</strong> and <strong>x = ${x2Str}</strong>!`;
+                s4.style.borderLeftColor = "#4caf50"; s4.style.color = "#1b5e20"; s4.style.background = "#e8f5e9";
+            }
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = id === 'ans1' ? 'Show Answer' : 'Show Answer Step-by-Step';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        window.onload = function() {
+            updateVisualSquare();
+        };
+    </script>
+</body>
+</html>

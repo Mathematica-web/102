@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Distance Formula - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; width: 60px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        .comparison-table th, .comparison-table td { padding: 15px; border: 2px solid var(--border-main); text-align: left; font-size: 1.05em; line-height: 1.4; }
+        .comparison-table th { background: var(--btn-main); color: white; text-align: center; }
+
+        .slider-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .slider-group { background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--border-main); flex: 1; min-width: 120px; text-align: center; }
+        .slider-group label { display: block; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        .svg-canvas { width: 100%; max-width: 500px; height: auto; background: #fff; border-radius: 10px; border: 2px solid #ddd; margin: 0 auto 20px auto; display: block; }
+        
+        .grid-line { stroke: #e0e0e0; stroke-width: 1; }
+        .axis-line { stroke: #333; stroke-width: 2; }
+        
+        .formula-card { background: #f3e5f5; padding: 20px; border-radius: 10px; border: 2px dashed #9c27b0; text-align: center; margin: 20px 0; }
+        .formula-card h3 { color: #7b1fa2; margin-top: 0; }
+        
+        .calc-step { display: none; padding: 15px; margin-top: 10px; border-radius: 8px; border-left: 4px solid var(--btn-main); background: var(--bg-light); font-size: 1.1em; animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .coord-group { background: #fff; border: 2px solid #ddd; border-radius: 10px; padding: 15px; margin-bottom: 15px; text-align: center; flex: 1; min-width: 200px; }
+    </style>
+</head>
+<body class="theme-ch7"> <!-- Assumes Chapter 7 theme uses purple/indigo tones in your root CSS -->
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>📍 The Distance Formula</h1>
+    <p class="subtitle">Finding the exact length of the path between any two points on a map!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>Mapping the World with Coordinates</h2>
+        <p>In Coordinate Geometry, every point on a flat surface (the Cartesian plane) has an exact address made of two numbers: an x-coordinate (horizontal) and a y-coordinate (vertical), written as <strong>(x, y)</strong>.</p>
+        <p>If you want to find the straight-line distance between two points, say A(x<sub>1</sub>, y<sub>1</sub>) and B(x<sub>2</sub>, y<sub>2</sub>), you can use the <strong>Distance Formula</strong>. This famous formula is actually just the Pythagorean Theorem in disguise!</p>
+        
+        <div class="formula-card">
+            <h3>The Distance Formula</h3>
+            <div class="math-text" style="font-size: 1.8em; margin: 15px 0;">
+                d = √[ (x<sub>2</sub> - x<sub>1</sub>)² + (y<sub>2</sub> - y<sub>1</sub>)² ]
+            </div>
+            <p style="margin-top: 15px; color: #555; font-size: 0.9em;">(We subtract the x's to find the horizontal gap, subtract the y's to find the vertical gap, square them both, add them up, and take the square root!)</p>
+        </div>
+
+        <table class="comparison-table">
+            <tr>
+                <th>Term</th>
+                <th>Meaning</th>
+            </tr>
+            <tr>
+                <td><strong>x<sub>2</sub> - x<sub>1</sub></strong></td>
+                <td>The horizontal distance (left-to-right gap) between the two points.</td>
+            </tr>
+            <tr>
+                <td><strong>y<sub>2</sub> - y<sub>1</sub></strong></td>
+                <td>The vertical distance (up-and-down gap) between the two points.</td>
+            </tr>
+            <tr>
+                <td><strong>Distance from Origin</strong></td>
+                <td>If one point is the origin (0,0) and the other is (x, y), the formula shrinks down beautifully to: <strong>d = √(x² + y²)</strong>.</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE VISUALIZER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🔭 1. The Pythagorean Connection Visualizer</h2>
+        <p style="text-align: center; color: #666;">Move Point A and Point B around the grid. Watch how they form a hidden right-angled triangle. The distance between them is just the hypotenuse!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group" style="border-color: #2196f3; background: #e3f2fd;">
+                    <label style="color: #1565c0;">Point A (x<sub>1</sub>, y<sub>1</sub>)</label>
+                    x<sub>1</sub>: <input type="range" id="sim1-x1" min="-10" max="10" value="-6" step="1" oninput="updateVisualizer()">
+                    y<sub>1</sub>: <input type="range" id="sim1-y1" min="-10" max="10" value="-4" step="1" oninput="updateVisualizer()">
+                    <div style="font-weight: bold; color: #0d47a1; margin-top: 5px;">A (<span id="lbl-a-x">-6</span>, <span id="lbl-a-y">-4</span>)</div>
+                </div>
+                <div class="slider-group" style="border-color: #f44336; background: #ffebee;">
+                    <label style="color: #c62828;">Point B (x<sub>2</sub>, y<sub>2</sub>)</label>
+                    x<sub>2</sub>: <input type="range" id="sim1-x2" min="-10" max="10" value="6" step="1" oninput="updateVisualizer()">
+                    y<sub>2</sub>: <input type="range" id="sim1-y2" min="-10" max="10" value="5" step="1" oninput="updateVisualizer()">
+                    <div style="font-weight: bold; color: #b71c1c; margin-top: 5px;">B (<span id="lbl-b-x">6</span>, <span id="lbl-b-y">5</span>)</div>
+                </div>
+            </div>
+
+            <!-- SVG Cartesian Plane (-10 to 10, scale=20px per unit => 400x400) -->
+            <svg id="grid-svg" class="svg-canvas" viewBox="0 0 400 400" style="max-width: 400px;">
+                <!-- Grid generation placeholder via JS -->
+                <g id="grid-lines"></g>
+                
+                <!-- Axes -->
+                <line x1="0" y1="200" x2="400" y2="200" class="axis-line" />
+                <line x1="200" y1="0" x2="200" y2="400" class="axis-line" />
+                <text x="385" y="190" font-weight="bold" font-size="12">x</text>
+                <text x="210" y="15" font-weight="bold" font-size="12">y</text>
+
+                <!-- Hidden Right Triangle Lines -->
+                <line id="line-dx" x1="0" y1="0" x2="0" y2="0" stroke="#4caf50" stroke-width="3" stroke-dasharray="6,4" />
+                <line id="line-dy" x1="0" y1="0" x2="0" y2="0" stroke="#ff9800" stroke-width="3" stroke-dasharray="6,4" />
+                
+                <!-- Main Distance Line -->
+                <line id="line-dist" x1="0" y1="0" x2="0" y2="0" stroke="#9c27b0" stroke-width="4" />
+
+                <!-- Points -->
+                <circle id="pt-a" cx="0" cy="0" r="6" fill="#2196f3" />
+                <circle id="pt-b" cx="0" cy="0" r="6" fill="#f44336" />
+                
+                <!-- Labels -->
+                <text id="txt-pt-a" x="0" y="0" font-weight="bold" fill="#1565c0" font-size="14">A</text>
+                <text id="txt-pt-b" x="0" y="0" font-weight="bold" fill="#c62828" font-size="14">B</text>
+                
+                <text id="txt-dx" x="0" y="0" font-weight="bold" fill="#2e7d32" font-size="14" text-anchor="middle">dx</text>
+                <text id="txt-dy" x="0" y="0" font-weight="bold" fill="#e65100" font-size="14" text-anchor="start">dy</text>
+                <text id="txt-dist" x="0" y="0" font-weight="bold" fill="#7b1fa2" font-size="16" text-anchor="middle">d</text>
+            </svg>
+
+            <div class="step-box" style="border-color: #9c27b0; background: #f3e5f5; text-align: center;">
+                <span style="color: #2e7d32; font-weight: bold;">Horizontal Gap: <span id="val-dx">12</span> units</span> &nbsp; | &nbsp; 
+                <span style="color: #e65100; font-weight: bold;">Vertical Gap: <span id="val-dy">9</span> units</span><br><br>
+                <strong style="color: #7b1fa2; font-size: 1.2em;">Distance = √(<span id="val-dx-sq">144</span> + <span id="val-dy-sq">81</span>) = <span id="val-final-dist">15</span> units</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: THE FORMULA ENGINE -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">⚙️ 2. The Step-by-Step Distance Solver</h2>
+        <p style="text-align: center; color: #666;">Enter the coordinates for any two points. The engine will plug them into the formula and solve it step-by-step!</p>
+
+        <div class="interactive-container">
+            <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; margin-bottom: 20px;">
+                <div class="coord-group" style="border-color: #2196f3;">
+                    <strong style="color: #2196f3; font-size: 1.2em;">Point P (x<sub>1</sub>, y<sub>1</sub>)</strong><br><br>
+                    x<sub>1</sub>: <input type="number" id="val-x1" class="input-box" value="-5"> 
+                    y<sub>1</sub>: <input type="number" id="val-y1" class="input-box" value="7">
+                </div>
+                <div class="coord-group" style="border-color: #f44336;">
+                    <strong style="color: #f44336; font-size: 1.2em;">Point Q (x<sub>2</sub>, y<sub>2</sub>)</strong><br><br>
+                    x<sub>2</sub>: <input type="number" id="val-x2" class="input-box" value="-1"> 
+                    y<sub>2</sub>: <input type="number" id="val-y2" class="input-box" value="3">
+                </div>
+            </div>
+
+            <button class="action-btn" onclick="solveDistance()">Calculate Distance Step-by-Step!</button>
+
+            <div id="steps-container" style="display: none; margin-top: 20px; text-align: left;">
+                <div id="step-error" class="calc-step" style="border-left-color: #f44336; background: #ffebee; color: #b71c1c;"></div>
+                <div id="step1" class="calc-step" style="border-left-color: #2196f3;"></div>
+                <div id="step2" class="calc-step" style="border-left-color: #9c27b0;"></div>
+                <div id="step3" class="calc-step" style="border-left-color: #ff9800;"></div>
+                <div id="step4" class="calc-step" style="border-left-color: #4caf50; background: #e8f5e9;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: Find the distance between the points A(2, 3) and B(4, 1).</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Step 1: Identify coordinates.</strong><br>
+                x<sub>1</sub> = 2, y<sub>1</sub> = 3<br>
+                x<sub>2</sub> = 4, y<sub>2</sub> = 1<br><br>
+                <strong>Step 2: Substitute into formula.</strong><br>
+                d = √[ (4 - 2)² + (1 - 3)² ]<br><br>
+                <strong>Step 3: Simplify inside brackets.</strong><br>
+                d = √[ (2)² + (-2)² ]<br>
+                d = √[ 4 + 4 ]<br>
+                d = √8<br><br>
+                <strong>Step 4: Final Answer.</strong><br>
+                d = <strong>2√2 units</strong> (or approx 2.83 units)
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: What is the distance of the point P(-6, 8) from the origin (0,0)?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                Since we are measuring from the origin, we can use the short formula: d = √(x² + y²)<br>
+                d = √[ (-6)² + (8)² ]<br>
+                d = √[ 36 + 64 ]<br>
+                d = √100 = <strong>10 units</strong>.
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q3: How can the distance formula be used to check if three points A, B, and C are collinear (lie on the same straight line)?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans3')">Show Answer</button>
+            <div class="qa-answer" id="ans3">
+                If three points are in a straight line, the sum of the distances of the two smaller segments must exactly equal the distance of the largest segment. <br>
+                For example, if you calculate distances AB, BC, and AC, and find that <strong>AB + BC = AC</strong>, then the points are collinear!
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="../chapters/chapter7.html" class="nav-btn chapter-btn">📑 Chapter Index</a>
+        <a href="../minigames/m7_1.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="topic7_2.html" class="nav-btn">Next Topic ➡️</a>
+    </div>
+
+    <script>
+        // --- DRAW SVG GRID ---
+        function drawGrid() {
+            const gridGroup = document.getElementById('grid-lines');
+            const scale = 20; // 20px = 1 unit
+            // Grid lines every 1 unit
+            for (let i = 0; i <= 400; i += scale) {
+                // Vertical lines
+                if(i !== 200) gridGroup.innerHTML += `<line x1="${i}" y1="0" x2="${i}" y2="400" class="grid-line"/>`;
+                // Horizontal lines
+                if(i !== 200) gridGroup.innerHTML += `<line x1="0" y1="${i}" x2="400" y2="${i}" class="grid-line"/>`;
+            }
+        }
+        drawGrid();
+
+        // --- LOGIC 1: THE VISUALIZER ---
+        function updateVisualizer() {
+            let x1 = parseInt(document.getElementById('sim1-x1').value);
+            let y1 = parseInt(document.getElementById('sim1-y1').value);
+            let x2 = parseInt(document.getElementById('sim1-x2').value);
+            let y2 = parseInt(document.getElementById('sim1-y2').value);
+
+            // Update Labels
+            document.getElementById('lbl-a-x').textContent = x1;
+            document.getElementById('lbl-a-y').textContent = y1;
+            document.getElementById('lbl-b-x').textContent = x2;
+            document.getElementById('lbl-b-y').textContent = y2;
+
+            // Math to SVG Coordinates Mapping
+            // Origin is at (200, 200), Scale is 20px/unit. Y-axis is inverted in SVG.
+            const scale = 20;
+            let cx1 = 200 + (x1 * scale);
+            let cy1 = 200 - (y1 * scale);
+            let cx2 = 200 + (x2 * scale);
+            let cy2 = 200 - (y2 * scale);
+
+            // Move points
+            document.getElementById('pt-a').setAttribute('cx', cx1);
+            document.getElementById('pt-a').setAttribute('cy', cy1);
+            document.getElementById('pt-b').setAttribute('cx', cx2);
+            document.getElementById('pt-b').setAttribute('cy', cy2);
+
+            // Labels positioning (offset slightly)
+            document.getElementById('txt-pt-a').setAttribute('x', cx1 - 15);
+            document.getElementById('txt-pt-a').setAttribute('y', cy1 - 10);
+            document.getElementById('txt-pt-b').setAttribute('x', cx2 + 10);
+            document.getElementById('txt-pt-b').setAttribute('y', cy2 - 10);
+
+            // Draw right triangle lines
+            // Corner point C is at (x2, y1)
+            let cx_c = 200 + (x2 * scale);
+            let cy_c = 200 - (y1 * scale);
+
+            let lineDx = document.getElementById('line-dx');
+            lineDx.setAttribute('x1', cx1);
+            lineDx.setAttribute('y1', cy1);
+            lineDx.setAttribute('x2', cx_c);
+            lineDx.setAttribute('y2', cy_c);
+
+            let lineDy = document.getElementById('line-dy');
+            lineDy.setAttribute('x1', cx_c);
+            lineDy.setAttribute('y1', cy_c);
+            lineDy.setAttribute('x2', cx2);
+            lineDy.setAttribute('y2', cy2);
+
+            let lineDist = document.getElementById('line-dist');
+            lineDist.setAttribute('x1', cx1);
+            lineDist.setAttribute('y1', cy1);
+            lineDist.setAttribute('x2', cx2);
+            lineDist.setAttribute('y2', cy2);
+
+            // Distance math
+            let dx = Math.abs(x2 - x1);
+            let dy = Math.abs(y2 - y1);
+            let dist = Math.sqrt(dx*dx + dy*dy);
+
+            // Position dx, dy text
+            document.getElementById('txt-dx').setAttribute('x', (cx1 + cx_c) / 2);
+            document.getElementById('txt-dx').setAttribute('y', cy_c + (y1 >= y2 ? 15 : -5)); // Adjust label above/below line
+
+            document.getElementById('txt-dy').setAttribute('x', cx_c + (x2 >= x1 ? 5 : -25)); // Adjust label left/right of line
+            document.getElementById('txt-dy').setAttribute('y', (cy_c + cy2) / 2 + 5);
+
+            document.getElementById('txt-dist').setAttribute('x', (cx1 + cx2) / 2 - 10);
+            document.getElementById('txt-dist').setAttribute('y', (cy1 + cy2) / 2 - 10);
+
+            // Dashboard updates
+            document.getElementById('val-dx').textContent = dx;
+            document.getElementById('val-dy').textContent = dy;
+            document.getElementById('val-dx-sq').textContent = dx*dx;
+            document.getElementById('val-dy-sq').textContent = dy*dy;
+            document.getElementById('val-final-dist').textContent = dist.toFixed(2).replace('.00', '');
+        }
+
+        // --- LOGIC 2: STEP-BY-STEP SOLVER ---
+        function solveDistance() {
+            let x1 = parseFloat(document.getElementById('val-x1').value);
+            let y1 = parseFloat(document.getElementById('val-y1').value);
+            let x2 = parseFloat(document.getElementById('val-x2').value);
+            let y2 = parseFloat(document.getElementById('val-y2').value);
+            
+            let container = document.getElementById('steps-container');
+            let sErr = document.getElementById('step-error');
+            let s1 = document.getElementById('step1');
+            let s2 = document.getElementById('step2');
+            let s3 = document.getElementById('step3');
+            let s4 = document.getElementById('step4');
+
+            container.style.display = 'block';
+
+            if (isNaN(x1) || isNaN(y1) || isNaN(x2) || isNaN(y2)) {
+                sErr.innerHTML = "Please enter valid numbers in all 4 boxes.";
+                sErr.style.display = 'block';
+                s1.style.display = 'none'; s2.style.display = 'none'; s3.style.display = 'none'; s4.style.display = 'none';
+                return;
+            }
+
+            sErr.style.display = 'none';
+
+            // Formatters for negative numbers (e.g., --5 becomes +5)
+            let x1_fmt = x1 < 0 ? `(${x1})` : x1;
+            let y1_fmt = y1 < 0 ? `(${y1})` : y1;
+            let x2_fmt = x2 < 0 ? `(${x2})` : x2;
+            let y2_fmt = y2 < 0 ? `(${y2})` : y2;
+
+            let dx = x2 - x1;
+            let dy = y2 - y1;
+
+            let dx_sq = dx * dx;
+            let dy_sq = dy * dy;
+
+            let sum_sq = dx_sq + dy_sq;
+            let final_dist = Math.sqrt(sum_sq);
+
+            // Step 1: Substitute
+            setTimeout(() => {
+                s1.innerHTML = `<strong>Step 1: Substitute the coordinates into the formula</strong><br>
+                                d = √[ (x<sub>2</sub> - x<sub>1</sub>)² + (y<sub>2</sub> - y<sub>1</sub>)² ]<br>
+                                d = √[ (${x2_fmt} - ${x1_fmt})² + (${y2_fmt} - ${y1_fmt})² ]`;
+                s1.style.display = 'block';
+            }, 100);
+
+            // Step 2: Subtract
+            setTimeout(() => {
+                s2.innerHTML = `<strong>Step 2: Simplify the brackets (Find the horizontal and vertical gaps)</strong><br>
+                                d = √[ (${dx})² + (${dy})² ]`;
+                s2.style.display = 'block';
+            }, 800);
+
+            // Step 3: Square
+            setTimeout(() => {
+                s3.innerHTML = `<strong>Step 3: Square the differences and add them</strong><br>
+                                d = √[ ${dx_sq} + ${dy_sq} ]<br>
+                                d = √${sum_sq}`;
+                s3.style.display = 'block';
+            }, 1500);
+
+            // Step 4: Root
+            setTimeout(() => {
+                let dist_fmt = Number.isInteger(final_dist) ? final_dist : final_dist.toFixed(3);
+                s4.innerHTML = `<strong>Step 4: Take the square root</strong><br><br>
+                                🎉 <strong>Distance = ${dist_fmt} units</strong>`;
+                s4.style.display = 'block';
+            }, 2200);
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer Step-by-Step';
+                if(id === 'ans2' || id === 'ans3') btn.textContent = 'Show Answer';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        // Init
+        window.onload = function() {
+            updateVisualizer();
+        };
+    </script>
+</body>
+</html>

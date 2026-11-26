@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Volume of a Combination of Solids - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.2em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; }
+        .input-box.small { width: 100px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .formula-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
+        .formula-table th, .formula-table td { padding: 15px; border: 1px solid var(--border-main); text-align: center; font-size: 1.1em; line-height: 1.4; }
+        .formula-table th { background: var(--bg-dark); color: var(--text-main); }
+        
+        .slider-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .slider-group { background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--border-main); flex: 1; min-width: 150px; text-align: center; }
+        .slider-group label { display: block; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; margin-top: 10px; }
+
+        .svg-canvas { width: 100%; max-width: 600px; height: auto; background: #fff; border-radius: 10px; border: 2px solid #ddd; margin: 0 auto 20px auto; display: block; }
+        .scene-element { transition: all 0.1s ease-out; }
+        
+        .qa-box { background: var(--bg-light); padding: 20px; border-radius: 15px; margin: 15px 0; border-left: 6px solid var(--btn-main); text-align: left; }
+        .qa-question { font-weight: bold; color: var(--text-main); font-size: 1.1em; margin-bottom: 10px; }
+        .qa-answer { background: white; padding: 15px; border-radius: 8px; display: none; margin-top: 10px; color: #555; line-height: 1.5; }
+        .show-answer-btn { background: var(--btn-main); color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; margin-top: 10px; transition: transform 0.2s; }
+        .show-answer-btn:hover { background: var(--btn-hover); transform: scale(1.05); }
+
+        .fraction { display: inline-block; vertical-align: middle; margin: 0 5px; text-align: center; font-size: 0.9em; font-weight: bold; }
+        .fraction span { display: block; padding: 2px 5px; }
+        .fraction span.fdn { border-top: 2px solid var(--text-main); }
+    </style>
+</head>
+<body class="theme-ch12">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>🧪 Volume of a Combination of Solids</h1>
+    <p class="subtitle">When shapes merge, their capacity perfectly adds up!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>The Rule of Additive Volume</h2>
+        <p>In the previous topic, we learned that Surface Area gets complicated because hidden faces must be subtracted. However, <strong>Volume is much simpler!</strong> Volume measures the 3D space an object occupies (or its capacity to hold something). </p>
+        <div style="background: var(--bg-light); padding: 15px; border-radius: 10px; text-align: center; font-weight: bold; color: var(--text-main); margin-bottom: 15px;">
+            Total Volume = Volume of Solid 1 + Volume of Solid 2
+        </div>
+        <p>If you build a toy by sticking a cone on a cylinder, the total amount of wood needed is simply the volume of the cone plus the volume of the cylinder.</p>
+        
+        <table class="formula-table">
+            <tr>
+                <th style="width: 25%;">Solid</th>
+                <th>Volume Formula</th>
+            </tr>
+            <tr>
+                <td><strong>Cylinder</strong></td>
+                <td class="math-text">πr²h</td>
+            </tr>
+            <tr>
+                <td><strong>Cone</strong></td>
+                <td class="math-text"><div class="fraction"><span>1</span><span class="fdn">3</span></div> πr²h</td>
+            </tr>
+            <tr>
+                <td><strong>Sphere</strong></td>
+                <td class="math-text"><div class="fraction"><span>4</span><span class="fdn">3</span></div> πr³</td>
+            </tr>
+            <tr>
+                <td><strong>Hemisphere</strong></td>
+                <td class="math-text"><div class="fraction"><span>2</span><span class="fdn">3</span></div> πr³</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE ROCKET (CONE ON CYLINDER) -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🚀 1. The Rocket Constructor</h2>
+        <p style="text-align: center; color: #666;">A model rocket is made of a cylindrical body with a conical nose cone. Adjust the dimensions of the engine compartment (cylinder) and the nose (cone) to calculate the total internal volume!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>Base Radius (r) = <span id="lbl-rock-r">5</span> cm</label>
+                    <input type="range" id="sim1-r" min="2" max="10" value="5" step="1" oninput="updateRocket()">
+                </div>
+                <div class="slider-group">
+                    <label>Cyl. Height (H) = <span id="lbl-rock-hc">15</span> cm</label>
+                    <input type="range" id="sim1-hc" min="5" max="25" value="15" step="1" oninput="updateRocket()">
+                </div>
+                <div class="slider-group">
+                    <label>Cone Height (h) = <span id="lbl-rock-h">8</span> cm</label>
+                    <input type="range" id="sim1-h" min="3" max="15" value="8" step="1" oninput="updateRocket()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 400 450" style="max-width: 400px;">
+                <!-- Cylinder Body -->
+                <rect id="rock-cyl" class="scene-element" x="0" y="0" width="0" height="0" fill="var(--bg-light)" stroke="var(--btn-main)" stroke-width="3" />
+                
+                <!-- Cone Top -->
+                <polygon id="rock-cone" class="scene-element" points="" fill="var(--bg-dark)" stroke="var(--btn-main)" stroke-width="3" />
+                
+                <!-- Hidden Base -->
+                <line id="rock-base" class="scene-element" x1="0" y1="0" x2="0" y2="0" stroke="#888" stroke-width="2" stroke-dasharray="6,4" />
+
+                <!-- Height Line Cone -->
+                <line id="rock-h-line" class="scene-element" x1="0" y1="0" x2="0" y2="0" stroke="#333" stroke-width="2" stroke-dasharray="4,4" />
+                <text id="txt-rock-h" class="scene-element" x="0" y="0" font-weight="bold" fill="#333">h</text>
+
+                <!-- Height Line Cylinder -->
+                <line id="rock-hc-line" class="scene-element" x1="0" y1="0" x2="0" y2="0" stroke="#333" stroke-width="2" stroke-dasharray="4,4" />
+                <text id="txt-rock-hc" class="scene-element" x="0" y="0" font-weight="bold" fill="#333">H</text>
+
+                <!-- Radius Label -->
+                <line id="rock-r-line" class="scene-element" x1="0" y1="0" x2="0" y2="0" stroke="#c62828" stroke-width="2" />
+                <text id="txt-rock-r" class="scene-element" x="0" y="0" font-weight="bold" fill="#c62828">r</text>
+            </svg>
+
+            <div class="step-box">
+                <strong style="font-size: 1.1em;">Volume Breakdown (Using π = 22/7):</strong><br><br>
+                1. <strong>Volume of Cylinder:</strong> πr²H = (22/7) × <span id="math-rock-r1">5</span>² × <span id="math-rock-hc">15</span> = <strong><span id="math-rock-vcyl">1178.57</span> cm³</strong><br><br>
+                2. <strong>Volume of Cone:</strong> (1/3)πr²h = (1/3) × (22/7) × <span id="math-rock-r2">5</span>² × <span id="math-rock-h">8</span> = <strong><span id="math-rock-vcone">209.52</span> cm³</strong><br><br>
+                <div style="border-top: 2px dashed #ccc; margin: 10px 0;"></div>
+                <span class="math-text">Total Volume = <span id="math-rock-tot" style="color: var(--btn-main);">1388.10 cm³</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: THE SCOOPED CYLINDER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🥄 2. Subtractive Volume (The Wooden Article)</h2>
+        <p style="text-align: center; color: #666;">A wooden article is made by scooping out a hemisphere from each end of a solid cylinder. To find the volume of the remaining wood, we must <strong>subtract</strong> the scooped volumes!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>Base Radius (r) = <span id="lbl-scoop-r">3.5</span> cm</label>
+                    <input type="range" id="sim2-r" min="2" max="7" value="3.5" step="0.5" oninput="updateScoop()">
+                </div>
+                <div class="slider-group">
+                    <label>Cyl. Height (H) = <span id="lbl-scoop-h">20</span> cm</label>
+                    <!-- Min height must be 2*r to prevent overlapping scoops -->
+                    <input type="range" id="sim2-h" min="15" max="35" value="20" step="1" oninput="updateScoop()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 400 450" style="max-width: 400px;">
+                <!-- Main Cylinder Outline -->
+                <rect id="scoop-cyl" class="scene-element" x="0" y="0" width="0" height="0" fill="var(--bg-light)" stroke="var(--btn-main)" stroke-width="3" />
+                
+                <!-- Top Scoop (Hemisphere) -->
+                <path id="scoop-top" class="scene-element" d="" fill="#fff" stroke="var(--btn-main)" stroke-width="3" stroke-dasharray="6,4" />
+                
+                <!-- Bottom Scoop (Hemisphere) -->
+                <path id="scoop-bot" class="scene-element" d="" fill="#fff" stroke="var(--btn-main)" stroke-width="3" stroke-dasharray="6,4" />
+
+                <!-- Height Line -->
+                <line id="scoop-h-line" class="scene-element" x1="0" y1="0" x2="0" y2="0" stroke="#333" stroke-width="2" />
+                <text id="txt-scoop-h" class="scene-element" x="0" y="0" font-weight="bold" fill="#333">H = 20</text>
+
+                <!-- Radius Label -->
+                <line id="scoop-r-line" class="scene-element" x1="0" y1="0" x2="0" y2="0" stroke="#c62828" stroke-width="2" />
+                <text id="txt-scoop-r" class="scene-element" x="0" y="0" font-weight="bold" fill="#c62828">r = 3.5</text>
+            </svg>
+
+            <div class="step-box">
+                <strong style="font-size: 1.1em;">Volume Breakdown (Using π = 22/7):</strong><br><br>
+                1. <strong>Original Cylinder Volume:</strong> πr²H = (22/7) × <span id="math-scoop-r1">3.5</span>² × <span id="math-scoop-h">20</span> = <strong><span id="math-scoop-vcyl">770.00</span> cm³</strong><br><br>
+                2. <strong>Volume of Two Scoops:</strong> 2 × (2/3)πr³ = (4/3) × (22/7) × <span id="math-scoop-r2">3.5</span>³ = <strong><span id="math-scoop-vhemi">179.67</span> cm³</strong><br><br>
+                <div style="border-top: 2px dashed #ccc; margin: 10px 0;"></div>
+                <span class="math-text">Remaining Volume = Cylinder − Scoops = <span id="math-scoop-tot" style="color: var(--btn-main);">590.33 cm³</span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: A solid is in the shape of a cone standing on a hemisphere with both their radii being equal to 1 cm and the height of the cone is equal to its radius. Find the volume of the solid in terms of π.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Step 1: Identify dimensions.</strong><br>
+                Radius (r) = 1 cm.<br>
+                Cone height (h) = 1 cm.<br><br>
+                <strong>Step 2: Volume of Cone.</strong><br>
+                Vol(cone) = (1/3)πr²h = (1/3) × π × (1)² × (1) = <strong>π/3 cm³</strong>.<br><br>
+                <strong>Step 3: Volume of Hemisphere.</strong><br>
+                Vol(hemi) = (2/3)πr³ = (2/3) × π × (1)³ = <strong>2π/3 cm³</strong>.<br><br>
+                <strong>Step 4: Total Volume.</strong><br>
+                Total = π/3 + 2π/3 = 3π/3 = <strong>π cm³</strong>.
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: A Gulab Jamun contains sugar syrup up to about 30% of its volume. Find approximately how much syrup would be found in 45 gulab jamuns, each shaped like a cylinder with two hemispherical ends with length 5 cm and diameter 2.8 cm.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer Summary</button>
+            <div class="qa-answer" id="ans2">
+                1. Radius (r) = 2.8 / 2 = 1.4 cm.<br>
+                2. Length of cylindrical part (h) = Total Length - 2(radius) = 5 - 2(1.4) = 5 - 2.8 = 2.2 cm.<br>
+                3. Vol of 1 Gulab Jamun = Vol(Cylinder) + 2 × Vol(Hemisphere) = πr²h + (4/3)πr³.<br>
+                4. Vol of 1 piece ≈ 25.05 cm³.<br>
+                5. Vol of 45 pieces = 45 × 25.05 ≈ 1127.25 cm³.<br>
+                6. Volume of Syrup = 30% of Total Volume = 0.30 × 1127.25 ≈ <strong>338 cm³</strong>.
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="topic12_1.html" class="nav-btn chapter-btn">⬅️ Prev Topic </a>
+		<a href="../chapters/chapter12.html" class="nav-btn">📑 Chapter Index</a>
+		<a href="../minigames/m12_2.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+		<a href="../chapters/chapter13.html" class="nav-btn">Next Chapter ➡️</a>
+
+    </div>
+
+    <script>
+        // --- LOGIC 1: THE ROCKET (CONE ON CYLINDER) ---
+        function updateRocket() {
+            let r = parseFloat(document.getElementById('sim1-r').value);
+            let H = parseFloat(document.getElementById('sim1-hc').value);
+            let h = parseFloat(document.getElementById('sim1-h').value);
+            
+            document.getElementById('lbl-rock-r').textContent = r;
+            document.getElementById('lbl-rock-hc').textContent = H;
+            document.getElementById('lbl-rock-h').textContent = h;
+
+            // Math
+            let pi = 22 / 7;
+            let vCyl = pi * r * r * H;
+            let vCone = (1/3) * pi * r * r * h;
+            let total = vCyl + vCone;
+
+            document.getElementById('math-rock-r1').textContent = r;
+            document.getElementById('math-rock-hc').textContent = H;
+            document.getElementById('math-rock-r2').textContent = r;
+            document.getElementById('math-rock-h').textContent = h;
+
+            document.getElementById('math-rock-vcyl').textContent = vCyl.toFixed(2);
+            document.getElementById('math-rock-vcone').textContent = vCone.toFixed(2);
+            document.getElementById('math-rock-tot').textContent = total.toFixed(2) + " cm³";
+
+            // Visual Mapping
+            let cx = 200, base_y = 380; // Bottom center
+            let scale = 10; // pixels per cm
+            let svgR = r * scale;
+            let svgHC = H * scale;
+            let svgH = h * scale;
+
+            // Cylinder
+            let cylY = base_y - svgHC;
+            document.getElementById('rock-cyl').setAttribute('x', cx - svgR);
+            document.getElementById('rock-cyl').setAttribute('y', cylY);
+            document.getElementById('rock-cyl').setAttribute('width', svgR * 2);
+            document.getElementById('rock-cyl').setAttribute('height', svgHC);
+
+            // Cone
+            let pLeft = `${cx - svgR},${cylY}`;
+            let pRight = `${cx + svgR},${cylY}`;
+            let pTop = `${cx},${cylY - svgH}`;
+            document.getElementById('rock-cone').setAttribute('points', `${pLeft} ${pRight} ${pTop}`);
+
+            // Hidden Base
+            document.getElementById('rock-base').setAttribute('x1', cx - svgR);
+            document.getElementById('rock-base').setAttribute('x2', cx + svgR);
+            document.getElementById('rock-base').setAttribute('y1', cylY);
+            document.getElementById('rock-base').setAttribute('y2', cylY);
+
+            // Lines & Labels
+            document.getElementById('rock-hc-line').setAttribute('x1', cx + svgR + 10);
+            document.getElementById('rock-hc-line').setAttribute('x2', cx + svgR + 10);
+            document.getElementById('rock-hc-line').setAttribute('y1', base_y);
+            document.getElementById('rock-hc-line').setAttribute('y2', cylY);
+            document.getElementById('txt-rock-hc').textContent = `H = ${H}`;
+            document.getElementById('txt-rock-hc').setAttribute('x', cx + svgR + 15);
+            document.getElementById('txt-rock-hc').setAttribute('y', base_y - svgHC/2 + 5);
+
+            document.getElementById('rock-h-line').setAttribute('x1', cx);
+            document.getElementById('rock-h-line').setAttribute('x2', cx);
+            document.getElementById('rock-h-line').setAttribute('y1', cylY);
+            document.getElementById('rock-h-line').setAttribute('y2', cylY - svgH);
+            document.getElementById('txt-rock-h').textContent = `h = ${h}`;
+            document.getElementById('txt-rock-h').setAttribute('x', cx + 10);
+            document.getElementById('txt-rock-h').setAttribute('y', cylY - svgH/2 + 5);
+
+            document.getElementById('rock-r-line').setAttribute('x1', cx);
+            document.getElementById('rock-r-line').setAttribute('x2', cx + svgR);
+            document.getElementById('rock-r-line').setAttribute('y1', base_y - 10);
+            document.getElementById('rock-r-line').setAttribute('y2', base_y - 10);
+            document.getElementById('txt-rock-r').textContent = `r = ${r}`;
+            document.getElementById('txt-rock-r').setAttribute('x', cx + svgR/2 - 15);
+            document.getElementById('txt-rock-r').setAttribute('y', base_y - 15);
+        }
+
+        // --- LOGIC 2: THE SCOOPED CYLINDER ---
+        function updateScoop() {
+            let r = parseFloat(document.getElementById('sim2-r').value);
+            let H = parseFloat(document.getElementById('sim2-h').value);
+            
+            // Constraint: Height must be at least 2*r to avoid visual overlap
+            if (H < 2 * r) {
+                H = Math.ceil(2 * r);
+                document.getElementById('sim2-h').value = H;
+            }
+
+            document.getElementById('lbl-scoop-r').textContent = r.toFixed(1);
+            document.getElementById('lbl-scoop-h').textContent = H;
+
+            // Math
+            let pi = 22 / 7;
+            let vCyl = pi * r * r * H;
+            let vHemiTotal = (4/3) * pi * r * r * r; // Two hemispheres = 1 sphere
+            let total = vCyl - vHemiTotal;
+
+            document.getElementById('math-scoop-r1').textContent = r.toFixed(1);
+            document.getElementById('math-scoop-h').textContent = H;
+            document.getElementById('math-scoop-r2').textContent = r.toFixed(1);
+
+            document.getElementById('math-scoop-vcyl').textContent = vCyl.toFixed(2);
+            document.getElementById('math-scoop-vhemi').textContent = vHemiTotal.toFixed(2);
+            document.getElementById('math-scoop-tot').textContent = total.toFixed(2) + " cm³";
+
+            // Visual Mapping
+            let cx = 200, cy = 225; // Center of canvas
+            let scale = 10; // pixels per cm
+            let svgR = r * scale;
+            let svgH = H * scale;
+
+            let cylTop = cy - svgH / 2;
+            let cylBot = cy + svgH / 2;
+            let cylLeft = cx - svgR;
+
+            // Cylinder Outline
+            document.getElementById('scoop-cyl').setAttribute('x', cylLeft);
+            document.getElementById('scoop-cyl').setAttribute('y', cylTop);
+            document.getElementById('scoop-cyl').setAttribute('width', svgR * 2);
+            document.getElementById('scoop-cyl').setAttribute('height', svgH);
+
+            // Scoops (Hemispheres inside)
+            // Top scoop curving down
+            let topPath = `M ${cylLeft},${cylTop} A ${svgR},${svgR} 0 0,0 ${cx + svgR},${cylTop}`;
+            // Bottom scoop curving up
+            let botPath = `M ${cylLeft},${cylBot} A ${svgR},${svgR} 0 0,1 ${cx + svgR},${cylBot}`;
+
+            document.getElementById('scoop-top').setAttribute('d', topPath);
+            document.getElementById('scoop-bot').setAttribute('d', botPath);
+
+            // Lines & Labels
+            document.getElementById('scoop-h-line').setAttribute('x1', cx - svgR - 20);
+            document.getElementById('scoop-h-line').setAttribute('x2', cx - svgR - 20);
+            document.getElementById('scoop-h-line').setAttribute('y1', cylTop);
+            document.getElementById('scoop-h-line').setAttribute('y2', cylBot);
+            document.getElementById('txt-scoop-h').textContent = `H = ${H}`;
+            document.getElementById('txt-scoop-h').setAttribute('x', cx - svgR - 70);
+            document.getElementById('txt-scoop-h').setAttribute('y', cy + 5);
+
+            document.getElementById('scoop-r-line').setAttribute('x1', cx);
+            document.getElementById('scoop-r-line').setAttribute('x2', cx + svgR);
+            document.getElementById('scoop-r-line').setAttribute('y1', cy);
+            document.getElementById('scoop-r-line').setAttribute('y2', cy);
+            document.getElementById('txt-scoop-r').textContent = `r = ${r.toFixed(1)}`;
+            document.getElementById('txt-scoop-r').setAttribute('x', cx + svgR/2 - 20);
+            document.getElementById('txt-scoop-r').setAttribute('y', cy - 10);
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer Step-by-Step';
+                if(id === 'ans2') btn.textContent = 'Show Answer Summary';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        // Init
+        window.onload = function() {
+            updateRocket();
+            updateScoop();
+        };
+    </script>
+</body>
+</html>

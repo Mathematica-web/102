@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fundamental Theorem of Arithmetic - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .factor-node { display: inline-block; background: var(--btn-main); color: white; padding: 10px 20px; border-radius: 50px; font-weight: bold; font-size: 1.2em; margin: 5px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.2em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; }
+        .input-box.small { width: 100px; }
+        .input-box.large { width: 250px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; }
+        
+        /* MULTI-NUMBER HCF/LCM STYLES */
+        .n-input-group { display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .factor-table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        .factor-table td, .factor-table th { padding: 10px; border: 1px solid #ddd; text-align: center; font-size: 1.2em; }
+        .factor-table th { background: var(--bg-dark); color: var(--text-main); }
+    </style>
+</head>
+<body class="theme-ch1">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>🧱 Fundamental Theorem of Arithmetic</h1>
+    <p class="subtitle">Every composite number is just a unique recipe of prime ingredients!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>What is the Theorem?</h2>
+        <p>The <strong>Fundamental Theorem of Arithmetic (Theorem 1.1)</strong> states that every composite number can be expressed (factorised) as a product of primes, and this factorisation is <strong>unique</strong>, apart from the order in which the prime factors occur.</p>
+        <table class="formula-table">
+            <tr>
+                <th>Concept</th>
+                <th>Explanation</th>
+            </tr>
+            <tr>
+                <td><strong>Prime Numbers</strong></td>
+                <td>Numbers greater than 1 that only have two factors: 1 and themselves (e.g., 2, 3, 5, 7, 11).</td>
+            </tr>
+            <tr>
+                <td><strong>HCF (Highest Common Factor)</strong></td>
+                <td>The product of the <strong>smallest</strong> power of each common prime factor.</td>
+            </tr>
+            <tr>
+                <td><strong>LCM (Lowest Common Multiple)</strong></td>
+                <td>The product of the <strong>greatest</strong> power of each prime factor involved.</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THEOREM 1.1 VERIFIER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">⚙️ 1. Theorem 1.1 Verifier</h2>
+        <p style="text-align: center; color: #666;">Can you break the uniqueness rule? Enter a target number, then type in a combination of prime factors (separated by commas). See if the theorem holds up!</p>
+
+        <div class="interactive-container">
+            <div style="display: flex; gap: 15px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; align-items: center;">
+                <div>
+                    <label class="math-text">Target Number:</label><br>
+                    <input type="number" id="thm11-target" class="input-box small" value="60" min="2" max="10000">
+                </div>
+                <div>
+                    <label class="math-text">Your Factors (comma separated):</label><br>
+                    <input type="text" id="thm11-factors" class="input-box large" value="5, 2, 3, 2" placeholder="e.g., 2, 3, 5">
+                </div>
+            </div>
+            <button class="action-btn" onclick="verifyTheorem11()">Verify Factorization</button>
+
+            <div id="thm11-output" style="display: none; margin-top: 25px;">
+                <div class="live-dashboard">
+                    <div class="dash-card">
+                        <span style="color: #666;">Are they all Primes?</span>
+                        <span id="thm11-isprime" class="val-num" style="color: #555;">--</span>
+                    </div>
+                    <div class="dash-card">
+                        <span style="color: #666;">Does Product = Target?</span>
+                        <span id="thm11-product" class="val-num" style="color: #555;">--</span>
+                    </div>
+                </div>
+
+                <div id="thm11-verdict" class="step-box" style="margin-top: 20px; border-left: 5px solid var(--btn-main);">
+                    <!-- Handled by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: PRIME FACTORIZATION ENGINE -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🧬 2. The Prime Factorization Engine</h2>
+        <p style="text-align: center; color: #666;">Enter any composite number between 2 and 9999 to automatically break it down into its core prime building blocks.</p>
+
+        <div class="interactive-container">
+            <div style="margin-bottom: 20px;">
+                <label class="math-text">Enter Number:</label>
+                <input type="number" id="prime-input" class="input-box small" value="360" min="2" max="9999">
+                <button class="action-btn" onclick="generateFactorTree()">Factorize!</button>
+            </div>
+            
+            <div id="factor-output" class="step-box" style="display: none;">
+                <div style="margin-bottom: 15px; font-size: 1.1em; color: #555;">Breaking down the number...</div>
+                <div id="factor-visual" style="text-align: center; margin-bottom: 20px;"></div>
+                <div class="math-text" id="factor-equation" style="text-align: center; font-size: 1.5em; color: var(--text-main);"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 3: MULTI-NUMBER CALCULATOR -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🌐 3. Multi-Number Factor Analyzer</h2>
+        <p style="text-align: center; color: #666;">Calculate HCF and LCM for up to 5 numbers at once by extracting their prime factors. See how HCF takes the lowest powers, and LCM takes the highest!</p>
+
+        <div class="interactive-container">
+            <div class="n-input-group">
+                <label class="math-text">How many numbers? (2-5): </label>
+                <input type="number" id="num-count" class="input-box small" value="3" min="2" max="5" onchange="generateNInputs()">
+            </div>
+            
+            <div id="n-inputs-container" class="n-input-group">
+                <!-- Generated by JS -->
+            </div>
+            
+            <button class="action-btn" onclick="calculateMultiHCFLCM()">Analyze Factors</button>
+
+            <div id="multi-output" class="step-box" style="display: none; margin-top: 25px;">
+                <h3 style="color: var(--text-main); text-align: center;">Prime Factorization Matrix</h3>
+                <table class="factor-table" id="matrix-table">
+                    <!-- Populated by JS -->
+                </table>
+
+                <div class="live-dashboard" style="margin-top: 20px;">
+                    <div class="dash-card" style="border-color: #f44336; background: #ffebee;">
+                        <span style="color: #b71c1c;">HCF (Lowest Powers)</span>
+                        <span id="multi-hcf-formula" class="math-text" style="font-size: 1em; color: #555; display: block; margin: 10px 0;"></span>
+                        <span id="multi-hcf-result" class="val-num" style="color: #f44336;"></span>
+                    </div>
+                    <div class="dash-card" style="border-color: #4caf50; background: #e8f5e9;">
+                        <span style="color: #1b5e20;">LCM (Highest Powers)</span>
+                        <span id="multi-lcm-formula" class="math-text" style="font-size: 1em; color: #555; display: block; margin: 10px 0;"></span>
+                        <span id="multi-lcm-result" class="val-num" style="color: #4caf50;"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 4: HCF & LCM VERIFIER (A * B) -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">⚖️ 4. The Magic Equation Balancer</h2>
+        <p style="text-align: center; color: #666;">For any two numbers, their product always equals the product of their HCF and LCM!</p>
+
+        <div class="interactive-container">
+            <div style="display: flex; justify-content: center; align-items: center; flex-wrap: wrap; margin-bottom: 20px;">
+                <span class="math-text">Number A:</span>
+                <input type="number" id="val-a" class="input-box small" value="26" min="1" max="999">
+                <span class="math-text" style="margin-left: 15px;">Number B:</span>
+                <input type="number" id="val-b" class="input-box small" value="91" min="1" max="999">
+            </div>
+            <button class="action-btn" onclick="calculateHCFLCM()">Prove the Theorem</button>
+
+            <div id="hcf-lcm-output" style="display: none; margin-top: 25px;">
+                <div class="live-dashboard">
+                    <div class="dash-card">
+                        <span style="color: #666;">HCF</span>
+                        <span id="out-hcf" class="val-num" style="color: var(--btn-main);"></span>
+                    </div>
+                    <div class="dash-card">
+                        <span style="color: #666;">LCM</span>
+                        <span id="out-lcm" class="val-num" style="color: var(--text-main);"></span>
+                    </div>
+                </div>
+
+                <div class="step-box" style="text-align: center; border-left: none; border-top: 5px solid var(--btn-main);">
+                    <div style="font-size: 1.2em; margin-bottom: 15px;"><strong>Check the rule: HCF × LCM = A × B</strong></div>
+                    <div style="display: flex; justify-content: space-around; flex-wrap: wrap; margin-top: 15px;">
+                        <div style="padding: 15px; background: var(--bg-light); border-radius: 10px; min-width: 200px;">
+                            <div style="color: #555; margin-bottom: 5px;">HCF × LCM</div>
+                            <div class="math-text" id="calc-left"></div>
+                        </div>
+                        <div style="padding: 15px; background: var(--bg-light); border-radius: 10px; min-width: 200px;">
+                            <div style="color: #555; margin-bottom: 5px;">A × B</div>
+                            <div class="math-text" id="calc-right"></div>
+                        </div>
+                    </div>
+                    <div id="proof-result" class="math-text" style="margin-top: 20px; color: #4caf50; font-size: 1.6em;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        <div class="qa-box">
+            <div class="qa-question">Q1: Find the LCM and HCF of 12, 15 and 21 by applying the prime factorisation method.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Step 1:</strong> Factorize each number.<br>
+                12 = 2² × 3<br>
+                15 = 3 × 5<br>
+                21 = 3 × 7<br><br>
+                <strong>Step 2: HCF (Smallest common powers)</strong><br>
+                The only common prime factor is 3. Its smallest power is 3¹.<br>
+                HCF = 3<br><br>
+                <strong>Step 3: LCM (Greatest powers of all factors)</strong><br>
+                The prime factors involved are 2, 3, 5, and 7.<br>
+                LCM = 2² × 3¹ × 5¹ × 7¹ = 420.
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="../chapters/chapter1.html" class="nav-btn chapter-btn">📑 Chapter Index</a>
+        <a href="../minigames/m1_1.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="topic1_2.html" class="nav-btn">Next Topic ➡️</a>
+    </div>
+
+    <script>
+        // --- LOGIC 1: THEOREM 1.1 VERIFIER ---
+        function checkPrime(n) {
+            if (n <= 1) return false;
+            if (n <= 3) return true;
+            if (n % 2 === 0 || n % 3 === 0) return false;
+            for (let i = 5; i * i <= n; i += 6) {
+                if (n % i === 0 || n % (i + 2) === 0) return false;
+            }
+            return true;
+        }
+
+        function verifyTheorem11() {
+            let target = parseInt(document.getElementById('thm11-target').value);
+            let factorsRaw = document.getElementById('thm11-factors').value;
+            
+            if (isNaN(target) || target < 2) return alert("Please enter a valid target number.");
+            
+            let parts = factorsRaw.split(',');
+            let factors = [];
+            let allValidNumbers = true;
+            
+            for(let p of parts) {
+                let val = parseInt(p.trim());
+                if (isNaN(val)) {
+                    allValidNumbers = false; break;
+                }
+                factors.push(val);
+            }
+
+            if (!allValidNumbers || factors.length === 0) {
+                return alert("Please enter a valid comma-separated list of numbers (e.g., 2, 3, 5).");
+            }
+
+            document.getElementById('thm11-output').style.display = 'block';
+
+            let allPrimes = true;
+            let badPrime = null;
+            let product = 1;
+
+            factors.forEach(f => {
+                product *= f;
+                if (!checkPrime(f)) {
+                    allPrimes = false;
+                    badPrime = f;
+                }
+            });
+
+            let dispPrime = document.getElementById('thm11-isprime');
+            let dispProd = document.getElementById('thm11-product');
+            let verdict = document.getElementById('thm11-verdict');
+
+            dispPrime.textContent = allPrimes ? "Yes" : "No";
+            dispPrime.style.color = allPrimes ? "#4caf50" : "#f44336";
+
+            dispProd.textContent = `${product} == ${target} ? ${product === target ? 'Yes' : 'No'}`;
+            dispProd.style.color = (product === target) ? "#4caf50" : "#f44336";
+
+            if (!allPrimes) {
+                verdict.style.borderColor = "#f44336";
+                verdict.style.background = "#ffebee";
+                verdict.innerHTML = `<strong>Rule Violated!</strong> The number <strong>${badPrime}</strong> is NOT a prime number. The Fundamental Theorem of Arithmetic strictly requires prime numbers.`;
+            } else if (product !== target) {
+                verdict.style.borderColor = "#ff9800";
+                verdict.style.background = "#fff3e0";
+                verdict.innerHTML = `<strong>Math Mismatch:</strong> Your numbers are prime, but they multiply to <strong>${product}</strong>, which does not equal your target <strong>${target}</strong>. Check your math!`;
+            } else {
+                let sortedFactors = [...factors].sort((a,b) => a-b);
+                let groupedStr = formatFactorEquation(getPrimeFactors(target));
+                
+                verdict.style.borderColor = "#4caf50";
+                verdict.style.background = "#e8f5e9";
+                verdict.innerHTML = `<strong>Theorem Applied!</strong> No matter what chaotic order you typed them in, the system sorts them into a single, unbreakable mathematical fingerprint: <strong>${sortedFactors.join(' × ')}</strong>.<br><br>The unique factorisation is: <span class="math-text">${groupedStr}</span>`;
+            }
+        }
+    
+        // --- LOGIC 2: PRIME FACTORIZATION ENGINE ---
+        function getPrimeFactors(num) {
+            let factors = {};
+            let temp = num;
+            for (let i = 2; i <= temp; i++) {
+                while (temp % i === 0) {
+                    factors[i] = (factors[i] || 0) + 1;
+                    temp /= i;
+                }
+            }
+            return factors;
+        }
+
+        function formatFactorEquation(factorCounts) {
+            return Object.keys(factorCounts).map(base => {
+                let power = factorCounts[base];
+                return power > 1 ? `${base}<sup>${power}</sup>` : `${base}`;
+            }).join(' × ');
+        }
+
+        function generateFactorTree() {
+            let num = parseInt(document.getElementById('prime-input').value);
+            let outputBox = document.getElementById('factor-output');
+            let visual = document.getElementById('factor-visual');
+            let equation = document.getElementById('factor-equation');
+
+            if (isNaN(num) || num < 2 || num > 9999) return alert("Enter a valid number between 2 and 9999.");
+
+            outputBox.style.display = 'block';
+            let factors = getPrimeFactors(num);
+            
+            let rawList = [];
+            for(let prime in factors) {
+                for(let i=0; i<factors[prime]; i++) rawList.push(prime);
+            }
+
+            if (rawList.length === 1 && rawList[0] == num) {
+                visual.innerHTML = `<div style="font-size: 1.2em; color: var(--btn-main); font-weight: bold; margin-bottom: 10px;">It is a prime number, its factors are 1 and itself</div>`;
+                equation.innerHTML = `${num} = 1 × ${num}`;
+            } else {
+                visual.innerHTML = rawList.map(f => `<div class="factor-node">${f}</div>`).join(' × ');
+                equation.innerHTML = `${num} = ${formatFactorEquation(factors)}`;
+            }
+        }
+
+        // --- LOGIC 3: MULTI-NUMBER CALCULATOR ---
+        function generateNInputs() {
+            let n = parseInt(document.getElementById('num-count').value);
+            if (n < 2) n = 2; if (n > 5) n = 5;
+            document.getElementById('num-count').value = n;
+            
+            let container = document.getElementById('n-inputs-container');
+            container.innerHTML = '';
+            let defaults = [12, 15, 21, 30, 42];
+            for(let i=0; i<n; i++) {
+                container.innerHTML += `<input type="number" id="n-val-${i}" class="input-box small" value="${defaults[i]}" min="2" max="999">`;
+            }
+        }
+        
+        generateNInputs();
+
+        function calculateMultiHCFLCM() {
+            let n = parseInt(document.getElementById('num-count').value);
+            let nums = [];
+            for(let i=0; i<n; i++) {
+                let val = parseInt(document.getElementById(`n-val-${i}`).value);
+                if(isNaN(val) || val < 2) return alert("Please enter valid numbers > 1");
+                nums.push(val);
+            }
+
+            let allFactors = {}; 
+            let allPrimes = new Set();
+            
+            nums.forEach((num, index) => {
+                let factors = getPrimeFactors(num);
+                allFactors[index] = factors;
+                Object.keys(factors).forEach(p => allPrimes.add(parseInt(p)));
+            });
+
+            let sortedPrimes = Array.from(allPrimes).sort((a, b) => a - b);
+            
+            let hcfFormula = [];
+            let lcmFormula = [];
+            let hcf = 1;
+            let lcm = 1;
+
+            let tableHTML = `<tr><th>Number</th>` + sortedPrimes.map(p => `<th>Prime ${p}</th>`).join('') + `</tr>`;
+
+            nums.forEach((num, index) => {
+                tableHTML += `<tr><td><strong>${num}</strong></td>`;
+                sortedPrimes.forEach(p => {
+                    let power = allFactors[index][p] || 0;
+                    tableHTML += `<td>${power > 0 ? p + '<sup>' + power + '</sup>' : '-'}</td>`;
+                });
+                tableHTML += `</tr>`;
+            });
+
+            sortedPrimes.forEach(p => {
+                let minPower = Infinity;
+                let maxPower = 0;
+                
+                nums.forEach((num, index) => {
+                    let power = allFactors[index][p] || 0;
+                    if (power < minPower) minPower = power;
+                    if (power > maxPower) maxPower = power;
+                });
+
+                if (minPower > 0) {
+                    hcf *= Math.pow(p, minPower);
+                    hcfFormula.push(`${p}<sup>${minPower}</sup>`);
+                }
+                if (maxPower > 0) {
+                    lcm *= Math.pow(p, maxPower);
+                    lcmFormula.push(`${p}<sup>${maxPower}</sup>`);
+                }
+            });
+
+            document.getElementById('matrix-table').innerHTML = tableHTML;
+            document.getElementById('multi-hcf-formula').innerHTML = hcfFormula.length > 0 ? hcfFormula.join(' × ') : "No common primes";
+            document.getElementById('multi-hcf-result').textContent = hcfFormula.length > 0 ? hcf : "1";
+            
+            document.getElementById('multi-lcm-formula').innerHTML = lcmFormula.join(' × ');
+            document.getElementById('multi-lcm-result').textContent = lcm;
+
+            document.getElementById('multi-output').style.display = 'block';
+        }
+
+        // --- LOGIC 4: HCF & LCM VERIFIER ---
+        function gcd(x, y) {
+            x = Math.abs(x); y = Math.abs(y);
+            while(y) { let t = y; y = x % y; x = t; }
+            return x;
+        }
+
+        function calculateHCFLCM() {
+            let a = parseInt(document.getElementById('val-a').value);
+            let b = parseInt(document.getElementById('val-b').value);
+            let outputBox = document.getElementById('hcf-lcm-output');
+
+            if (isNaN(a) || isNaN(b) || a < 1 || b < 1) return alert("Enter valid positive numbers.");
+
+            outputBox.style.display = 'block';
+            let hcfVal = gcd(a, b);
+            let lcmVal = (a * b) / hcfVal;
+
+            document.getElementById('out-hcf').textContent = hcfVal;
+            document.getElementById('out-lcm').textContent = lcmVal;
+
+            let leftProduct = hcfVal * lcmVal;
+            let rightProduct = a * b;
+
+            document.getElementById('calc-left').innerHTML = `${hcfVal} × ${lcmVal} <br>= <strong>${leftProduct}</strong>`;
+            document.getElementById('calc-right').innerHTML = `${a} × ${b} <br>= <strong>${rightProduct}</strong>`;
+
+            let resultMsg = document.getElementById('proof-result');
+            if (leftProduct === rightProduct) {
+                resultMsg.textContent = "✨ Both sides are equal! The theorem holds true.";
+                resultMsg.style.color = "#4caf50";
+            } else {
+                resultMsg.textContent = "Something went wrong!";
+                resultMsg.style.color = "#f44336";
+            }
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer Step-by-Step';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sky-Sight Scout - Minigame 9.1</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .scout-banner {
+            background: #141a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .rule-hint {
+            font-family: monospace;
+            font-size: 0.92em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .scout-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 330px;
+            background: #0a101a;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.9em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .scout-controls {
+            background: #141a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .scout-btn {
+            flex: 1;
+            min-width: 135px;
+            padding: 13px 8px;
+            border: none;
+            border-radius: 13px;
+            color: #fff;
+            font-size: 1.05em;
+            font-weight: 900;
+            cursor: pointer;
+            line-height: 1.25;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .scout-btn:active { transform: translateY(3px); }
+        .scout-btn span {
+            display: block;
+            font-size: 0.68em;
+            font-weight: 600;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+        .btn-elev { background: #1976d2; box-shadow: 0 5px 0 #0d47a1; }
+        .btn-depr { background: #ef6c00; box-shadow: 0 5px 0 #bf360c; }
+        .btn-opt {
+            background: #1d2738;
+            border: 2px solid var(--border-main);
+            box-shadow: 0 4px 0 #0d131c;
+            font-family: monospace;
+            font-size: 1.25em;
+        }
+        .btn-opt:hover { background: var(--btn-main); }
+
+        @media (max-width: 600px) {
+            .scout-btn { min-width: 105px; font-size: 0.92em; padding: 10px 6px; }
+            .rule-hint { font-size: 0.8em; }
+        }
+    </style>
+</head>
+<body class="theme-ch9">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter9.html" class="nav-btn">⬅️ Chapter 9</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">🔭 Sky-Sight Scout</h1>
+    <p class="subtitle" style="text-align: center;">Master <strong>Line of Sight</strong>, <strong>Angle of Elevation</strong>, and <strong>Angle of Depression</strong> — and dodge the vertical-wall trap!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 620px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">SKY-SIGHT SCOUT</div>
+            <p style="font-size: 1.04em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Every Heights &amp; Distances problem starts with reading the angle right! Three scout missions rotate:<br><br>
+                • <strong>🔭 ELEVATION vs. DEPRESSION:</strong> Target above eye-level = <strong>Elevation</strong>. Below eye-level = <strong>Depression</strong>.<br>
+                • <strong>⚠️ WALL-TRAP CHECK:</strong> Angles are ALWAYS measured from the <strong>Horizontal Line</strong> — never the vertical wall (subtract from 90° if measured from vertical!).<br>
+                • <strong>⚡ Z-ANGLE LOCK:</strong> Depression from top = Elevation from ground (Alternate Interior Angles!).
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ ACTIVATE OPTICS</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">OPTICS JAMMED</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Sightings Logged: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 RECALIBRATE</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Wave: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="scout-banner">
+            <span class="mode-pill" id="mode-pill">🔭 CLASSIFY SIGHTING</span>
+            <span class="rule-hint" id="rule-hint">Always measure from the HORIZONTAL eye-level line!</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="scout-arena">
+            <canvas id="game-canvas" width="800" height="345"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="scout-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+            <div class="btn-row" id="control-buttons"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let isPlaying = false;
+        let roundActive = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let mission = null;
+        let beamProgress = 0;
+        let revealZ = false;
+        let roundTime = 11;
+        let maxRoundTime = 11;
+        let lastTime = 0;
+        let animId = null;
+        let particles = [];
+        let toastTimer = null;
+
+        let stars = Array.from({ length: 42 }, () => ({
+            x: Math.random() * 800,
+            y: Math.random() * 230,
+            r: Math.random() * 1.5 + 0.5,
+            a: Math.random() * 0.5 + 0.2
+        }));
+
+        let highScore = parseInt(localStorage.getItem('math102_m9_1_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function shuffleArr(arr) {
+            const c = [...arr];
+            for (let i = c.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [c[i], c[j]] = [c[j], c[i]];
+            }
+            return c;
+        }
+
+        function generateMission(waveNum) {
+            const mod = waveNum % 3;
+
+            // Mode 1: Elevation vs Depression (quick reflex + observer position variety!)
+            if (mod === 1) {
+                const isElev = Math.random() < 0.5;
+                const deg = [30, 45, 60][Math.floor(Math.random() * 3)];
+                const obsOnLeft = Math.random() < 0.5;
+                const obsX = obsOnLeft ? 145 : 655;
+                const obsY = isElev ? 275 : 105;
+                const dir = obsOnLeft ? 1 : -1;
+                const dist = 340;
+                const rad = (deg * Math.PI) / 180;
+                const dx = dir * Math.min(390, Math.cos(rad) * dist);
+                const dy = (isElev ? -1 : 1) * Math.min(185, Math.sin(rad) * dist);
+
+                const iconsElev = ['🚁', '🎈', '✈️', '🛰️'];
+                const iconsDepr = ['⛵', '🚗', '🚤', '⛺'];
+                const targetIcon = isElev
+                    ? iconsElev[Math.floor(Math.random() * iconsElev.length)]
+                    : iconsDepr[Math.floor(Math.random() * iconsDepr.length)];
+
+                return {
+                    mode: 'classify',
+                    isElev,
+                    deg,
+                    obs: { x: obsX, y: obsY },
+                    target: { x: obsX + dx, y: obsY + dy, icon: targetIcon },
+                    dir,
+                    answer: isElev ? 'elev' : 'depr',
+                    lesson: isElev
+                        ? `Target is ABOVE eye-level → Angle of Elevation (${deg}°)!`
+                        : `Target is BELOW eye-level → Angle of Depression (${deg}°)!`
+                };
+            }
+
+            // Mode 2: Wall-Trap Check — angle drawn either from HORIZONTAL (true) or VERTICAL WALL (90° - α)!
+            if (mod === 2) {
+                const isDepr = Math.random() < 0.65; // Depression wall trap is the #1 Class 10 board mistake!
+                const fromWall = Math.random() < 0.6;
+                const trueDeg = [30, 40, 50, 60, 25, 35, 55, 65][Math.floor(Math.random() * 8)];
+                const shownDeg = fromWall ? (90 - trueDeg) : trueDeg;
+
+                const obs = { x: 165, y: isDepr ? 98 : 265 };
+                const rad = (trueDeg * Math.PI) / 180;
+                const dist = 325;
+                const target = {
+                    x: obs.x + Math.cos(rad) * dist,
+                    y: obs.y + (isDepr ? 1 : -1) * Math.sin(rad) * dist,
+                    icon: isDepr ? '⛵' : '🚁'
+                };
+
+                const comp = 90 - trueDeg;
+                const set = new Set([`${trueDeg}°`, `${comp}°`]);
+                const third = trueDeg <= 45 ? `${trueDeg + 15}°` : `${trueDeg - 15}°`;
+                set.add(third);
+                const options = shuffleArr(Array.from(set));
+
+                const kindName = isDepr ? "Angle of Depression" : "Angle of Elevation";
+                const lesson = fromWall
+                    ? `Wall trap! ${shownDeg}° was from the VERTICAL wall → ${kindName} = 90° − ${shownDeg}° = ${trueDeg}°!`
+                    : `Measured directly from the HORIZONTAL line → ${kindName} = ${trueDeg}°!`;
+
+                return {
+                    mode: 'walltrap',
+                    isDepr,
+                    fromWall,
+                    trueDeg,
+                    shownDeg,
+                    obs,
+                    target,
+                    kindName,
+                    answer: `${trueDeg}°`,
+                    options,
+                    lesson
+                };
+            }
+
+            // Mode 3: Z-Angle Lock (Alternate Interior Angles between parallel horizontals!)
+            const deg = [30, 40, 45, 50, 60][Math.floor(Math.random() * 5)];
+            const obs = { x: 165, y: 92 };
+            const groundY = 285;
+            const dy = groundY - obs.y;
+            const rad = (deg * Math.PI) / 180;
+            const dx = Math.min(440, Math.max(170, dy / Math.tan(rad)));
+            const target = { x: obs.x + dx, y: groundY, icon: '⛵' };
+
+            const comp = 90 - deg;
+            const set = new Set([`${deg}°`, `${comp === deg ? 60 : comp}°`]);
+            set.add(`${180 - deg}°`);
+            const options = shuffleArr(Array.from(set));
+
+            return {
+                mode: 'zlock',
+                deg,
+                obs,
+                target,
+                answer: `${deg}°`,
+                options,
+                lesson: `Parallel horizontals form a Z-angle → Ground Angle of Elevation = ${deg}°!`
+            };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            particles = [];
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            roundActive = true;
+            beamProgress = 0;
+            revealZ = false;
+            mission = generateMission(wave);
+
+            maxRoundTime = Math.max(7, 13 - wave * 0.25);
+            roundTime = maxRoundTime;
+
+            const box = document.getElementById('control-buttons');
+            box.innerHTML = '';
+
+            if (mission.mode === 'classify') {
+                document.getElementById('mode-pill').textContent = "🔭 CLASSIFY SIGHTING";
+                document.getElementById('rule-hint').textContent = "Is the observer looking UP (Elevation) or DOWN (Depression)?";
+
+                const b1 = document.createElement('button');
+                b1.className = 'scout-btn btn-elev';
+                b1.innerHTML = '⬆️ ANGLE OF ELEVATION<span>Looking UP (← or 1)</span>';
+                b1.onclick = () => submitAnswer('elev');
+
+                const b2 = document.createElement('button');
+                b2.className = 'scout-btn btn-depr';
+                b2.innerHTML = '⬇️ ANGLE OF DEPRESSION<span>Looking DOWN (→ or 2)</span>';
+                b2.onclick = () => submitAnswer('depr');
+
+                box.appendChild(b1);
+                box.appendChild(b2);
+            } else if (mission.mode === 'walltrap') {
+                document.getElementById('mode-pill').textContent = "⚠️ WALL-TRAP CHECK";
+                document.getElementById('rule-hint').textContent = `Find the TRUE ${mission.kindName} (from Horizontal)!`;
+
+                mission.options.forEach((opt, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'scout-btn btn-opt';
+                    btn.innerHTML = `${opt}<span>Key ${i + 1}</span>`;
+                    btn.onclick = () => submitAnswer(opt);
+                    box.appendChild(btn);
+                });
+            } else {
+                document.getElementById('mode-pill').textContent = "⚡ Z-ANGLE MIRROR";
+                document.getElementById('rule-hint').textContent = `Depression from tower = ${mission.deg}°. What is Elevation from ⛵?`;
+
+                mission.options.forEach((opt, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'scout-btn btn-opt';
+                    btn.innerHTML = `∠ = ${opt}<span>Key ${i + 1}</span>`;
+                    btn.onclick = () => submitAnswer(opt);
+                    box.appendChild(btn);
+                });
+            }
+
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function submitAnswer(choice) {
+            if (!isPlaying || !roundActive || !mission) return;
+            roundActive = false;
+            revealZ = true;
+
+            const hit = choice === mission.answer;
+            const bx = mission.target.x, by = mission.target.y;
+
+            if (hit) {
+                const timeBonus = Math.round((roundTime / maxRoundTime) * 65);
+                const pts = (100 + timeBonus) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(bx, by, "#4caf50", 28);
+                spawnParticles(bx, by, "#ffd54f", 16);
+                showToast(`✓ ${mission.lesson} (+${pts})`, "#4caf50");
+                setTimeout(() => { if (isPlaying) loadWave(); }, 1250);
+            } else {
+                lives--;
+                combo = 1;
+                updateHUD();
+                triggerShake();
+                spawnParticles(bx, by, "#f44336", 24);
+                showToast(`✗ ${mission.lesson}`, "#f44336");
+
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m9_1_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    }, 1050);
+                } else {
+                    setTimeout(() => { if (isPlaying) loadWave(); }, 1650);
+                }
+            }
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (beamProgress < 1) beamProgress = Math.min(1, beamProgress + dt * 3.8);
+
+            if (isPlaying && roundActive) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+                if (roundTime <= 0) {
+                    submitAnswer('__TIMEOUT__');
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function drawAngleArc(cx, cy, a1, a2, r, col, label, labelDist) {
+            let diff = a2 - a1;
+            while (diff <= -Math.PI) diff += Math.PI * 2;
+            while (diff > Math.PI) diff -= Math.PI * 2;
+
+            ctx.fillStyle = col;
+            ctx.globalAlpha = 0.22;
+            ctx.beginPath();
+            ctx.moveTo(cx, cy);
+            if (diff > 0) ctx.arc(cx, cy, r, a1, a1 + diff);
+            else ctx.arc(cx, cy, r, a1 + diff, a1);
+            ctx.closePath();
+            ctx.fill();
+            ctx.globalAlpha = 1;
+
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            if (diff > 0) ctx.arc(cx, cy, r, a1, a1 + diff);
+            else ctx.arc(cx, cy, r, a1 + diff, a1);
+            ctx.stroke();
+
+            if (label) {
+                const bis = a1 + diff / 2;
+                const lx = cx + Math.cos(bis) * (labelDist || (r + 22));
+                const ly = cy + Math.sin(bis) * (labelDist || (r + 22));
+                ctx.fillStyle = "rgba(10, 16, 26, 0.9)";
+                ctx.beginPath();
+                ctx.roundRect(lx - 22, ly - 11, 44, 22, 6);
+                ctx.fill();
+
+                ctx.fillStyle = col;
+                ctx.font = "900 13px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(label, lx, ly);
+            }
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Night sky gradient & stars
+            const sky = ctx.createLinearGradient(0, 0, 0, 290);
+            sky.addColorStop(0, "#08101c");
+            sky.addColorStop(1, "#132238");
+            ctx.fillStyle = sky;
+            ctx.fillRect(0, 0, canvas.width, 295);
+
+            stars.forEach(s => {
+                ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Ground / Sea Deck
+            ctx.fillStyle = "#162436";
+            ctx.fillRect(0, 290, canvas.width, 60);
+            ctx.strokeStyle = "#42a5f5";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(0, 290); ctx.lineTo(canvas.width, 290);
+            ctx.stroke();
+
+            if (mission) {
+                const obs = mission.obs;
+                const tgt = mission.target;
+
+                // Draw Observer Tower if observer is elevated!
+                if (obs.y < 230) {
+                    ctx.fillStyle = "#263238";
+                    ctx.strokeStyle = "#78909c";
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.roundRect(obs.x - 24, obs.y + 8, 48, 290 - (obs.y + 8), 4);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Vertical wall highlight during Wall-Trap waves
+                    if (mission.mode === 'walltrap' && mission.fromWall) {
+                        ctx.strokeStyle = "#ef5350";
+                        ctx.lineWidth = 3;
+                        ctx.setLineDash([6, 4]);
+                        ctx.beginPath();
+                        ctx.moveTo(obs.x, obs.y);
+                        ctx.lineTo(obs.x, 290);
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+                    }
+                } else if (mission.mode === 'walltrap' && mission.fromWall) {
+                    // Vertical reference pole going upward from ground observer
+                    ctx.strokeStyle = "#ef5350";
+                    ctx.lineWidth = 3;
+                    ctx.setLineDash([6, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(obs.x, obs.y);
+                    ctx.lineTo(obs.x, 45);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+
+                // Horizontal Eye-Level Reference Line (Dashed Cyan)
+                const hDir = tgt.x >= obs.x ? 1 : -1;
+                const hEndX = obs.x + hDir * 350;
+                ctx.strokeStyle = "#29b6f6";
+                ctx.lineWidth = 2.5;
+                ctx.setLineDash([9, 6]);
+                ctx.beginPath();
+                ctx.moveTo(obs.x, obs.y);
+                ctx.lineTo(hEndX, obs.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = "#81d4fa";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = hDir > 0 ? "left" : "right";
+                ctx.textBaseline = "alphabetic";
+                ctx.fillText("HORIZONTAL EYE-LEVEL", obs.x + hDir * 115, obs.y - 8);
+
+                // Animated Line of Sight Laser!
+                const curX = obs.x + (tgt.x - obs.x) * beamProgress;
+                const curY = obs.y + (tgt.y - obs.y) * beamProgress;
+                ctx.strokeStyle = "#ffd54f";
+                ctx.lineWidth = 4;
+                ctx.shadowBlur = 14;
+                ctx.shadowColor = "#ffd54f";
+                ctx.beginPath();
+                ctx.moveTo(obs.x, obs.y);
+                ctx.lineTo(curX, curY);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                // Angle Arcs depending on mode!
+                const losAngle = Math.atan2(tgt.y - obs.y, tgt.x - obs.x);
+                const horizAngle = hDir > 0 ? 0 : Math.PI;
+
+                if (mission.mode === 'classify') {
+                    drawAngleArc(obs.x, obs.y, horizAngle, losAngle, 52, "#ffd54f", `${mission.deg}°`, 76);
+                } else if (mission.mode === 'walltrap') {
+                    if (mission.fromWall) {
+                        const vertAngle = mission.isDepr ? Math.PI / 2 : -Math.PI / 2;
+                        drawAngleArc(obs.x, obs.y, vertAngle, losAngle, 50, "#ef5350", `${mission.shownDeg}°`, 76);
+                        if (revealZ) {
+                            drawAngleArc(obs.x, obs.y, horizAngle, losAngle, 44, "#4caf50", `${mission.trueDeg}°`, 72);
+                        }
+                    } else {
+                        drawAngleArc(obs.x, obs.y, horizAngle, losAngle, 52, "#ffd54f", `${mission.shownDeg}°`, 76);
+                    }
+                } else if (mission.mode === 'zlock') {
+                    // Top Depression angle (known)
+                    drawAngleArc(obs.x, obs.y, 0, losAngle, 54, "#ffd54f", `${mission.deg}°`, 78);
+
+                    // Highlight the glowing Z-path when revealed!
+                    if (revealZ) {
+                        ctx.strokeStyle = "#4caf50";
+                        ctx.lineWidth = 5;
+                        ctx.shadowBlur = 14;
+                        ctx.shadowColor = "#4caf50";
+                        ctx.beginPath();
+                        ctx.moveTo(obs.x + 210, obs.y);
+                        ctx.lineTo(obs.x, obs.y);
+                        ctx.lineTo(tgt.x, tgt.y);
+                        ctx.lineTo(obs.x, tgt.y);
+                        ctx.stroke();
+                        ctx.shadowBlur = 0;
+                    }
+
+                    // Bottom Ground Elevation angle (target ?)
+                    const backLos = Math.atan2(obs.y - tgt.y, obs.x - tgt.x);
+                    drawAngleArc(
+                        tgt.x, tgt.y,
+                        Math.PI, backLos,
+                        52,
+                        revealZ ? "#4caf50" : "#ab47bc",
+                        revealZ ? `${mission.deg}°` : "?",
+                        76
+                    );
+                }
+
+                // Observer Scout Icon
+                ctx.fillStyle = "#1e2a3a";
+                ctx.strokeStyle = "#29b6f6";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(obs.x, obs.y, 18, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.font = "18px sans-serif";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("🔭", obs.x, obs.y);
+
+                // Target Icon
+                ctx.fillStyle = "#1e2a3a";
+                ctx.strokeStyle = "#ffd54f";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(tgt.x, tgt.y, 22, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+                ctx.font = "22px sans-serif";
+                ctx.fillText(tgt.icon, tgt.x, tgt.y);
+            }
+
+            // Particles (guarded against negative radius)
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || !roundActive || !mission) return;
+            if (mission.mode === 'classify') {
+                if (e.key === 'ArrowLeft' || e.key === '1') { e.preventDefault(); submitAnswer('elev'); }
+                else if (e.key === 'ArrowRight' || e.key === '2') { e.preventDefault(); submitAnswer('depr'); }
+            } else {
+                const idx = ['1', '2', '3'].indexOf(e.key);
+                if (idx !== -1 && mission.options[idx]) submitAnswer(mission.options[idx]);
+            }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

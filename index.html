@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mathematics 102 - Class 10</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="index-page">
+
+    <h1>🎓 Mathematics 102</h1>
+    <p class="subtitle">Welcome to Class 10! Pick a chapter to start learning.</p>
+
+    <div class="grid-container">
+
+        <a href="chapters/chapter1.html" class="chapter-card card-1">
+            <span class="chapter-icon">🔢</span>
+            <h2 class="chapter-title">Chapter 1: Real Numbers <span id="trophy-ch1" style="display: none;">🏆</span></h2>
+            <p class="chapter-desc">Fundamental Theorem of Arithmetic and irrationality proofs.</p>
+        </a>
+
+        <a href="chapters/chapter2.html" class="chapter-card card-2">
+            <span class="chapter-icon">〰️</span>
+            <h2 class="chapter-title">Chapter 2: Polynomials <span id="trophy-ch2" style="display: none;">🏆</span></h2>
+            <p class="chapter-desc">Geometrical meaning of zeroes and coefficient relationships.</p>
+        </a>
+
+        <a href="chapters/chapter3.html" class="chapter-card card-3">
+            <span class="chapter-icon">📈</span>
+            <h2 class="chapter-title">Chapter 3: Linear Equations <span id="trophy-ch3" style="display: none;">🏆</span></h2>
+            <p class="chapter-desc">Graphical methods, substitution, and elimination strategies.</p>
+        </a>
+
+        <a href="chapters/chapter4.html" class="chapter-card card-4">
+            <span class="chapter-icon">🪂</span>
+            <h2 class="chapter-title">Chapter 4: Quadratic Equations <span id="trophy-ch4" style="display: none;">🏆</span></h2>
+            <p class="chapter-desc">Factorisation, the quadratic formula, and the nature of roots.</p>
+        </a>
+
+        <a href="chapters/chapter5.html" class="chapter-card card-5">
+            <span class="chapter-icon">🪜</span>
+            <h2 class="chapter-title">Chapter 5: Arithmetic Progressions <span id="trophy-ch5" style="display: none;">🏆</span></h2>
+            <p class="chapter-desc">Finding the nth term and summing sequences of numbers.</p>
+        </a>
+
+        <a href="chapters/chapter6.html" class="chapter-card card-6">
+            <span class="chapter-icon">🔺</span>
+            <h2 class="chapter-title">Chapter 6: Triangles <span id="trophy-ch6" style="display: none;">🏆</span></h2>
+            <p class="chapter-desc">Similarity criteria, basic proportionality, and geometric proofs.</p>
+        </a>
+
+        <a href="chapters/chapter7.html" class="chapter-card card-7">
+            <span class="chapter-icon">🗺️</span>
+            <h2 class="chapter-title">Chapter 7: Coordinate Geometry <span id="trophy-ch7" style="display: none;">🏆</span></h2>
+            <p class="chapter-desc">Navigating the plane with the Distance and Section formulas.</p>
+        </a>
+
+        <a href="chapters/chapter8.html" class="chapter-card card-8">
+            <span class="chapter-icon">📐</span>
+            <h2 class="chapter-title">Chapter 8: Intro to Trigonometry <span id="trophy-ch8" style="display: none;">🏆</span></h2>
+            <p class="chapter-desc">Sines, cosines, tangents, and fundamental trigonometric identities.</p>
+        </a>
+
+        <a href="chapters/chapter9.html" class="chapter-card card-9">
+            <span class="chapter-icon">🔭</span>
+            <h2 class="chapter-title">Chapter 9: Apps of Trigonometry <span id="trophy-ch9" style="display: none;">🏆</span></h2>
+            <p class="chapter-desc">Calculating heights and distances using angles of elevation.</p>
+        </a>
+
+        <a href="chapters/chapter10.html" class="chapter-card card-10">
+            <span class="chapter-icon">⭕</span>
+            <h2 class="chapter-title">Chapter 10: Circles <span id="trophy-ch10" style="display: none;">🏆</span></h2>
+            <p class="chapter-desc">Exploring tangents and points of contact on a circle.</p>
+        </a>
+
+        <a href="chapters/chapter11.html" class="chapter-card card-11">
+            <span class="chapter-icon">🍕</span>
+            <h2 class="chapter-title">Chapter 11: Areas Related to Circles <span id="trophy-ch11" style="display: none;">🏆</span></h2>
+            <p class="chapter-desc">Calculating the precise area of sectors and segments.</p>
+        </a>
+
+        <a href="chapters/chapter12.html" class="chapter-card card-12">
+            <span class="chapter-icon">🧊</span>
+            <h2 class="chapter-title">Chapter 12: Surface Areas & Volumes <span id="trophy-ch12" style="display: none;">🏆</span></h2>
+            <p class="chapter-desc">Measuring combinations of 3D solids and shapes.</p>
+        </a>
+
+        <a href="chapters/chapter13.html" class="chapter-card card-1">
+            <span class="chapter-icon">📊</span>
+            <h2 class="chapter-title">Chapter 13: Statistics <span id="trophy-ch13" style="display: none;">🏆</span></h2>
+            <p class="chapter-desc">Finding the mean, median, and mode of grouped data.</p>
+        </a>
+
+        <a href="chapters/chapter14.html" class="chapter-card card-2">
+            <span class="chapter-icon">🎲</span>
+            <h2 class="chapter-title">Chapter 14: Probability <span id="trophy-ch14" style="display: none;">🏆</span></h2>
+            <p class="chapter-desc">The classical, theoretical approach to measuring chance.</p>
+        </a>
+
+        <!-- MASTER CHALLENGE CARD -->
+        <a href="mcq_test.html" class="chapter-card card-3" style="grid-column: 1 / -1; border-bottom-color: #ffb300; background: #fffde7; text-align: center;">
+            <span class="chapter-icon">👑</span>
+            <h2 class="chapter-title">The Master Challenge <span id="trophy-master" style="display: none;">🏆</span></h2>
+            <p class="chapter-desc">Complete this for the ULTIMATE GLORY</p>
+        </a>
+
+    </div>
+    
+    <div style="text-align: center; margin-bottom: 40px;">
+        <button class="nav-btn" onclick="resetAllProgress()" style="background: #f44336; cursor: pointer; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; color: white;">🔄 Reset All Progress</button>
+    </div>
+
+    <script>
+        // Check local storage for earned trophies on page load
+        function loadProgress() {
+            // Loop through all 14 chapters
+            for (let i = 1; i <= 14; i++) {
+                if (localStorage.getItem('math102_c10_trophy_ch' + i) === 'earned') {
+                    const trophy = document.getElementById('trophy-ch' + i);
+                    if (trophy) trophy.style.display = 'inline';
+                }
+            }
+            
+            // Check Master Challenge trophy
+            if (localStorage.getItem('math102_c10_trophy_master') === 'earned') {
+                const masterTrophy = document.getElementById('trophy-master');
+                if (masterTrophy) masterTrophy.style.display = 'inline';
+            }
+        }
+
+        // Wipe all saved data for Class 10
+        function resetAllProgress() {
+            if (confirm("Are you sure you want to completely reset your course progress? All trophies will be lost!")) {
+                // Clear out only the Class 10 specific keys
+                for (let i = 1; i <= 14; i++) {
+                    localStorage.removeItem('math102_c10_trophy_ch' + i);
+                }
+                localStorage.removeItem('math102_c10_trophy_master');
+                localStorage.removeItem('math102_c10_mcq'); // Clears the master test saved state
+                
+                location.reload(); // Refresh to hide trophies
+            }
+        }
+
+        // Initialize
+        window.onload = loadProgress;
+    </script>
+</body>
+</html>

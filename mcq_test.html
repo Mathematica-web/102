@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master MCQ Test - Mathematics 102</title>
+    <!-- Ensure style.css is in the same folder as this file -->
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* Master Challenge Neutral Theme */
+        :root { --bg-light: #f8f9fa; --bg-dark: #e9ecef; --btn-main: #212529; --btn-hover: #495057; --border-main: #ced4da; --text-main: #212529; }
+        body { background: linear-gradient(135deg, #f8f9fa 0%, #dee2e6 100%); }
+        
+        .progress-container { width: 100%; background: #e0e0e0; border-radius: 20px; overflow: hidden; margin: 20px 0; height: 15px; }
+        .progress-bar { height: 100%; background: #4caf50; width: 0%; transition: width 0.4s ease; }
+        .score-board { display: flex; justify-content: space-between; font-weight: bold; font-size: 1.2em; color: #555; margin-bottom: 20px; padding: 0 10px; }
+        .mcq-question { font-size: 1.4em; font-weight: 800; color: #333; margin-bottom: 20px; }
+        .mcq-options { display: flex; flex-direction: column; gap: 12px; }
+        .mcq-option { background: white; border: 2px solid #ccc; border-radius: 12px; padding: 15px 20px; font-size: 1.1em; text-align: left; cursor: pointer; transition: 0.2s; font-family: inherit; color: #333; }
+        .mcq-option:hover:not(:disabled) { border-color: #1976d2; background: #f5f9ff; transform: translateX(5px); }
+        .mcq-option.correct { background: #e8f5e9; border-color: #4caf50; color: #1b5e20; font-weight: bold; }
+        .mcq-option.wrong { background: #ffebee; border-color: #f44336; color: #b71c1c; }
+        .explanation-box { display: none; background: #fff9c4; border-left: 6px solid #fbc02d; padding: 20px; border-radius: 10px; margin-top: 25px; font-size: 1.05em; color: #333; line-height: 1.5; animation: fadeIn 0.5s ease; }
+        .next-btn-container { text-align: right; margin-top: 20px; display: none; }
+        .nav-btn { background: var(--btn-main); color: white; border: none; padding: 10px 20px; border-radius: 20px; cursor: pointer; font-weight: bold; transition: transform 0.2s; text-decoration: none; }
+        .nav-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="top-nav" style="display: flex; justify-content: space-between; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="index.html" class="nav-btn">🏠 Course Home</a>
+        <button class="nav-btn" onclick="forceHardReset()" style="background: #f44336;">🔄 Reset Test Progress</button>
+    </div>
+
+    <h1 style="text-align: center;">🏆 The Master Challenge</h1>
+    <p class="subtitle" style="text-align: center;">Test your mastery across all 14 chapters!</p>
+
+    <div class="section-box" id="test-container" style="max-width: 800px; margin: 0 auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1);">
+        <div class="score-board">
+            <span id="question-counter">Question: - / -</span>
+            <span id="score-tracker">Score: 0</span>
+        </div>
+        
+        <div class="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <div id="quiz-area">
+            <div class="mcq-question" id="q-text">Loading question...</div>
+            <div class="mcq-options" id="q-options"></div>
+            <div class="explanation-box" id="q-explanation">
+                <strong>Explanation:</strong> <span id="exp-text"></span>
+            </div>
+            <div class="next-btn-container" id="next-container">
+                <button class="nav-btn" onclick="nextQuestion()">Next Question ➡️</button>
+            </div>
+        </div>
+
+        <div id="end-screen" style="display: none; text-align: center; padding: 40px 0;">
+            <h2 style="font-size: 2.5em; color: #4caf50;">✅ Test Complete!</h2>
+            <p style="font-size: 1.5em; color: #555;">Final Score: <strong id="final-score">0 / 20</strong></p>
+            <p style="color: #666; margin-top: 20px;">You can review your concepts or reset the test to try a new randomised batch of questions.</p>
+        </div>
+    </div>
+
+   <!-- SCRIPT 1: DATA ONLY -->
+   <script>
+    const masterQuestionBank = [
+        // CHAPTER 1: REAL NUMBERS
+        {question:"Which of the following is an irrational number?",options:["√4","√9","√7","22/7"],correct:2,explanation:"7 is not a perfect square, making its root non-terminating and non-repeating."},
+        {question:"The decimal expansion of 17/8 will terminate after how many places?",options:["1","2","3","4"],correct:2,explanation:"8 = 2^3. The highest power of 2 dictates the decimal places, which is 3."},
+        {question:"HCF of 8 and 12 is:",options:["2","4","6","24"],correct:1,explanation:"4 is the highest number dividing both 8 and 12 evenly."},
+        {question:"LCM of 3 and 5 is:",options:["1","8","15","30"],correct:2,explanation:"3 and 5 are co-prime, so their LCM is simply their product (15)."},
+        {question:"If HCF(a,b)=2 and LCM(a,b)=12, then a*b equals:",options:["6","10","14","24"],correct:3,explanation:"The product of two numbers always equals HCF * LCM (2*12=24)."},
+        {question:"Is π a rational or irrational number?",options:["Rational","Irrational","Integer","Whole"],correct:1,explanation:"π is an irrational, non-terminating, non-repeating decimal."},
+        {question:"The number 0 is considered a:",options:["Positive integer","Negative integer","Rational number","Irrational number"],correct:2,explanation:"0 can be written as 0/1, making it perfectly rational."},
+        {question:"The smallest prime number is:",options:["0","1","2","3"],correct:2,explanation:"2 is the smallest and only even prime number in existence."},
+        {question:"The smallest composite number is:",options:["1","2","3","4"],correct:3,explanation:"4 is the first number with factors other than 1 and itself (2)."},
+        {question:"HCF of any two co-prime numbers is always:",options:["0","1","Product","Sum"],correct:1,explanation:"Co-prime numbers share no common factors other than 1."},
+        {question:"LCM of two co-prime numbers a and b is:",options:["1","a+b","a-b","ab"],correct:3,explanation:"Since they share no factors, their LCM is their direct product (a*b)."},
+        {question:"Which decimal is non-terminating but repeating?",options:["1/2","1/3","1/4","1/5"],correct:1,explanation:"1/3 = 0.333..., which repeats infinitely."},
+        {question:"√3 * √3 mathematically equals:",options:["√6","3","9","√9"],correct:1,explanation:"Squaring a square root yields the base number (3)."},
+        {question:"The expression 2 + √5 is:",options:["Rational","Irrational","Integer","Natural"],correct:1,explanation:"Adding a rational and irrational number always yields an irrational result."},
+        {question:"(√2)^0 equals:",options:["0","1","√2","2"],correct:1,explanation:"Any non-zero number raised to the power of 0 mathematically equals 1."},
+        {question:"The decimal form of 7/25 terminates after:",options:["1 place","2 places","3 places","4 places"],correct:1,explanation:"25 = 5^2. The highest power is 2, so it terminates after 2 decimal places."},
+        {question:"HCF of 15, 20, and 25 is:",options:["1","5","10","60"],correct:1,explanation:"5 is the largest integer that cleanly divides all three numbers."},
+        {question:"A rational number strictly between 1 and 2 is:",options:["0.5","1.5","2.5","3"],correct:1,explanation:"1.5 can be written as 3/2, sitting perfectly between 1 and 2."},
+        {question:"The value of √16 is considered:",options:["Irrational","Rational","Prime","Composite"],correct:1,explanation:"√16 = 4, which is a rational integer."},
+        {question:"The product of a non-zero rational and an irrational is:",options:["Rational","Irrational","Integer","Zero"],correct:1,explanation:"The product is universally an irrational number."},
+        {question:"The prime factorization of 12 is:",options:["2x6","3x4","2x2x3","1x12"],correct:2,explanation:"Prime factorization breaks it down strictly to prime numbers (2^2 * 3)."},
+        {question:"Is the fraction 22/7 rational or irrational?",options:["Rational","Irrational","Integer","Prime"],correct:0,explanation:"22/7 is in pure p/q form, making it rational (unlike actual π)."},
+
+        // CHAPTER 2: POLYNOMIALS
+        {question:"The degree of a linear polynomial is:",options:["0","1","2","3"],correct:1,explanation:"Linear polynomials have a highest variable exponent of 1."},
+        {question:"The degree of a quadratic polynomial is:",options:["1","2","3","4"],correct:1,explanation:"Quadratic polynomials have a highest variable exponent of 2."},
+        {question:"The sum of roots of ax² + bx + c = 0 is:",options:["c/a","-b/a","b/a","-c/a"],correct:1,explanation:"The sum of the roots is universally defined algebraically as -b/a."},
+        {question:"The product of roots of ax² + bx + c = 0 is:",options:["-b/a","c/a","-c/a","b/a"],correct:1,explanation:"The product of the roots is universally defined algebraically as c/a."},
+        {question:"The roots of x² - 4 = 0 are:",options:["2","4","2 and -2","4 and -4"],correct:2,explanation:"x² = 4, so x = √4, which yields both +2 and -2."},
+        {question:"The maximum number of roots for a cubic polynomial is:",options:["1","2","3","4"],correct:2,explanation:"A polynomial can have at most as many real roots as its degree (3)."},
+        {question:"The graph of a quadratic polynomial is called a:",options:["Straight line","Circle","Parabola","Hyperbola"],correct:2,explanation:"All quadratics graph as U-shaped or inverted U-shaped parabolas."},
+        {question:"The zero of the polynomial p(x) = x + 5 is:",options:["0","5","-5","1"],correct:2,explanation:"Set x + 5 = 0, which algebraically gives x = -5."},
+        {question:"The sum of roots for x² - 5x + 6 = 0 is:",options:["-5","5","6","-6"],correct:1,explanation:"Sum = -(-5)/1 = 5."},
+        {question:"The product of roots for x² - 5x + 6 = 0 is:",options:["5","-5","6","-6"],correct:2,explanation:"Product = c/a = 6/1 = 6."},
+        {question:"Is 1/x mathematically considered a valid polynomial?",options:["Yes","No","Maybe","Only if x=1"],correct:1,explanation:"Polynomials cannot have variables in the denominator (which implies negative exponents)."},
+        {question:"The degree of a non-zero constant polynomial (e.g. 7) is:",options:["0","1","Undefined","Infinite"],correct:0,explanation:"7 can be written as 7x^0, so the degree is exactly 0."},
+        {question:"The degree of the zero polynomial (0) is:",options:["0","1","Undefined","Infinite"],correct:2,explanation:"The degree of the value 0 is mathematically undefined."},
+        {question:"The coefficient of x in x² + 3x + 2 is:",options:["1","2","3","0"],correct:2,explanation:"The numerical value directly attached to the x term is 3."},
+        {question:"The coefficient of x² in 5x - 3 is:",options:["5","-3","1","0"],correct:3,explanation:"There is no x² term, meaning its coefficient is 0."},
+        {question:"If p(x) = x² + 1, then p(0) evaluates to:",options:["0","1","-1","2"],correct:1,explanation:"Plugging in 0 gives 0² + 1 = 1."},
+        {question:"Find the value of k if (x-1) is a factor of x² - kx + 2:",options:["1","2","3","-3"],correct:2,explanation:"P(1)=0. 1² - k(1) + 2 = 0 ➔ 3 - k = 0 ➔ k = 3."},
+        {question:"The factors of x² - 9 are:",options:["(x-3)(x-3)","(x+3)(x+3)","(x-3)(x+3)","(x-9)(x+1)"],correct:2,explanation:"Using the identity a² - b² = (a-b)(a+b)."},
+        {question:"A binomial has exactly how many terms?",options:["1","2","3","0"],correct:1,explanation:"The prefix 'Bi' means two, so a binomial has exactly 2 terms."},
+        {question:"If a graph touches the x-axis exactly once, how many distinct real zeroes does it have?",options:["0","1","2","3"],correct:1,explanation:"Each direct touch or intersection with the x-axis represents one zero/root."},
+        {question:"The polynomial 3x is formally known as a:",options:["Monomial","Binomial","Trinomial","Constant"],correct:0,explanation:"It consists of exactly one single algebraic term."},
+        {question:"If the roots are 2 and -2, the quadratic equation is:",options:["x²-2=0","x²+4=0","x²-4=0","x-2=0"],correct:2,explanation:"(x-2)(x+2) = x² - 4 = 0."},
+
+        // CHAPTER 3: LINEAR EQUATIONS
+        {question:"The equation x = 5 represents a line parallel to the:",options:["x-axis","y-axis","Origin","None"],correct:1,explanation:"A vertical line where x is always 5 runs perfectly parallel to the y-axis."},
+        {question:"The equation y = -2 represents a line parallel to the:",options:["x-axis","y-axis","Origin","None"],correct:0,explanation:"A horizontal line where y is always -2 runs perfectly parallel to the x-axis."},
+        {question:"If lines are perfectly parallel, the linear equations have:",options:["A unique solution","Infinite solutions","No solution","Two solutions"],correct:2,explanation:"Parallel lines never intersect, thus sharing absolutely zero common solutions."},
+        {question:"If lines intersect at a single point, the system has:",options:["No solution","A unique solution","Infinite solutions","Two solutions"],correct:1,explanation:"One intersection point means exactly one valid coordinate solution."},
+        {question:"If lines are coincident (overlapping), the system has:",options:["No solution","A unique solution","Infinite solutions","Two solutions"],correct:2,explanation:"Overlapping lines share every single point along their length, meaning infinite solutions."},
+        {question:"The condition for a unique solution (a1x+b1y=c1, a2x+b2y=c2) is:",options:["a1/a2 = b1/b2","a1/a2 ≠ b1/b2","a1/a2 = b1/b2 = c1/c2","a1/a2 = b1/b2 ≠ c1/c2"],correct:1,explanation:"The ratios of the x and y coefficients must not be equal."},
+        {question:"The condition for no solution (parallel lines) is:",options:["a1/a2 = b1/b2","a1/a2 ≠ b1/b2","a1/a2 = b1/b2 = c1/c2","a1/a2 = b1/b2 ≠ c1/c2"],correct:3,explanation:"Parallel lines have the same slopes but entirely different intercepts."},
+        {question:"The condition for infinite solutions (coincident lines) is:",options:["a1/a2 = b1/b2","a1/a2 ≠ b1/b2","a1/a2 = b1/b2 = c1/c2","a1/a2 = b1/b2 ≠ c1/c2"],correct:2,explanation:"The equations are essentially identical, so all three ratios match perfectly."},
+        {question:"The solution to the system x+y=5 and x-y=1 is:",options:["(2,3)","(3,2)","(4,1)","(1,4)"],correct:1,explanation:"Adding the equations gives 2x=6 ➔ x=3. Substituting back gives y=2."},
+        {question:"The standard equation of the entire x-axis is:",options:["x=0","y=0","x=y","x+y=0"],correct:1,explanation:"Anywhere on the x-axis, the vertical height (y) is always exactly 0."},
+        {question:"The standard equation of the entire y-axis is:",options:["x=0","y=0","x=y","x+y=0"],correct:0,explanation:"Anywhere on the y-axis, the horizontal distance (x) is always exactly 0."},
+        {question:"The line y = 3x is guaranteed to pass through:",options:["(0,1)","(1,0)","(0,0)","(1,1)"],correct:2,explanation:"If you set x=0, y=3(0)=0. The line passes directly through the origin."},
+        {question:"How many solutions does a single linear equation in two variables have?",options:["1","2","0","Infinitely many"],correct:3,explanation:"A continuous line is composed of an infinite number of coordinate points."},
+        {question:"If the point (2,3) lies exactly on 2x+3y=k, the value of k is:",options:["5","13","6","12"],correct:1,explanation:"Substitute: 2(2) + 3(3) = 4 + 9 = 13."},
+        {question:"The graph of x+y=0 passes through which quadrants?",options:["I, II","II, IV","I, III","III, IV"],correct:1,explanation:"The equation rearranges to y = -x, sloping through the top-left and bottom-right."},
+        {question:"If x=a, y=b is the solution to x-y=2 and x+y=4, then a and b are:",options:["3,1","1,3","4,2","2,4"],correct:0,explanation:"Adding gives 2x=6 ➔ x=3. Then 3+y=4 ➔ y=1."},
+        {question:"A linear system is called 'consistent' if it has:",options:["No solution","At least one solution","Only infinite solutions","Only zero solutions"],correct:1,explanation:"Consistent simply means it works (having 1 or infinite solutions). Inconsistent means 0 solutions."},
+        {question:"The pair of vertical/horizontal equations x=2 and y=3 intersect at:",options:["(0,0)","(2,3)","(3,2)","They never intersect"],correct:1,explanation:"The vertical line and horizontal line cross at the exact coordinate (2,3)."},
+        {question:"The value of y in 2x-y=0 when x=4 is:",options:["2","4","8","-8"],correct:2,explanation:"Substitute x: 2(4) - y = 0 ➔ 8 = y."},
+        {question:"The cost of 2 pens and 3 pencils is 20. The algebraic equation is:",options:["2x+3y=20","3x+2y=20","2x-3y=20","x+y=20"],correct:0,explanation:"Let a pen be x, and a pencil be y. 2x + 3y = 20."},
+        {question:"The lines 2x+3y=5 and 4x+6y=10 are:",options:["Intersecting","Parallel","Coincident","Perpendicular"],correct:2,explanation:"Ratios: 2/4 = 3/6 = 5/10. They simplify identically and overlap completely."},
+        {question:"The lines 2x+y=3 and 2x+y=5 are:",options:["Intersecting","Parallel","Coincident","Perpendicular"],correct:1,explanation:"Ratios: 2/2 = 1/1 ≠ 3/5. They have the exact same slope but different intercepts."},
+
+        // CHAPTER 4: QUADRATIC EQUATIONS
+        {question:"The standard algebraic form of a quadratic equation is:",options:["ax+b=0","ax²+bx+c=0","ax³+bx²+c=0","ax²=0"],correct:1,explanation:"A quadratic must have an x² term as its absolute highest degree."},
+        {question:"The formula for the Discriminant (D) is:",options:["b²-4ac","b²+4ac","4ac-b²","a²-4bc"],correct:0,explanation:"D = b² - 4ac mathematically determines the fundamental nature of the roots."},
+        {question:"If D > 0, the roots of the quadratic equation are:",options:["Real and distinct","Real and equal","Not real","Zero"],correct:0,explanation:"A positive discriminant yields two unique, physical real roots crossing the x-axis."},
+        {question:"If D = 0, the roots of the quadratic equation are:",options:["Real and distinct","Real and equal","Not real","Zero"],correct:1,explanation:"A zero discriminant means the parabola perfectly touches the x-axis exactly once."},
+        {question:"If D < 0, the roots of the quadratic equation are:",options:["Real and distinct","Real and equal","Not real","Zero"],correct:2,explanation:"A negative under a square root mathematically yields imaginary (non-real) numbers."},
+        {question:"The complete Quadratic Formula for finding roots is:",options:["(-b±√D)/2a","(b±√D)/2a","(-b±D)/2a","(-b±√D)/a"],correct:0,explanation:"The standard Sridharacharya formula is exactly (-b ± √(b²-4ac)) / 2a."},
+        {question:"The roots of x² - 5x + 6 = 0 are:",options:["-2, -3","2, 3","1, 6","-1, -6"],correct:1,explanation:"It easily factors to (x-2)(x-3) = 0."},
+        {question:"The discriminant of x² - 4x + 4 = 0 is:",options:["4","0","-4","16"],correct:1,explanation:"(-4)² - 4(1)(4) = 16 - 16 = 0."},
+        {question:"If x² = 25, the roots are exactly:",options:["5","5, -5","-5","25"],correct:1,explanation:"Square roots logically have both positive and negative valid solutions."},
+        {question:"The maximum absolute number of roots for a quadratic equation is:",options:["1","2","3","Infinite"],correct:1,explanation:"A degree 2 polynomial can mathematically have at most 2 roots."},
+        {question:"If the roots are perfectly equal, the value of the discriminant is:",options:["1","0","Negative","Positive"],correct:1,explanation:"Only a D of 0 yields exactly one repeated root algebraically."},
+        {question:"If the sum of roots is 5 and the product is 6, the equation is:",options:["x²+5x+6=0","x²-5x+6=0","x²-5x-6=0","x²+5x-6=0"],correct:1,explanation:"The structure is x² - (Sum)x + (Product) = 0."},
+        {question:"Which of the following is genuinely a quadratic equation?",options:["x+2=0","x²=4","x³=8","1/x=x"],correct:1,explanation:"x² = 4 has a highest degree of exactly 2."},
+        {question:"Find the value of c if the roots of x² - 4x + c = 0 are equal:",options:["2","4","-4","0"],correct:1,explanation:"D=0 ➔ (-4)² - 4(1)c = 0 ➔ 16 = 4c ➔ c=4."},
+        {question:"If one root of x² - kx + 8 = 0 is 4, find k:",options:["2","4","6","8"],correct:2,explanation:"Substitute 4: 4² - 4k + 8 = 0 ➔ 24 = 4k ➔ k=6."},
+        {question:"Determine the nature of roots for 2x² - 3x + 5 = 0:",options:["Real/distinct","Real/equal","Not real","Cannot say"],correct:2,explanation:"D = (-3)² - 4(2)(5) = 9 - 40 = -31 (Negative means not real)."},
+        {question:"The roots of 2x² - 8 = 0 are:",options:["2","-2","2, -2","4, -4"],correct:2,explanation:"Divide by 2: x² = 4 ➔ x = ±2."},
+        {question:"Is (x+1)² = 2(x-3) a quadratic equation?",options:["Yes","No","Only if x=0","Cannot say"],correct:0,explanation:"It expands to x² + 2x + 1 = 2x - 6 ➔ x² + 7 = 0, which is perfectly quadratic."},
+        {question:"The product of two consecutive integers is 12. The equation is:",options:["x(x+1)=12","x(x+2)=12","x+(x+1)=12","x²=12"],correct:0,explanation:"Let the integers be x and x+1. Their product is x(x+1)."},
+        {question:"The sum of the squares of two consecutive integers is 25. The equation is:",options:["x²+(x+1)²=25","x²+(x+2)²=25","(x+x+1)²=25","2x²=25"],correct:0,explanation:"The squares are x² and (x+1)². Their sum equals 25."},
+        {question:"If roots are reciprocal, then in ax² + bx + c = 0:",options:["a=b","b=c","a=c","c=0"],correct:2,explanation:"Product = c/a. If roots are r and 1/r, the product is 1. Thus c/a=1 ➔ c=a."},
+        {question:"The discriminant of x² + x + 1 = 0 is:",options:["1","0","-3","3"],correct:2,explanation:"D = 1² - 4(1)(1) = 1 - 4 = -3."},
+
+        // CHAPTER 5: ARITHMETIC PROGRESSIONS
+        {question:"The general form of an Arithmetic Progression is:",options:["a, ar, ar²...","a, a+d, a+2d...","a, a-d, a*d...","a, a², a³..."],correct:1,explanation:"Each consecutive term simply adds a constant common difference 'd'."},
+        {question:"The standard formula for the nth term (an) is:",options:["a + nd","a + (n-1)d","a + (n+1)d","an + d"],correct:1,explanation:"The first term has zero 'd's added to it, so the nth term has exactly (n-1) 'd's."},
+        {question:"The formula for the sum of the first n terms (Sn) is:",options:["n/2(a+l)","n/2(2a)","n(a+l)","n/2(a-l)"],correct:0,explanation:"The sum is the mathematical average of the first and last terms multiplied by n."},
+        {question:"The common difference (d) of 2, 5, 8, 11 is:",options:["2","3","4","-3"],correct:1,explanation:"5 - 2 = 3."},
+        {question:"The 10th term of the AP: 2, 7, 12... is:",options:["47","52","42","37"],correct:0,explanation:"a=2, d=5. a10 = 2 + (9)(5) = 47."},
+        {question:"If a=10 and d=10, the first 4 terms are:",options:["10,20,30,40","10,100,1000","0,10,20,30","10,11,12,13"],correct:0,explanation:"Start at exactly 10, keep adding 10 sequentially."},
+        {question:"Find d if the 3rd term is 15 and the first term is 5.",options:["10","5","3","2"],correct:1,explanation:"a+2d = 15 ➔ 5+2d = 15 ➔ 2d = 10 ➔ d=5."},
+        {question:"The sum of the first 100 natural numbers is:",options:["5000","5050","5500","10000"],correct:1,explanation:"S = 100/2(1 + 100) = 50 * 101 = 5050."},
+        {question:"Is the sequence 1, 1, 1, 1 technically an AP?",options:["Yes, d=1","Yes, d=0","No","Maybe"],correct:1,explanation:"Adding 0 every single time perfectly satisfies the mathematical definition of an AP."},
+        {question:"What is the next term of AP: √2, √8, √18...?",options:["√24","√32","√36","√50"],correct:1,explanation:"The terms simplify to 1√2, 2√2, 3√2. The next is 4√2 = √32."},
+        {question:"If 2x, x+10, and 3x+2 are in an AP, the value of x is:",options:["2","4","6","8"],correct:2,explanation:"2(x+10) = 2x + 3x + 2 ➔ 2x+20 = 5x+2 ➔ 18 = 3x ➔ x=6."},
+        {question:"The sum of the first 10 terms of 2, 4, 6... is:",options:["100","110","120","130"],correct:1,explanation:"n=10, a=2, d=2. S10 = 10/2(4 + 9*2) = 5(22) = 110."},
+        {question:"In an AP, if a = -5 and d = 0, then the 15th term is:",options:["0","-5","10","-15"],correct:1,explanation:"Since d=0, every single term remains locked exactly at -5."},
+        {question:"Which term of the AP 3, 8, 13... is equal to 78?",options:["15th","16th","17th","18th"],correct:1,explanation:"78 = 3 + (n-1)5 ➔ 75 = (n-1)5 ➔ 15 = n-1 ➔ n=16."},
+        {question:"If Sn = 3n² + 5n, find the first term (a1):",options:["3","5","8","15"],correct:2,explanation:"S1 represents the sum of 1 term, which equals the first term itself. S1 = 3(1) + 5(1) = 8."},
+        {question:"The sum of the first n odd natural numbers is always:",options:["n²","n(n+1)","2n","n²+1"],correct:0,explanation:"The sum of 1+3+5+... mathematically scales perfectly as n²."},
+        {question:"The sum of the first n even natural numbers is always:",options:["n²","n(n+1)","2n","n²+n"],correct:1,explanation:"The sum of 2+4+6+... algebraically scales as n(n+1)."},
+        {question:"The sequence: -10, -6, -2, 2... is an AP with a 'd' of:",options:["-4","4","8","-8"],correct:1,explanation:"-6 - (-10) = 4."},
+        {question:"Can the common difference 'd' mathematically be negative?",options:["Yes","No","Only for negative terms","Never"],correct:0,explanation:"d can be positive (increasing), negative (decreasing), or zero (flat)."},
+        {question:"The alternative formula Sn = n/2(a + an) requires knowing the:",options:["Common difference","Number of terms","Last term","Base value"],correct:2,explanation:"'an' specifically represents the exact final/last term in the sequence."},
+        {question:"If the 11th term is 38 and the 16th is 73, find d:",options:["5","7","9","11"],correct:1,explanation:"(a+15d) - (a+10d) = 73 - 38 ➔ 5d = 35 ➔ d=7."},
+        {question:"The common difference of 1/3, 5/3, 9/3 is:",options:["4/3","2/3","3/3","1"],correct:0,explanation:"5/3 - 1/3 = 4/3."},
+
+        // CHAPTER 6: TRIANGLES
+        {question:"Two triangles are perfectly similar if their corresponding angles are:",options:["Unequal","Supplementary","Equal","Complementary"],correct:2,explanation:"The AAA similarity theorem dictates that corresponding angles must perfectly match."},
+        {question:"If ΔABC ~ ΔPQR, then the ratio AB/PQ logically equals:",options:["BC/PR","AC/QR","BC/QR","None"],correct:2,explanation:"Corresponding sides are strictly proportional in identical order."},
+        {question:"The Basic Proportionality Theorem is classically known as:",options:["Pythagoras Theorem","Thales Theorem","RHS Theorem","Area Theorem"],correct:1,explanation:"Named after the ancient Greek mathematician Thales."},
+        {question:"BPT states a line parallel to one side of a triangle divides the other two sides:",options:["Equally","In the same ratio","Differently","Perpendicularly"],correct:1,explanation:"It intersects and cuts the two remaining legs proportionally."},
+        {question:"The ratio of the areas of two similar triangles equals the:",options:["Ratio of sides","Ratio of squares of corresponding sides","Ratio of cubes","1:1"],correct:1,explanation:"2D area always mathematically scales with the square of 1D linear dimensions."},
+        {question:"If the sides of two similar triangles are in a 4:9 ratio, their areas are in:",options:["4:9","2:3","16:81","81:16"],correct:2,explanation:"Squaring the base ratio: 4² : 9² = 16:81."},
+        {question:"The Pythagoras theorem exclusively applies to:",options:["Equilateral triangles","Right triangles","All triangles","Isosceles only"],correct:1,explanation:"It is strictly defined for triangles containing exactly one 90° angle."},
+        {question:"In a right ΔABC (right-angled at B), the correct formula is:",options:["AB²=BC²+AC²","AC²=AB²+BC²","BC²=AB²+AC²","AC=AB+BC"],correct:1,explanation:"The hypotenuse (AC) squared equals the sum of the squares of the two legs."},
+        {question:"Which of the following sets is a valid Pythagorean triplet?",options:["3,4,6","5,12,13","6,8,11","7,24,26"],correct:1,explanation:"5² + 12² = 25 + 144 = 169 = 13²."},
+        {question:"If an altitude is drawn to the hypotenuse of a right triangle, the two new triangles are:",options:["Congruent","Similar to each other and the whole","Unrelated","Equilateral"],correct:1,explanation:"Standard geometric theorem: they share angles with the main parent triangle."},
+        {question:"In an equilateral triangle of side 2a, the altitude is exactly:",options:["a","a√3","a√2","2a"],correct:1,explanation:"By Pythagoras: (2a)² - a² = 3a². The root is a√3."},
+        {question:"If the area ratio of similar triangles is 25:64, the side ratio is:",options:["25:64","5:8","64:25","8:5"],correct:1,explanation:"The exact square root of 25:64 is 5:8."},
+        {question:"Are all completely congruent triangles similar?",options:["Yes","No","Sometimes","Only if equilateral"],correct:0,explanation:"Congruent means identical shape and identical size. Similar just means identical shape, so it technically passes."},
+        {question:"Are all strictly similar triangles congruent?",options:["Yes","No","Sometimes","Only if equilateral"],correct:1,explanation:"Similar triangles can be physically scaled up or down, so their actual size doesn't have to match."},
+        {question:"If D and E are midpoints of AB and AC in ΔABC, then DE is:",options:["Parallel to BC & half its length","Equal to BC","Perpendicular to BC","Double BC"],correct:0,explanation:"This is the fundamental Midpoint Theorem."},
+        {question:"In ΔDEF ~ ΔPQR, if ∠D=40° and ∠E=80°, then ∠R is:",options:["40°","60°","80°","100°"],correct:1,explanation:"∠F = 180 - (40+80) = 60°. Since they are similar, ∠R = ∠F = 60°."},
+        {question:"The mathematical length of a diagonal of a square with side 10cm is:",options:["10cm","10√2cm","20cm","100cm"],correct:1,explanation:"The diagonal splits the square into right triangles. d = √(10² + 10²) = 10√2."},
+        {question:"A ladder 10m long reaches a window 8m high. The base distance is:",options:["6m","8m","10m","12m"],correct:0,explanation:"Pythagoras: x = √(10² - 8²) = √36 = 6m."},
+        {question:"If the square of one side strictly equals the sum of the squares of the other two, the triangle is:",options:["Acute","Obtuse","Right-angled","Equilateral"],correct:2,explanation:"This is exactly the converse of the Pythagoras Theorem."},
+        {question:"Mathematically, all circles are formally considered:",options:["Congruent","Similar","Equal","Unrelated"],correct:1,explanation:"They are all exactly the identical geometric shape, just at different scaled sizes."},
+        {question:"Mathematically, all squares are formally considered:",options:["Congruent","Similar","Equal","Unrelated"],correct:1,explanation:"They all possess perfect 90° angles and strictly proportional 1:1 sides."},
+        {question:"Two polygons are mathematically similar if their corresponding angles are equal and their sides are:",options:["Equal","Proportional","Parallel","Perpendicular"],correct:1,explanation:"This is the absolute core definition of polygon similarity."},
+
+        // CHAPTER 7: COORDINATE GEOMETRY
+        {question:"The absolute distance of a point P(x,y) from the origin is:",options:["x+y","√(x²+y²)","x²+y²","|x-y|"],correct:1,explanation:"Derived directly from Pythagoras: d = √(x² + y²)."},
+        {question:"The exact distance between (0,5) and (0,-5) is:",options:["0","5","10","25"],correct:2,explanation:"Both lie on the y-axis. The distance is 5 - (-5) = 10 units."},
+        {question:"The midpoint of a line joining (x1,y1) and (x2,y2) is calculated as:",options:["(x1-x2)/2, (y1-y2)/2","(x1+x2)/2, (y1+y2)/2","x1+x2, y1+y2","(x1x2)/2, (y1y2)/2"],correct:1,explanation:"You mathematically average the x's and average the y's."},
+        {question:"The exact midpoint of (2,4) and (6,8) is:",options:["(4,6)","(8,12)","(2,2)","(3,4)"],correct:0,explanation:"x: (2+6)/2=4. y: (4+8)/2=6."},
+        {question:"The section formula for internal division ratio m1:m2 is:",options:["(m1x2-m2x1)/(m1-m2)","(m1x2+m2x1)/(m1+m2)","(x1+x2)/m1","(y1+y2)/m2"],correct:1,explanation:"The standard section formula utilizes addition for internal division."},
+        {question:"The area of a triangle with vertices (x1,y1), (x2,y2), (x3,y3) structurally uses:",options:["1/2[x1(y2-y3)+...]","x1y1+x2y2+x3y3","x1+x2+x3","Base * Height"],correct:0,explanation:"Area = 1/2 |x1(y2-y3) + x2(y3-y1) + x3(y1-y2)|."},
+        {question:"If the area of a triangle formed by 3 points is exactly 0, the points are mathematically:",options:["Vertices of a square","Collinear","Origin","Parallel"],correct:1,explanation:"If the area is 0, they form a completely flat line, not a 2D shape."},
+        {question:"The distance of (3,4) specifically from the x-axis is:",options:["3","4","5","7"],correct:1,explanation:"The vertical distance away from the x-axis is exactly the y-coordinate."},
+        {question:"The distance of (3,4) specifically from the y-axis is:",options:["3","4","5","7"],correct:0,explanation:"The horizontal distance away from the y-axis is exactly the x-coordinate."},
+        {question:"The coordinates of the absolute mathematical Origin are:",options:["(1,1)","(0,1)","(1,0)","(0,0)"],correct:3,explanation:"The center point where all axes intersect is 0,0."},
+        {question:"The point (-2,-3) resides in which quadrant?",options:["I","II","III","IV"],correct:2,explanation:"A negative x (left) and negative y (down) maps perfectly to Quadrant 3."},
+        {question:"The centroid of any triangle divides its medians in a strict ratio of:",options:["1:1","2:1","3:1","1:2"],correct:1,explanation:"A centroid strictly divides each median 2:1 from the vertex to the base."},
+        {question:"The centroid formula for (x1,y1), (x2,y2), (x3,y3) is:",options:["(x1+x2+x3)/3","(x1+x2+x3)/2","x1+x2+x3","0"],correct:0,explanation:"It is the mathematical average of all three x's and all three y's."},
+        {question:"Any point resting perfectly on the x-axis is of the form:",options:["(0,y)","(x,0)","(x,x)","(x,y)"],correct:1,explanation:"The height (y) is perpetually 0 anywhere on the x-axis."},
+        {question:"The distance between (a,b) and (-a,-b) is algebraically:",options:["2√(a²+b²)","√(a²+b²)","0","2(a+b)"],correct:0,explanation:"√[(a - -a)² + (b - -b)²] = √[4a² + 4b²] = 2√(a²+b²)."},
+        {question:"If (1,2), (4,y), (x,6), (3,5) are vertices of a parallelogram, find x and y:",options:["6, 3","3, 6","2, 4","4, 2"],correct:0,explanation:"Midpoints of diagonals must match. (1+x)/2 = (4+3)/2 ➔ x=6. (2+6)/2 = (y+5)/2 ➔ y=3."},
+        {question:"The line segment joining (1,-2) and (-3,4) is bisected exactly at:",options:["(-1, 1)","(2, -3)","(-2, 2)","(1, -1)"],correct:0,explanation:"Midpoint: (1-3)/2 = -1. (-2+4)/2 = 1."},
+        {question:"A circle has its center at the origin. If it passes through (5,0), its radius is:",options:["0","5","10","25"],correct:1,explanation:"The distance from (0,0) exactly to (5,0) is 5."},
+        {question:"Are the points (1,5), (2,3), and (-2,-11) collinear?",options:["Yes","No","Maybe","Need more info"],correct:1,explanation:"If you calculate their area or distances, they do not form a perfectly flat line."},
+        {question:"The area of a triangle with vertices (0,0), (4,0), (0,3) is:",options:["6","12","7","10"],correct:0,explanation:"It's a right triangle with base 4 and height 3. 1/2 * 4 * 3 = 6."},
+        {question:"A point strictly equidistant from (2,0) and (-2,0) lies somewhere on the:",options:["x-axis","y-axis","y=x","Origin only"],correct:1,explanation:"The mathematical perpendicular bisector is the entire y-axis (x=0)."},
+        {question:"If the exact midpoint of (3,4) and (k,6) is (2,5), what is k?",options:["1","2","3","4"],correct:0,explanation:"(3+k)/2 = 2 ➔ 3+k = 4 ➔ k=1."},
+
+        // CHAPTER 8: TRIGONOMETRY
+        {question:"The ratio sin(θ) mathematically equals:",options:["Opp/Hyp","Adj/Hyp","Opp/Adj","Hyp/Opp"],correct:0,explanation:"SOH: Sine = Opposite / Hypotenuse."},
+        {question:"The ratio cos(θ) mathematically equals:",options:["Opp/Hyp","Adj/Hyp","Opp/Adj","Hyp/Adj"],correct:1,explanation:"CAH: Cosine = Adjacent / Hypotenuse."},
+        {question:"The ratio tan(θ) mathematically equals:",options:["Opp/Hyp","Adj/Hyp","Opp/Adj","Adj/Opp"],correct:2,explanation:"TOA: Tangent = Opposite / Adjacent."},
+        {question:"The identity sin²(θ) + cos²(θ) always equals:",options:["0","1","-1","tan²(θ)"],correct:1,explanation:"This is the fundamental Pythagorean trigonometric identity."},
+        {question:"The standard value of sin(30°) is:",options:["1/2","√3/2","1","0"],correct:0,explanation:"A standard, memorized trigonometric table value."},
+        {question:"The standard value of cos(60°) is:",options:["1/2","√3/2","1","0"],correct:0,explanation:"cos(60°) perfectly matches sin(30°) = 1/2."},
+        {question:"The standard value of tan(45°) is:",options:["0","1","√3","Infinity"],correct:1,explanation:"At exactly 45°, the opposite equals the adjacent, so their ratio is 1."},
+        {question:"sec(θ) is the exact mathematical reciprocal of:",options:["sin(θ)","cos(θ)","tan(θ)","cot(θ)"],correct:1,explanation:"Secant is defined as 1 / Cosine."},
+        {question:"cosec(θ) is the exact mathematical reciprocal of:",options:["sin(θ)","cos(θ)","tan(θ)","sec(θ)"],correct:0,explanation:"Cosecant is defined as 1 / Sine."},
+        {question:"cot(θ) algebraically equals:",options:["sin/cos","cos/sin","1/cos","1/sin"],correct:1,explanation:"Cotangent is adjacent/opposite, which translates to cos/sin."},
+        {question:"The standard value of sin(90°) is:",options:["0","1","√3/2","Infinity"],correct:1,explanation:"At 90°, the opposite side perfectly equals the hypotenuse."},
+        {question:"The standard value of cos(90°) is:",options:["0","1","1/2","Infinity"],correct:0,explanation:"At 90°, the adjacent side effectively shrinks to 0."},
+        {question:"The identity 1 + tan²(θ) always equals:",options:["sin²(θ)","cos²(θ)","sec²(θ)","cot²(θ)"],correct:2,explanation:"A standard, derived Pythagorean trigonometric identity."},
+        {question:"The identity 1 + cot²(θ) always equals:",options:["sin²(θ)","cos²(θ)","sec²(θ)","cosec²(θ)"],correct:3,explanation:"A standard, derived Pythagorean trigonometric identity."},
+        {question:"If sin(θ) = 3/5, then cos(θ) is:",options:["4/5","5/3","5/4","3/4"],correct:0,explanation:"Using a 3-4-5 right triangle. Adjacent is 4. cos = 4/5."},
+        {question:"tan(θ) * cot(θ) always equals:",options:["0","1","-1","sin(θ)"],correct:1,explanation:"They are exact mathematical reciprocals, so they cancel perfectly to 1."},
+        {question:"The value of 2tan(30°) / (1 + tan²(30°)) simplifies to:",options:["sin(60°)","cos(60°)","tan(60°)","sin(30°)"],correct:0,explanation:"This is the identity for sin(2θ). 2*(1/√3) / (1 + 1/3) = (2/√3) / (4/3) = √3/2 = sin(60°)."},
+        {question:"If 3cot(A) = 4, mathematically find sin(A):",options:["3/5","4/5","3/4","5/3"],correct:0,explanation:"cot=4/3 (adj/opp). Hypotenuse=5. sin=opp/hyp=3/5."},
+        {question:"The combined value of sin(45°) + cos(45°) is:",options:["1","√2","2","1/√2"],correct:1,explanation:"(1/√2) + (1/√2) = 2/√2 = √2."},
+        {question:"The absolute maximum valid value of sin(θ) is:",options:["0","1","Infinity","2"],correct:1,explanation:"The opposite side can never be longer than the hypotenuse, meaning the max ratio is 1."},
+        {question:"tan(90°) mathematically evaluates to:",options:["0","1","-1","Undefined"],correct:3,explanation:"Division by zero (cos 90° = 0) renders it mathematically undefined."},
+        {question:"The expression cos²(17°) - sin²(73°) equals:",options:["1","0","-1","2"],correct:1,explanation:"sin(73°) = cos(90-73) = cos(17°). So cos²(17°) - cos²(17°) = 0."},
+
+        // CHAPTER 9: APPLICATIONS OF TRIGONOMETRY
+        {question:"The invisible line drawn straight from your eye to an object is officially called the:",options:["Horizontal line","Vertical line","Line of sight","Transversal"],correct:2,explanation:"The invisible straight line connecting the observer's eye directly to the target."},
+        {question:"The specific angle formed when looking UP at an object is the:",options:["Depression","Elevation","Right angle","Straight angle"],correct:1,explanation:"Elevating your eyes above the horizontal plane creates an Angle of Elevation."},
+        {question:"The specific angle formed when looking DOWN at an object is the:",options:["Depression","Elevation","Right angle","Reflex angle"],correct:0,explanation:"Depressing your eyes below the horizontal plane creates an Angle of Depression."},
+        {question:"The Angle of Elevation and Depression between two interacting objects are:",options:["Unequal","Complementary","Equal","Supplementary"],correct:2,explanation:"They effectively form alternate interior angles between two parallel horizontal lines."},
+        {question:"If a pole's height exactly equals its shadow's length, the sun's elevation is:",options:["30°","45°","60°","90°"],correct:1,explanation:"tan(θ) = Opp/Adj = 1. Therefore, tan(45°) = 1."},
+        {question:"The length of the shadow of a 10m pole when the sun is at exactly 30° is:",options:["10m","10√3m","10/√3m","20m"],correct:1,explanation:"tan(30°) = 10/x ➔ 1/√3 = 10/x ➔ x = 10√3."},
+        {question:"As you physically walk closer towards a tower, the angle of elevation:",options:["Decreases","Increases","Remains same","Becomes 0"],correct:1,explanation:"A shorter adjacent distance forces a much steeper viewing angle."},
+        {question:"A kite flies on a taut 100m string at 60° to the ground. Its height is:",options:["50m","50√3m","100√3m","100m"],correct:1,explanation:"sin(60°) = h/100 ➔ √3/2 = h/100 ➔ h = 50√3."},
+        {question:"If the angle of elevation of the sun changes from 30° to 60°, the shadow length:",options:["Increases","Decreases","Remains same","Doubles"],correct:1,explanation:"A significantly steeper sun naturally casts a much shorter horizontal shadow."},
+        {question:"From a cliff, the angle of depression to a boat is 45°. If the cliff is 50m, the boat distance is:",options:["25m","50m","50√2m","100m"],correct:1,explanation:"tan(45°) = 1, meaning the Opposite (50) perfectly equals the Adjacent (Distance)."},
+        {question:"The specific instrument used by professional surveyors to measure angles is the:",options:["Microscope","Telescope","Theodolite","Barometer"],correct:2,explanation:"A Theodolite is precision-engineered to measure horizontal and vertical angles."},
+        {question:"The height of the observer in basic math problems is usually _____ unless specifically given.",options:["Added","Ignored","Multiplied","Subtracted"],correct:1,explanation:"In simplified basic problems, the observer is treated mathematically as a single flat point on the ground."},
+        {question:"The shadow of a 15m tower is 15√3m. The sun's angle is:",options:["30°","45°","60°","90°"],correct:0,explanation:"tan(θ) = 15 / 15√3 = 1/√3. Thus, θ = 30°."},
+        {question:"At a 90° elevation, the shadow length is exactly:",options:["Infinite","Maximum","Zero","Equal to height"],correct:2,explanation:"The sun is directly and perfectly overhead, casting absolutely no lateral horizontal shadow."},
+        {question:"The ratio of the height of a pole to its shadow is √3:1. Its elevation is:",options:["30°","45°","60°","90°"],correct:2,explanation:"tan(θ) = √3/1 = √3. Thus, θ = 60°."},
+        {question:"Two poles of identical height stand opposite each other. The middle point elevation to their tops is:",options:["Different","Same","Complementary","Supplementary"],correct:1,explanation:"Identical heights and identical distances mathematically yield identical angles."},
+        {question:"An angle of depression is always measured from the:",options:["Ground","Object","Horizontal line","Vertical line"],correct:2,explanation:"It is always measured downwards from a perfectly straight horizontal eye-line."},
+        {question:"A 10m ladder leans at 60° to the ground. The distance of the foot from the wall is:",options:["5m","5√3m","10m","20m"],correct:0,explanation:"cos(60°) = Adj/10 ➔ 1/2 = Adj/10 ➔ Adj = 5m."},
+        {question:"If the elevation of a tower from two points a and b are perfectly complementary, its height is:",options:["a+b","a-b","√(ab)","ab"],correct:2,explanation:"This is a standard derivation: h² = ab ➔ h = √(ab)."},
+        {question:"An object's height is exactly √3 times its shadow. The sun's angle is:",options:["30°","45°","60°","90°"],correct:2,explanation:"tan = √3, which translates to 60°."},
+        {question:"A shadow's length is √3 times the object's height. The sun's angle is:",options:["30°","45°","60°","90°"],correct:0,explanation:"tan = 1/√3, which translates to 30°."},
+        {question:"As a balloon rises vertically, its angle of elevation from a fixed ground point:",options:["Decreases","Increases","Constant","Zero"],correct:1,explanation:"You must physically tilt your head higher to keep looking up at it."},
+
+        // CHAPTER 10: CIRCLES
+        {question:"A line touching a circle at exactly one point is formally called a:",options:["Secant","Chord","Tangent","Diameter"],correct:2,explanation:"A tangent strictly grazes the boundary at a single Point of Contact."},
+        {question:"A line intersecting a circle at exactly two points is called a:",options:["Tangent","Secant","Radius","Point"],correct:1,explanation:"A secant cuts completely and cleanly through the circle."},
+        {question:"How many valid tangents can be drawn from a point completely INSIDE a circle?",options:["0","1","2","Infinite"],correct:0,explanation:"Any straight line drawn from inside will inevitably puncture the boundary twice, making it a secant."},
+        {question:"How many valid tangents can be drawn from a point perfectly ON the circle?",options:["0","1","2","Infinite"],correct:1,explanation:"Only one unique line perfectly grazes a specific surface point without crossing it."},
+        {question:"How many valid tangents can be drawn from a point OUTSIDE the circle?",options:["0","1","2","Infinite"],correct:2,explanation:"You can draw exactly two tangents wrapping around to graze the top and bottom."},
+        {question:"The lengths of two tangents drawn from a single external point are:",options:["Unequal","Equal","Parallel","Perpendicular"],correct:1,explanation:"Theorem 10.2: Tangents from a single external point form a perfectly symmetric kite."},
+        {question:"A tangent at any point is ________ to the radius at the exact point of contact.",options:["Parallel","Perpendicular","Equal","Tangent"],correct:1,explanation:"Theorem 10.1: The shortest distance from the center is a strict 90° line."},
+        {question:"How many completely parallel tangents can a circle have at most?",options:["1","2","3","Infinite"],correct:1,explanation:"They can only geometrically exist at the direct opposite ends of a specific diameter."},
+        {question:"The common mathematical point of a tangent and a circle is called the:",options:["Center","Secant","Point of Contact","Origin"],correct:2,explanation:"The exact single coordinate where the grazing perfectly occurs."},
+        {question:"A radius is 5cm. A tangent from point P is 12cm. The distance of P from the center is:",options:["10cm","13cm","17cm","7cm"],correct:1,explanation:"Right triangle math: √(5² + 12²) = √169 = 13cm."},
+        {question:"Two concentric circles have radii 5cm and 3cm. The length of the chord of the larger circle touching the smaller circle is:",options:["4cm","6cm","8cm","10cm"],correct:2,explanation:"Half-chord = √(5² - 3²) = 4. Full chord = 8cm."},
+        {question:"If tangents PA and PB from P to circle center O have an angle of 80°, then ∠POA is:",options:["40°","50°","80°","100°"],correct:1,explanation:"∠AOB = 180-80 = 100°. The line PO bisects it perfectly, so 50°."},
+        {question:"A parallelogram completely circumscribing a circle is guaranteed to be a:",options:["Rectangle","Square","Rhombus","Kite"],correct:2,explanation:"The tangent segments mathematically force all four sides to be perfectly equal."},
+        {question:"If a tangent length is 24cm, and the distance from the center is 25cm, the radius is:",options:["7cm","12cm","15cm","24cm"],correct:0,explanation:"r = √(25² - 24²) = √(625 - 576) = √49 = 7cm."},
+        {question:"Quadrilateral ABCD fully circumscribes a circle. Then AB + CD exactly equals:",options:["AC + BD","AD + BC","2AB","2CD"],correct:1,explanation:"The sum of opposite sides are perfectly equal due to wrapping tangent properties."},
+        {question:"The exact geometric angle between a tangent and its connecting radius is:",options:["30°","45°","60°","90°"],correct:3,explanation:"They are strictly and mathematically perpendicular."},
+        {question:"Can a secant ever be geometrically parallel to a tangent?",options:["Yes","No","Only if passes through center","Never"],correct:0,explanation:"Yes, infinitely many secants can run perfectly parallel to one specific tangent."},
+        {question:"What is the maximum number of tangents a circle can have in total?",options:["1","2","4","Infinite"],correct:3,explanation:"Every single point on the circumference has its own unique tangent."},
+        {question:"The angle in a semicircle formed by a tangent and a diameter is:",options:["0°","45°","90°","180°"],correct:2,explanation:"The tangent and the diameter (which directly contains the radius) meet at 90°."},
+        {question:"Tangents drawn perfectly at the ends of a diameter are:",options:["Intersecting","Perpendicular","Parallel","Coincident"],correct:2,explanation:"Both are exactly 90° to the same straight line, so they run permanently parallel."},
+        {question:"Two tangents make a 60° angle. The radii to their contact points make an angle of:",options:["60°","90°","120°","180°"],correct:2,explanation:"The angles are perfectly supplementary: 180 - 60 = 120°."},
+        {question:"The absolute distance between two parallel tangents of a 5cm radius is:",options:["5cm","10cm","15cm","20cm"],correct:1,explanation:"The distance is exactly the full diameter: 5 + 5 = 10cm."},
+
+        // CHAPTER 11: AREAS RELATED TO CIRCLES
+        {question:"The mathematical area of a sector with an angle θ is:",options:["(θ/180)πr²","(θ/360)πr²","(θ/360)2πr","πr²"],correct:1,explanation:"It is exactly a θ/360 fraction of the full circle's total area."},
+        {question:"The exact length of an arc with an angle θ is:",options:["(θ/360)πr²","(θ/360)2πr","(θ/180)2πr","2πr"],correct:1,explanation:"It is exactly a θ/360 fraction of the full circumference."},
+        {question:"The fundamental area of a circle is:",options:["2πr","πr²","πd","2πr²"],correct:1,explanation:"This is the fundamental geometry formula for a circle's area."},
+        {question:"The area of a minor segment is geometrically calculated as:",options:["Sector - Triangle","Sector + Triangle","Circle - Sector","Triangle - Sector"],correct:0,explanation:"You carve out the central triangle from the pie slice (sector)."},
+        {question:"The internal angle of a perfect semicircle is exactly:",options:["90°","180°","270°","360°"],correct:1,explanation:"It is exactly half of a full 360° circle."},
+        {question:"The mathematical area of a quadrant is:",options:["1/2 πr²","1/4 πr²","1/3 πr²","πr²"],correct:1,explanation:"A quadrant implies 4 equal pieces (perfect 90° sectors)."},
+        {question:"If the radius is 7cm, the circumference is (using π=22/7):",options:["22 cm","44 cm","154 cm","88 cm"],correct:1,explanation:"2 * (22/7) * 7 = 44cm."},
+        {question:"If the area is 154 cm², the radius is (using π=22/7):",options:["7 cm","14 cm","21 cm","3.5 cm"],correct:0,explanation:"(22/7) * r² = 154 ➔ r² = 49 ➔ r = 7cm."},
+        {question:"The minute hand of a clock is 14cm. The area swept in 5 mins is:",options:["51.3 cm²","154 cm²","10.2 cm²","30.8 cm²"],correct:0,explanation:"5 mins = 30°. Area = (30/360) * (22/7) * 14² = 154/3 = 51.33."},
+        {question:"The ratio of areas of circles if their radii ratio is 2:3 is:",options:["2:3","4:9","8:27","3:2"],correct:1,explanation:"Area physically scales with the absolute square of the radii (2² : 3²)."},
+        {question:"The continuous distance around a circular path is formally called the:",options:["Area","Diameter","Circumference","Volume"],correct:2,explanation:"The total outer perimeter of a circle."},
+        {question:"The perimeter of a semicircle of radius r is:",options:["πr","πr + 2r","2πr","πr + r"],correct:1,explanation:"It includes the curved arc (πr) PLUS the straight bottom edge (2r)."},
+        {question:"If the perimeter and area of a circle are numerically equal, the radius is:",options:["1","2","3","4"],correct:1,explanation:"2πr = πr² ➔ 2 = r."},
+        {question:"The angle subtended by a true quadrant at the center is:",options:["45°","60°","90°","180°"],correct:2,explanation:"360 / 4 perfectly equals 90°."},
+        {question:"The area of a ring with outer R and inner r is:",options:["π(R+r)","π(R-r)","π(R²-r²)","π(R²+r²)"],correct:2,explanation:"Outer Area - Inner Area = πR² - πr²."},
+        {question:"A sector angle is 60° and radius is 6cm. The exact area is:",options:["6π","12π","36π","3π"],correct:0,explanation:"(60/360) * π * 6² = (1/6) * 36π = 6π."},
+        {question:"An arc length is 5π and the radius is 10. The sector angle is:",options:["45°","60°","90°","120°"],correct:2,explanation:"5π = (θ/360) * 20π ➔ 1/4 = θ/360 ➔ θ = 90°."},
+        {question:"A wheel's diameter is 1m. The exact distance in 1 revolution is:",options:["π m","2π m","π/2 m","1 m"],correct:0,explanation:"Circumference = π * d = π * 1 = π."},
+        {question:"The area of a square inscribed in a circle of radius 8cm is:",options:["64","128","256","512"],correct:1,explanation:"Diagonal = 16. Area = 1/2 * d² = 1/2 * 256 = 128."},
+        {question:"A sector angle is p (degrees) and radius is R. The correct area format is:",options:["p/180 * 2πR","p/180 * πR²","p/360 * 2πR","p/720 * 2πR²"],correct:3,explanation:"p/720 * 2πR² algebraically simplifies perfectly to the standard p/360 * πR²."},
+        {question:"The ratio of circumferences if the areas ratio is 16:25 is:",options:["16:25","4:5","256:625","5:4"],correct:1,explanation:"The mathematical root of the area ratio gives the linear (radius/circumference) ratio."},
+        {question:"A chord of radius 10cm subtends 90°. The area of the triangle formed is:",options:["100","50","25","75"],correct:1,explanation:"It forms a right triangle: 1/2 * base * height = 1/2 * 10 * 10 = 50."},
+
+        // CHAPTER 12: SURFACE AREAS AND VOLUMES
+        {question:"The Total Surface Area (TSA) of a standard cylinder is:",options:["2πrh","2πr(r+h)","πr²h","πr(r+l)"],correct:1,explanation:"It includes the curved walls and both flat circular bases."},
+        {question:"The internal Volume of a standard cylinder is:",options:["2πrh","1/3 πr²h","πr²h","4/3 πr³"],correct:2,explanation:"The base area (circle) perfectly multiplied by the height."},
+        {question:"The internal Volume of a standard cone is:",options:["πr²h","1/3 πr²h","2/3 πr²h","3πr²h"],correct:1,explanation:"It is exactly one-third the volume of a cylinder with the same dimensions."},
+        {question:"The Total Surface Area (TSA) of a hemisphere is:",options:["2πr²","3πr²","4πr²","2/3 πr³"],correct:1,explanation:"The curved bowl (2πr²) + The flat top lid (πr²)."},
+        {question:"The Curved Surface Area (CSA) of a hemisphere is:",options:["2πr²","3πr²","4πr²","πr²"],correct:0,explanation:"This refers exclusively to the curved outer bowl section."},
+        {question:"The internal Volume of a perfect sphere is:",options:["4πr²","4/3 πr³","2/3 πr³","3/4 πr³"],correct:1,explanation:"The standard mathematical formula for 3D sphere capacity."},
+        {question:"The TSA of a perfect cube with an edge 'a' is:",options:["4a²","6a²","a³","12a"],correct:1,explanation:"A perfect cube possesses exactly 6 identical square faces."},
+        {question:"If two cubes of side 5cm are joined end-to-end, the new length is:",options:["5cm","10cm","15cm","25cm"],correct:1,explanation:"5 + 5 = 10cm. The breadth and height remain exactly 5cm."},
+        {question:"To find the surface area of joined solid combinations, we mathematically ________ hidden faces.",options:["Add","Subtract","Multiply","Ignore"],correct:1,explanation:"Faces glued together vanish entirely into the object's interior."},
+        {question:"The volume of joined solid combinations is simply the ________ of their individual volumes.",options:["Sum","Difference","Product","Ratio"],correct:0,explanation:"Unlike surface area, internal volume capacity perfectly stacks and adds up."},
+        {question:"The slant height (l) of a right circular cone is mathematically:",options:["r+h","√(r²+h²)","√(h²-r²)","r²-h²"],correct:1,explanation:"Derived perfectly by Pythagoras on the internal right triangle."},
+        {question:"The radius of a sphere is 2r. Its exact volume is:",options:["4/3 πr³","32/3 πr³","8/3 πr³","16/3 πr³"],correct:1,explanation:"4/3 π(2r)³ = 4/3 π(8r³) = 32/3 πr³."},
+        {question:"The ratio of volumes of two spheres is 64:27. The ratio of their surface areas is:",options:["64:27","4:3","16:9","8:9"],correct:2,explanation:"The radii ratio is 4:3. The area ratio is perfectly squared: 16:9."},
+        {question:"If a cone is cleanly cut parallel to its base, the bottom part is called a:",options:["Cylinder","Sphere","Frustum","Prism"],correct:2,explanation:"A frustum is a truncated cone (shaped exactly like a bucket)."},
+        {question:"A metallic sphere is completely melted into a wire. What mathematical property remains constant?",options:["Surface Area","Volume","Radius","Length"],correct:1,explanation:"Melting and reshaping completely and perfectly preserves the 3D volume."},
+        {question:"The mathematical volume of a standard cuboid is:",options:["l+b+h","lbh","2(lb+bh+hl)","lb/h"],correct:1,explanation:"Simply Length × breadth × height."},
+        {question:"If a cylinder and cone share the exact same base and height, the ratio of their volumes is:",options:["1:3","3:1","1:1","2:1"],correct:1,explanation:"Cylinder is πr²h. Cone is 1/3 πr²h. The ratio is exactly 3:1."},
+        {question:"A medical capsule typically consists of a central cylinder and two perfectly attached:",options:["Cones","Spheres","Hemispheres","Circles"],correct:2,explanation:"The rounded ends of a standard capsule are perfect half-spheres."},
+        {question:"Is the surface area of a sphere mathematically equal to the CSA of a cylinder perfectly circumscribing it?",options:["True","False","Only if r=1","Cannot say"],correct:0,explanation:"Archimedes proved Sphere SA (4πr²) exactly equals circumscribing Cylinder CSA (2πr * 2r)."},
+        {question:"If the radius of a cylinder doubles, its total volume increases by a factor of:",options:["2","4","8","16"],correct:1,explanation:"Volume depends entirely on r², so doubling r mathematically multiplies the volume by 4."},
+        {question:"1 cubic meter (1 m³) is equal to how many real-world liters?",options:["10","100","1000","10000"],correct:2,explanation:"By metric definition, 1 cubic meter holds exactly 1000 liters of volume."},
+        {question:"The absolute longest pole you can fit in a room measuring 10m x 10m x 5m is:",options:["10m","15m","20m","25m"],correct:1,explanation:"The diagonal = √(10² + 10² + 5²) = √(100+100+25) = √225 = 15m."},
+
+        // CHAPTER 13: STATISTICS
+        {question:"The mathematical class mark of the interval 10-20 is:",options:["10","15","20","30"],correct:1,explanation:"The midpoint = (10+20)/2 = 15."},
+        {question:"The exact mean of the first 5 natural numbers is:",options:["2","3","4","5"],correct:1,explanation:"(1+2+3+4+5)/5 = 15/5 = 3."},
+        {question:"The most frequently occurring observation in any dataset is called the:",options:["Mean","Median","Mode","Range"],correct:2,explanation:"The Mode mathematically represents the peak popularity."},
+        {question:"The exact middle value of a perfectly sorted dataset is the:",options:["Mean","Median","Mode","Range"],correct:1,explanation:"The Median perfectly splits the upper and lower halves of the data."},
+        {question:"The official Empirical Relationship formula connecting central tendencies is:",options:["3 Median = Mode + 2 Mean","3 Mean = Mode + 2 Median","Mode = 3 Median - Mean","Mean = 3 Median - 2 Mode"],correct:0,explanation:"This is the standard statistical rule connecting all three core central tendencies."},
+        {question:"If the Mode=8 and the Mean=8, the Median must mathematically be:",options:["0","4","8","16"],correct:2,explanation:"In perfectly symmetrical data, all three measures of tendency are identical."},
+        {question:"A cumulative frequency curve is formally and statistically called an:",options:["Histogram","Ogive","Bar graph","Pie chart"],correct:1,explanation:"An Ogive visually plots exactly accumulating frequencies."},
+        {question:"In the Mode formula, the variable f1 formally represents the:",options:["Freq of preceding class","Freq of succeeding class","Freq of modal class","Total freq"],correct:2,explanation:"f1 represents the absolute highest frequency peak in the data."},
+        {question:"In the Median formula, the variable N formally represents the:",options:["Last class mark","Total frequency","Assumed mean","Class size"],correct:1,explanation:"N is the absolute sum of all frequencies (Σf)."},
+        {question:"If the mean of 6, 8, 9, x, and 13 is exactly 10, find x:",options:["12","13","14","15"],correct:2,explanation:"(36+x)/5 = 10 ➔ 36+x = 50 ➔ x = 14."},
+        {question:"The mathematical difference between the upper and lower class limits is the:",options:["Class mark","Class size","Range","Frequency"],correct:1,explanation:"This perfectly determines the width (h) of the interval."},
+        {question:"The exact median of the dataset 2, 5, 8, 11, 14 is:",options:["5","8","11","14"],correct:1,explanation:"The list is already sorted, and 8 sits exactly in the middle."},
+        {question:"The exact mode of the dataset 1, 2, 2, 3, 3, 3, 4 is:",options:["1","2","3","4"],correct:2,explanation:"3 appears the absolute most times (three times)."},
+        {question:"The Assumed Mean method formula uses 'd'. What does d mathematically represent?",options:["x - a","a - x","x + a","f * x"],correct:0,explanation:"d is the mathematical deviation of the class mark precisely from the assumed mean."},
+        {question:"If all values in a dataset are mathematically multiplied by 2, the new mean is:",options:["Unchanged","Added by 2","Multiplied by 2","Squared"],correct:2,explanation:"The Mean scales exactly and identically with pure linear transformations."},
+        {question:"The Median Class is initially found mathematically using:",options:["N","N/2","N/3","N/4"],correct:1,explanation:"You look for N/2 directly inside the cumulative frequency column."},
+        {question:"The precise intersection of a 'less than' and 'more than' ogive gives the:",options:["Mean","Median","Mode","Range"],correct:1,explanation:"The exact dropping crossing point on the x-axis is perfectly the median."},
+        {question:"If the range of data is 50 and the lowest value is 10, the highest value is:",options:["40","50","60","70"],correct:2,explanation:"Highest - Lowest = Range. H - 10 = 50 ➔ H = 60."},
+        {question:"The exact mean of the 1st five prime numbers is:",options:["5.6","5.2","4.8","3.6"],correct:0,explanation:"(2+3+5+7+11)/5 = 28/5 = 5.6."},
+        {question:"The measure of central tendency absolutely not affected by massive extreme outliers is the:",options:["Mean","Median","Mode","Range"],correct:1,explanation:"The Median only cares about sorted order, completely ignoring massive extreme numerical values."},
+        {question:"Which statistical measure cannot be determined purely graphically?",options:["Mean","Median","Mode","None"],correct:0,explanation:"The Mean requires strict arithmetic calculation; the Median (Ogive) and Mode (Histogram) can be drawn."},
+        {question:"The exact mathematical sum of the deviations of all observations from their mean is:",options:["1","0","Mean","Total"],correct:1,explanation:"The mean perfectly balances the entire dataset, so positive and negative deviations exactly cancel to 0."},
+
+        // CHAPTER 14: PROBABILITY
+        {question:"The mathematical probability of a perfectly sure event is:",options:["0","0.5","1","Infinity"],correct:2,explanation:"A 100% absolute guarantee mathematically translates to 1."},
+        {question:"The mathematical probability of a completely impossible event is:",options:["0","0.5","1","-1"],correct:0,explanation:"A 0% absolute chance mathematically translates to 0."},
+        {question:"The fundamental rule P(E) + P(not E) mathematically equals:",options:["0","0.5","1","2"],correct:2,explanation:"Complementary events fundamentally always sum to exactly 100% (1)."},
+        {question:"Which of the following numbers absolutely cannot be a valid probability?",options:["2/3","-1.5","15%","0.7"],correct:1,explanation:"Probability is strictly mathematically bounded between 0 and 1. A negative is impossible."},
+        {question:"A standard die is thrown. The probability of getting an 8 is:",options:["1/6","1/8","0","1"],correct:2,explanation:"Standard dice only go up to 6, making rolling an 8 an impossible event (probability 0)."},
+        {question:"A standard die is thrown. The probability of getting an even number is:",options:["1/6","1/3","1/2","2/3"],correct:2,explanation:"2, 4, 6. Three successful outcomes out of six = 1/2."},
+        {question:"A single coin is tossed. The exact probability of getting heads is:",options:["0","1/2","1","2"],correct:1,explanation:"Exactly one successful head out of two possible physical sides."},
+        {question:"Two coins are tossed. The exact probability of getting exactly two heads is:",options:["1/2","1/3","1/4","3/4"],correct:2,explanation:"Outcomes: HH, HT, TH, TT. Only 1 outcome is HH."},
+        {question:"The total number of cards in a standard deck is:",options:["26","52","54","13"],correct:1,explanation:"This is the count for a standard mathematical deck (excluding jokers)."},
+        {question:"The probability of drawing an Ace from a standard deck is:",options:["1/52","1/26","1/13","4/13"],correct:2,explanation:"4 Aces out of 52 total cards = 1/13."},
+        {question:"The probability of drawing a Red card from a standard deck is:",options:["1/4","1/2","3/4","1/13"],correct:1,explanation:"Exactly 26 red cards out of 52 total cards = 1/2."},
+        {question:"The probability of drawing a face card (J, Q, K) is:",options:["3/52","3/26","3/13","4/13"],correct:2,explanation:"3 per suit * 4 suits = 12 face cards. 12/52 = 3/13."},
+        {question:"A bag has 3 red and 5 black balls. The exact probability of pulling a red ball is:",options:["3/5","5/8","3/8","1/8"],correct:2,explanation:"Exactly 3 red out of 8 total balls."},
+        {question:"If P(E) = 0.05, then P(not E) mathematically is:",options:["0.95","0.05","1.05","0.90"],correct:0,explanation:"1 - 0.05 = 0.95."},
+        {question:"The exact total number of face cards in a standard deck is:",options:["10","12","16","26"],correct:1,explanation:"Jack, Queen, and King across all 4 suits (3 * 4 = 12)."},
+        {question:"Two dice are rolled. The total number of possible outcomes is:",options:["12","24","36","6"],correct:2,explanation:"6 options for die 1 multiplied by 6 options for die 2. 6 * 6 = 36."},
+        {question:"Two dice are rolled. The exact probability of getting a doublet (same numbers) is:",options:["1/6","1/12","1/36","1/3"],correct:0,explanation:"(1,1), (2,2)... (6,6). 6 outcomes out of 36 = 1/6."},
+        {question:"The probability of randomly picking a vowel from the word ALPHABET is:",options:["1/8","2/8","3/8","4/8"],correct:2,explanation:"The exact vowels are A, A, E. 3 vowels out of 8 total letters."},
+        {question:"If an event is mathematically very unlikely to happen, its probability is closest to:",options:["0.0001","0.5","0.9999","1"],correct:0,explanation:"The closer a value is to 0, the mathematically less likely it is."},
+        {question:"A die is rolled. The exact probability of getting a prime number is:",options:["1/6","1/3","1/2","2/3"],correct:2,explanation:"The primes are 2, 3, 5. Three successful outcomes out of six = 1/2."},
+        {question:"In a leap year, the exact probability of getting 53 Sundays is:",options:["1/7","2/7","3/7","53/366"],correct:1,explanation:"366 days = 52 full weeks + 2 extra days. Those 2 days can be Sun/Mon or Sat/Sun. 2/7."},
+        {question:"The exact mathematical probability of drawing the Queen of Hearts is:",options:["1/52","1/13","1/4","1/2"],correct:0,explanation:"There is mathematically only one exact Queen of Hearts in the entire deck."}
+    ];
+   </script>
+
+   <!-- SCRIPT 2: ROBUST ENGINE -->
+   <script>
+    const TOTAL_QUESTIONS_LIMIT = 20; 
+    let activeQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let answeredCurrent = false;
+    
+    // Auto-wipe old/corrupted data formats to ensure a clean start
+    if (!localStorage.getItem('math102_mcq_v3')) {
+        localStorage.removeItem('math102_mcq');
+        localStorage.setItem('math102_mcq_v3', 'true');
+    }
+
+    function safeGet(key) {
+        try { return JSON.parse(localStorage.getItem(key)); } 
+        catch (e) { return null; }
+    }
+    
+    function safeSet(key, value) {
+        try { localStorage.setItem(key, JSON.stringify(value)); } 
+        catch (e) { console.warn("Incognito Mode: Saving disabled."); }
+    }
+    
+    function safeRemove(key) {
+        try { localStorage.removeItem(key); } 
+        catch (e) {}
+    }
+
+    // Modern, bulletproof Fisher-Yates shuffle
+    function shuffleArray(sourceArray) {
+        let array = sourceArray.slice(); // Safe clone
+        for (let i = array.length - 1; i > 0; i--) {
+            let j = Math.floor(Math.random() * (i + 1));
+            let temp = array[i];
+            array[i] = array[j];
+            array[j] = temp;
+        }
+        return array;
+    }
+
+    function initTest() {
+        try {
+            // FAILSAFE 1: Did the array load?
+            if (typeof masterQuestionBank === 'undefined' || !Array.isArray(masterQuestionBank)) {
+                throw new Error("The question bank is missing or invalid.");
+            }
+
+            const savedData = safeGet('math102_mcq');
+            
+            // FAILSAFE 2: Strict verification of cached data to prevent freezes
+            if (savedData && Array.isArray(savedData.activeQuestions) && savedData.activeQuestions.length > 0 && typeof savedData.activeQuestions[0].question === 'string') {
+                activeQuestions = savedData.activeQuestions;
+                currentIndex = savedData.currentIndex || 0;
+                score = savedData.score || 0;
+            } else {
+                let shuffled = shuffleArray(masterQuestionBank);
+                activeQuestions = shuffled.slice(0, Math.min(TOTAL_QUESTIONS_LIMIT, shuffled.length));
+                currentIndex = 0;
+                score = 0;
+                saveProgress();
+            }
+
+            if (currentIndex >= activeQuestions.length) {
+                showEndScreen();
+            } else {
+                renderQuestion();
+            }
+        } catch (err) {
+            document.getElementById('q-text').innerHTML = `<span style='color:#d32f2f;'>🚨 ERROR: ${err.message} <br><br>Please click 'Reset Test Progress' at the top right to fix this.</span>`;
+            document.getElementById('progress-bar').style.background = "#f44336";
+            document.getElementById('progress-bar').style.width = "100%";
+        }
+    }
+
+    function renderQuestion() {
+        try {
+            answeredCurrent = false;
+            document.getElementById('next-container').style.display = "none";
+            document.getElementById('q-explanation').style.display = "none";
+            
+            const qData = activeQuestions[currentIndex];
+            
+            // FAILSAFE 3: If the current question object is corrupted
+            if (!qData || !qData.options) throw new Error("Question object is corrupted.");
+
+            const totalQ = activeQuestions.length;
+
+            document.getElementById('question-counter').textContent = `Question: ${currentIndex + 1} / ${totalQ}`;
+            document.getElementById('score-tracker').textContent = `Score: ${score}`;
+            document.getElementById('progress-bar').style.width = `${(currentIndex / totalQ) * 100}%`;
+
+            document.getElementById('q-text').textContent = qData.question;
+
+            const optionsContainer = document.getElementById('q-options');
+            optionsContainer.innerHTML = "";
+
+            qData.options.forEach((optText, index) => {
+                let btn = document.createElement('button');
+                btn.className = "mcq-option";
+                btn.textContent = optText;
+                btn.onclick = () => selectOption(index, btn);
+                optionsContainer.appendChild(btn);
+            });
+        } catch (err) {
+            forceHardReset();
+        }
+    }
+
+    function selectOption(selectedIndex, clickedBtn) {
+        if (answeredCurrent) return; 
+        answeredCurrent = true;
+
+        const qData = activeQuestions[currentIndex];
+        const buttons = document.getElementById('q-options').children;
+
+        for (let i = 0; i < buttons.length; i++) {
+            buttons[i].disabled = true; 
+            if (i === qData.correct) {
+                buttons[i].classList.add('correct');
+            }
+        }
+
+        if (selectedIndex === qData.correct) {
+            score++;
+        } else {
+            clickedBtn.classList.add('wrong');
+        }
+
+        document.getElementById('exp-text').textContent = qData.explanation;
+        document.getElementById('q-explanation').style.display = "block";
+        document.getElementById('next-container').style.display = "block";
+
+        saveProgress(currentIndex + 1, score);
+        document.getElementById('score-tracker').textContent = `Score: ${score}`;
+    }
+
+    function nextQuestion() {
+        currentIndex++;
+        if (currentIndex >= activeQuestions.length) {
+            document.getElementById('progress-bar').style.width = `100%`;
+            showEndScreen();
+        } else {
+            renderQuestion();
+        }
+    }
+
+    function showEndScreen() {
+        document.getElementById('quiz-area').style.display = "none";
+        const endScreen = document.getElementById('end-screen');
+        endScreen.style.display = "block";
+        document.getElementById('final-score').textContent = `${score} / ${activeQuestions.length}`;
+        
+        if (score === activeQuestions.length) {
+            try { localStorage.setItem('math102_trophy_platinum', 'earned'); } catch(e) {}
+            endScreen.innerHTML += `
+                <h1 style="font-size: 5em; margin: 15px 0;">🏆</h1>
+                <h2 style="color: #1976d2;">Platinum Trophy Unlocked!</h2>
+                <p style="color: #666;">You have achieved true mathematical mastery.</p>
+            `;
+        }
+        safeRemove('math102_mcq'); 
+    }
+
+    function saveProgress(nextIdx = currentIndex, currentScore = score) {
+        const data = {
+            activeQuestions: activeQuestions,
+            currentIndex: nextIdx,
+            score: currentScore
+        };
+        safeSet('math102_mcq', data);
+    }
+
+    function forceHardReset() {
+        if(confirm("Are you sure you want to reset your test? All progress will be lost!")) {
+            safeRemove('math102_mcq');
+            location.reload();
+        }
+    }
+
+    window.onload = initTest;
+</script>
+</body>
+</html>

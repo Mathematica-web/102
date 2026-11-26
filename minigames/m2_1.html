@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wave Shifter - Minigame 2.1</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .mission-banner {
+            background: #141c27;
+            color: #fff;
+            padding: 10px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .mission-text {
+            font-size: 1.05em;
+            font-weight: 800;
+            color: #ffd54f;
+        }
+        .zero-pill {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid var(--border-main);
+            border-radius: 20px;
+            padding: 4px 14px;
+            font-family: monospace;
+            font-size: 0.98em;
+            font-weight: bold;
+            color: #90caf9;
+        }
+        .arena-container {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 330px;
+            background: #0b1018;
+            overflow: hidden;
+            cursor: grab;
+            touch-action: none;
+        }
+        .arena-container:active { cursor: grabbing; }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            bottom: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.88);
+            color: #fff;
+            padding: 8px 18px;
+            border-radius: 20px;
+            border: 2px solid var(--border-main);
+            font-size: 0.92em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .shifter-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 12px 16px;
+            background: #141c27;
+            border-top: 3px solid var(--border-main);
+            flex-wrap: wrap;
+        }
+        .nudge-group {
+            display: flex;
+            gap: 6px;
+        }
+        .nudge-btn {
+            width: 42px;
+            height: 42px;
+            border: none;
+            border-radius: 10px;
+            background: #263238;
+            color: #fff;
+            font-size: 1.15em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #111;
+        }
+        .nudge-btn:active { transform: translateY(3px); box-shadow: none; }
+        .tilt-btn {
+            background: #ff8f00;
+            color: #fff;
+            border: none;
+            padding: 10px 16px;
+            font-size: 0.98em;
+            font-weight: 900;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #e65100;
+            display: none;
+        }
+        .tilt-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 #e65100;
+        }
+        .timer-track {
+            flex: 1;
+            min-width: 100px;
+            height: 14px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .lock-btn {
+            background: var(--btn-main);
+            color: white;
+            border: none;
+            padding: 11px 20px;
+            font-size: 1.05em;
+            font-weight: 900;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--btn-hover);
+            letter-spacing: 0.5px;
+        }
+        .lock-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 var(--btn-hover);
+        }
+        @media (max-width: 600px) {
+            .mission-text { font-size: 0.92em; }
+            .nudge-btn { width: 36px; height: 36px; font-size: 1em; }
+            .tilt-btn { flex: 1; padding: 10px 12px; font-size: 0.9em; }
+            .lock-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body class="theme-ch2">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter2.html" class="nav-btn">⬅️ Chapter 2</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">〰️ Wave Shifter</h1>
+    <p class="subtitle" style="text-align: center;">Shift and reshape <strong>Straight Lines</strong>, <strong>Parabolas</strong>, and <strong>Cubic Waves</strong> to control their <strong>X-Axis Zeroes</strong>!</p>
+
+    <div class="game-wrapper" id="game-wrapper">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">WAVE SHIFTER</div>
+            <p style="font-size: 1.08em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                You control the graph of <strong>y = p(x)</strong>!<br><br>
+                • <strong>Drag directly on the grid</strong> (or use Arrow Keys) to move Straight Lines, Parabolas, and Cubic curves.<br>
+                • On Straight Lines, use <strong>FLATTEN / TILT</strong> (or key <strong>T</strong>) to switch between parallel (0 zeroes) and intersecting (1 zero).<br>
+                • Hit the exact Zero goal while avoiding Red Mines, then press <strong>⚡ LOCK WAVE</strong>!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ CALIBRATE WAVE</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">SIGNAL LOST</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Waves Cleared: <strong id="final-waves">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REPLAY</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Wave: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- MISSION BAR -->
+        <div class="mission-banner">
+            <div class="mission-text" id="mission-text">Mission loading...</div>
+            <div class="zero-pill" id="zero-pill">X-Axis Zeroes: 0</div>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="arena-container" id="arena-container">
+            <canvas id="game-canvas" width="800" height="360"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="shifter-controls">
+            <div class="nudge-group">
+                <button class="nudge-btn" onclick="nudge(-0.5, 0)" title="Shift Left">◀</button>
+                <button class="nudge-btn" onclick="nudge(0, 0.4)" title="Shift Up">▲</button>
+                <button class="nudge-btn" onclick="nudge(0, -0.4)" title="Shift Down">▼</button>
+                <button class="nudge-btn" onclick="nudge(0.5, 0)" title="Shift Right">▶</button>
+            </div>
+            <button class="tilt-btn" id="tilt-btn" onclick="toggleLineTilt()">➖ FLATTEN LINE</button>
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+            <button class="lock-btn" onclick="lockWave()">⚡ LOCK WAVE</button>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const CX = canvas.width / 2;
+        const CY = canvas.height / 2;
+        const UNIT = 32; // X in [-12.5, 12.5], Y in [-5.6, 5.6]
+
+        const LINE_SLOPE = 0.65;
+        const QUAD_A = 0.35;
+        const CUBIC_A = 0.22;
+        const CUBIC_EXTREME_U = Math.sqrt(3);
+        const CUBIC_PEAK_Y = CUBIC_A * 6 * Math.sqrt(3); // ~2.286
+
+        let isPlaying = false;
+        let waveTransition = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+
+        let mission = null;
+        let shiftX = 0;
+        let shiftY = 0;
+        let isLineFlat = false;
+        let roundTime = 15;
+        let maxRoundTime = 15;
+        let lastTime = 0;
+        let animId = null;
+        let scanLineX = -1;
+        let particles = [];
+        let toastTimer = null;
+
+        // Drag state
+        let isDragging = false;
+        let dragStartPx = { x: 0, y: 0 };
+        let dragStartShift = { x: 0, y: 0 };
+
+        let highScore = parseInt(localStorage.getItem('math102_m2_1_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function getX(mx) { return CX + mx * UNIT; }
+        function getY(my) { return CY - my * UNIT; }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function updateTiltButton() {
+            const btn = document.getElementById('tilt-btn');
+            if (mission && mission.curveType === 'line') {
+                btn.style.display = 'inline-block';
+                btn.textContent = isLineFlat ? '📐 TILT LINE' : '➖ FLATTEN LINE';
+            } else {
+                btn.style.display = 'none';
+            }
+        }
+
+        function toggleLineTilt() {
+            if (!isPlaying || waveTransition || !mission || mission.curveType !== 'line') return;
+            isLineFlat = !isLineFlat;
+            if (isLineFlat && Math.abs(shiftY) < 0.8) {
+                shiftY = 2.0; // Lift clear of X-axis when flattening near zero
+            }
+            updateTiltButton();
+        }
+
+        // Snaps key tangent/axis positions so hitting exact zero counts feels crisp
+        function getEffectiveShiftY() {
+            if (!mission) return shiftY;
+            if (mission.curveType === 'line' && isLineFlat) {
+                if (Math.abs(shiftY) <= 0.22) return 0;
+            } else if (mission.curveType === 'quad') {
+                if (Math.abs(shiftY) <= 0.22) return 0;
+            } else if (mission.curveType === 'cubic') {
+                if (Math.abs(Math.abs(shiftY) - CUBIC_PEAK_Y) <= 0.24) {
+                    return Math.sign(shiftY) * CUBIC_PEAK_Y;
+                }
+            }
+            return shiftY;
+        }
+
+        function evalCurve(mx, syOverride) {
+            const sy = syOverride !== undefined ? syOverride : getEffectiveShiftY();
+            const u = mx - shiftX;
+            if (mission.curveType === 'line') {
+                if (isLineFlat) return sy;
+                return mission.dir * LINE_SLOPE * u + sy;
+            }
+            if (mission.curveType === 'quad') {
+                return mission.dir * QUAD_A * u * u + sy;
+            }
+            return mission.dir * CUBIC_A * (u * u * u - 9 * u) + sy;
+        }
+
+        function bisectRoot(f, lo, hi) {
+            let flo = f(lo);
+            for (let i = 0; i < 24; i++) {
+                const mid = (lo + hi) / 2;
+                const fmid = f(mid);
+                if (flo * fmid <= 0) {
+                    hi = mid;
+                } else {
+                    lo = mid;
+                    flo = fmid;
+                }
+            }
+            return (lo + hi) / 2;
+        }
+
+        function computeZeroes() {
+            if (!mission) return { roots: [], isInfinite: false };
+            const sy = getEffectiveShiftY();
+            const roots = [];
+
+            if (mission.curveType === 'line') {
+                if (isLineFlat) {
+                    return { roots: [], isInfinite: sy === 0 };
+                }
+                const rx = shiftX - sy / (mission.dir * LINE_SLOPE);
+                return { roots: [rx], isInfinite: false };
+            }
+
+            if (mission.curveType === 'quad') {
+                if (sy === 0) {
+                    if (shiftX >= -12.2 && shiftX <= 12.2) roots.push(shiftX);
+                    return { roots, isInfinite: false };
+                }
+                const val = -sy / (mission.dir * QUAD_A);
+                if (val > 0) {
+                    const d = Math.sqrt(val);
+                    if (shiftX - d >= -12.2 && shiftX - d <= 12.2) roots.push(shiftX - d);
+                    if (shiftX + d >= -12.2 && shiftX + d <= 12.2) roots.push(shiftX + d);
+                }
+                return { roots, isInfinite: false };
+            }
+
+            // Cubic exact root finding via monotonic intervals
+            const c = sy / (mission.dir * CUBIC_A);
+            const crit = 6 * Math.sqrt(3);
+            const g = (u) => u * u * u - 9 * u + c;
+
+            if (Math.abs(Math.abs(c) - crit) < 0.01) {
+                const sgn = Math.sign(c);
+                const uTouch = sgn * CUBIC_EXTREME_U;
+                const uCut = -sgn * 2 * CUBIC_EXTREME_U;
+                [uCut, uTouch].sort((a, b) => a - b).forEach(u => {
+                    const rx = shiftX + u;
+                    if (rx >= -12.2 && rx <= 12.2) roots.push(rx);
+                });
+                return { roots, isInfinite: false };
+            }
+
+            const intervals = [[-15, -CUBIC_EXTREME_U], [-CUBIC_EXTREME_U, CUBIC_EXTREME_U], [CUBIC_EXTREME_U, 15]];
+            for (const [lo, hi] of intervals) {
+                if (g(lo) * g(hi) <= 0) {
+                    const u = bisectRoot(g, lo, hi);
+                    const rx = shiftX + u;
+                    if (rx >= -12.2 && rx <= 12.2) roots.push(rx);
+                }
+            }
+            return { roots, isInfinite: false };
+        }
+
+        // Generates strictly NCERT Class 10 Ex 2.1 missions: Straight Lines, Parabolas, Cubics
+        function generateMission(waveNum) {
+            const dir = Math.random() > 0.5 ? 1 : -1;
+
+            let mode;
+            if (waveNum === 1) mode = 'line_0';
+            else if (waveNum === 2) mode = 'line_1';
+            else if (waveNum === 3) mode = 'quad_1';
+            else if (waveNum === 4) mode = 'line_pos';
+            else if (waveNum === 5) mode = 'cubic_3';
+            else {
+                const modes = [
+                    'line_0', 'line_1', 'line_pos', 'line_neg', 'line_origin',
+                    'quad_0', 'quad_1', 'quad_2',
+                    'cubic_1', 'cubic_2', 'cubic_3'
+                ];
+                mode = modes[Math.floor(Math.random() * modes.length)];
+            }
+
+            // --- STRAIGHT LINE MISSIONS ---
+            if (mode === 'line_0') {
+                return {
+                    curveType: 'line',
+                    startFlat: false,
+                    dir,
+                    targetCount: 0,
+                    zone: null,
+                    mines: [],
+                    startX: randInt(-3, 3),
+                    startY: randInt(-1, 1),
+                    text: "Straight Line: Flatten it parallel to the X-Axis for 0 ZEROES!",
+                    lesson: "A straight line parallel to the X-axis (y ≠ 0) has 0 Zeroes!"
+                };
+            }
+
+            if (mode === 'line_1') {
+                const mines = [randInt(-5, -2), randInt(2, 5)];
+                return {
+                    curveType: 'line',
+                    startFlat: true,
+                    dir,
+                    targetCount: 1,
+                    zone: null,
+                    mines,
+                    startX: 0,
+                    startY: dir * 2.5,
+                    text: "Straight Line: Tilt it to get 1 ZERO on the grid — dodge Red Mines!",
+                    lesson: "A linear polynomial (slanted straight line) always has 1 Zero!"
+                };
+            }
+
+            if (mode === 'line_pos') {
+                const mines = [randInt(3, 7)];
+                return {
+                    curveType: 'line',
+                    startFlat: false,
+                    dir,
+                    targetCount: 1,
+                    zone: 'pos',
+                    mines,
+                    startX: randInt(-6, -3),
+                    startY: 0,
+                    text: "Straight Line: Shift so its Zero is POSITIVE (x > 0) — dodge the Mine!",
+                    lesson: "Intersecting the positive X-axis gives a positive Zero!"
+                };
+            }
+
+            if (mode === 'line_neg') {
+                const mines = [randInt(-7, -3)];
+                return {
+                    curveType: 'line',
+                    startFlat: false,
+                    dir,
+                    targetCount: 1,
+                    zone: 'neg',
+                    mines,
+                    startX: randInt(3, 6),
+                    startY: 0,
+                    text: "Straight Line: Shift so its Zero is NEGATIVE (x < 0) — dodge the Mine!",
+                    lesson: "Intersecting the negative X-axis gives a negative Zero!"
+                };
+            }
+
+            if (mode === 'line_origin') {
+                return {
+                    curveType: 'line',
+                    startFlat: false,
+                    dir,
+                    targetCount: 1,
+                    zone: 'origin',
+                    mines: [-3, 3],
+                    startX: dir * randInt(4, 6),
+                    startY: 0,
+                    text: "Straight Line: Shift it through the ORIGIN so its Zero is x = 0!",
+                    lesson: "Passing through (0, 0) means the Zero of the polynomial is 0!"
+                };
+            }
+
+            // --- PARABOLA (QUADRATIC) MISSIONS ---
+            if (mode === 'quad_1') {
+                const mines = [randInt(-6, -3), randInt(3, 6)];
+                return {
+                    curveType: 'quad',
+                    startFlat: false,
+                    dir,
+                    targetCount: 1,
+                    zone: null,
+                    mines,
+                    startX: randInt(-2, 2),
+                    startY: -dir * 2.8,
+                    text: "Parabola: Touch the X-Axis at its vertex for EXACTLY 1 ZERO!",
+                    lesson: "A parabola touching the X-axis at 1 point has 1 Zero!"
+                };
+            }
+
+            if (mode === 'quad_0') {
+                return {
+                    curveType: 'quad',
+                    startFlat: false,
+                    dir,
+                    targetCount: 0,
+                    zone: null,
+                    mines: [],
+                    startX: randInt(-3, 3),
+                    startY: -dir * 2.5,
+                    text: "Parabola: Shift it completely clear of the X-Axis for 0 ZEROES!",
+                    lesson: "A parabola that never touches the X-axis has 0 Real Zeroes!"
+                };
+            }
+
+            if (mode === 'quad_2') {
+                const mines = [randInt(-2, 2)];
+                return {
+                    curveType: 'quad',
+                    startFlat: false,
+                    dir,
+                    targetCount: 2,
+                    zone: null,
+                    mines,
+                    startX: randInt(-3, 3),
+                    startY: dir * 2.4,
+                    text: "Parabola: Cut the X-Axis TWICE (2 Zeroes) — dodge the Red Mine!",
+                    lesson: "A quadratic polynomial can have at most 2 Zeroes!"
+                };
+            }
+
+            // --- CUBIC WAVE MISSIONS ---
+            if (mode === 'cubic_3') {
+                const mines = [randInt(-8, -5), randInt(5, 8)];
+                return {
+                    curveType: 'cubic',
+                    startFlat: false,
+                    dir,
+                    targetCount: 3,
+                    zone: null,
+                    mines,
+                    startX: randInt(-2, 2),
+                    startY: dir * 3.6,
+                    text: "Cubic Wave: Shift to create 3 ZEROES — avoid Red Mines!",
+                    lesson: "A cubic polynomial can have up to 3 X-Axis Zeroes!"
+                };
+            }
+
+            if (mode === 'cubic_2') {
+                return {
+                    curveType: 'cubic',
+                    startFlat: false,
+                    dir,
+                    targetCount: 2,
+                    zone: null,
+                    mines: [],
+                    startX: randInt(-2, 2),
+                    startY: 0,
+                    text: "Cubic Wave: Touch one bend to the X-Axis for EXACTLY 2 ZEROES!",
+                    lesson: "1 crossing + 1 tangent touch on the X-axis = 2 Zeroes!"
+                };
+            }
+
+            // cubic_1
+            return {
+                curveType: 'cubic',
+                startFlat: false,
+                dir,
+                targetCount: 1,
+                zone: null,
+                mines: [],
+                startX: randInt(-2, 2),
+                startY: 0,
+                text: "Cubic Wave: Shift so it cuts the X-Axis ONLY ONCE (1 Zero)!",
+                lesson: "Shifting both bends clear of the X-axis leaves 1 Zero!"
+            };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            particles = [];
+            isPlaying = true;
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            waveTransition = false;
+            scanLineX = -1;
+            mission = generateMission(wave);
+            shiftX = mission.startX;
+            shiftY = mission.startY;
+            isLineFlat = !!mission.startFlat;
+            maxRoundTime = Math.max(9, 17 - wave * 0.45);
+            roundTime = maxRoundTime;
+            document.getElementById('mission-text').textContent = mission.text;
+            updateTiltButton();
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+        }
+
+        function nudge(dx, dy) {
+            if (!isPlaying || waveTransition) return;
+            shiftX = Math.max(-7.5, Math.min(7.5, shiftX + dx));
+            shiftY = Math.max(-4.8, Math.min(4.8, shiftY + dy));
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function loseLife(reason) {
+            lives--;
+            combo = 1;
+            updateHUD();
+            showToast(reason, "#f44336");
+
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+
+            if (lives <= 0) {
+                isPlaying = false;
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('math102_m2_1_highscore', highScore);
+                    document.getElementById('high-score-disp').textContent = highScore;
+                }
+                document.getElementById('final-score').textContent = score;
+                document.getElementById('final-waves').textContent = wave - 1;
+                document.getElementById('game-over-screen').style.display = 'flex';
+            }
+        }
+
+        function lockWave() {
+            if (!isPlaying || waveTransition || !mission) return;
+            const { roots, isInfinite } = computeZeroes();
+
+            // 1. Check horizontal line lying directly on the X-axis (y = 0)
+            if (isInfinite) {
+                loseLife("✗ The line is ON the X-Axis (infinite zeroes)! Shift it up or down!");
+                return;
+            }
+
+            // 2. Check mine collisions
+            for (const m of mission.mines) {
+                if (roots.some(z => Math.abs(z - m) <= 0.5)) {
+                    spawnParticles(getX(m), CY, "#f44336", 24);
+                    loseLife("💥 Boom! One of your X-Axis zeroes hit a Red Mine!");
+                    return;
+                }
+            }
+
+            // 3. Check Zero Count
+            if (roots.length !== mission.targetCount) {
+                if (mission.curveType === 'line' && mission.targetCount === 0 && !isLineFlat) {
+                    loseLife("✗ A slanted line always has 1 Zero! Click FLATTEN LINE first.");
+                } else if (mission.curveType === 'line' && mission.targetCount === 1 && isLineFlat) {
+                    loseLife("✗ A flat line has 0 Zeroes! Click TILT LINE to intersect the X-Axis.");
+                } else {
+                    loseLife(`✗ You have ${roots.length} Zero(es) — mission needs ${mission.targetCount}!`);
+                }
+                return;
+            }
+
+            // 4. Keep visible on grid for straight-line 1-zero checks
+            if (mission.curveType === 'line' && roots.length === 1 && Math.abs(roots[0]) > 11.5) {
+                loseLife("✗ Bring the X-Axis intersection onto the visible grid!");
+                return;
+            }
+
+            // 5. Check Straight Line Zero Zone (positive / negative / origin)
+            if (mission.zone === 'pos' && !(roots[0] > 0.35)) {
+                loseLife("✗ Zero must be POSITIVE (on the right side of the Origin, x > 0)!");
+                return;
+            }
+            if (mission.zone === 'neg' && !(roots[0] < -0.35)) {
+                loseLife("✗ Zero must be NEGATIVE (on the left side of the Origin, x < 0)!");
+                return;
+            }
+            if (mission.zone === 'origin' && Math.abs(roots[0]) > 0.45) {
+                loseLife("✗ Pass the line right through the Origin (0, 0) so x = 0!");
+                return;
+            }
+
+            // Success!
+            waveTransition = true;
+            scanLineX = 0;
+            const timeBonus = Math.round(roundTime * 10);
+            const gained = (100 + timeBonus) * combo;
+            score += gained;
+            combo = Math.min(6, combo + 1);
+            wave++;
+            updateHUD();
+
+            if (roots.length === 0) {
+                spawnParticles(CX, CY, "#4caf50", 28);
+            } else {
+                roots.forEach(z => spawnParticles(getX(z), CY, "#4caf50", 22));
+            }
+            showToast(`✓ ${mission.lesson} (+${gained})`, "#4caf50");
+
+            setTimeout(() => {
+                if (isPlaying) loadWave();
+            }, 1150);
+        }
+
+        // Smooth pointer dragging (mobile + desktop)
+        canvas.addEventListener('pointerdown', (e) => {
+            if (!isPlaying || waveTransition) return;
+            isDragging = true;
+            canvas.setPointerCapture(e.pointerId);
+            dragStartPx = { x: e.clientX, y: e.clientY };
+            dragStartShift = { x: shiftX, y: shiftY };
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!isDragging || !isPlaying || waveTransition) return;
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const dxMath = ((e.clientX - dragStartPx.x) * scaleX) / UNIT;
+            const dyMath = -((e.clientY - dragStartPx.y) * scaleY) / UNIT;
+
+            shiftX = Math.max(-7.5, Math.min(7.5, dragStartShift.x + dxMath));
+            shiftY = Math.max(-4.8, Math.min(4.8, dragStartShift.y + dyMath));
+        });
+
+        function stopDrag() { isDragging = false; }
+        canvas.addEventListener('pointerup', stopDrag);
+        canvas.addEventListener('pointercancel', stopDrag);
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || waveTransition) return;
+            if (e.key === 'ArrowUp' || e.key === 'w') { e.preventDefault(); nudge(0, 0.35); }
+            else if (e.key === 'ArrowDown' || e.key === 's') { e.preventDefault(); nudge(0, -0.35); }
+            else if (e.key === 'ArrowLeft' || e.key === 'a') { e.preventDefault(); nudge(-0.4, 0); }
+            else if (e.key === 'ArrowRight' || e.key === 'd') { e.preventDefault(); nudge(0.4, 0); }
+            else if (e.key === 't' || e.key === 'T') { e.preventDefault(); toggleLineTilt(); }
+            else if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); lockWave(); }
+        });
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (isPlaying && !waveTransition) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+
+                if (roundTime <= 0) {
+                    loseLife("⏱️ Time's up! Shifting to next wave...");
+                    if (isPlaying) {
+                        waveTransition = true;
+                        setTimeout(() => { if (isPlaying) loadWave(); }, 1000);
+                    }
+                }
+            }
+
+            if (scanLineX >= 0) {
+                scanLineX += dt * 1400;
+                if (scanLineX > canvas.width) scanLineX = -1;
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Grid
+            ctx.strokeStyle = "rgba(255,255,255,0.06)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = CX % UNIT; x < canvas.width; x += UNIT) {
+                ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height);
+            }
+            for (let y = CY % UNIT; y < canvas.height; y += UNIT) {
+                ctx.moveTo(0, y); ctx.lineTo(canvas.width, y);
+            }
+            ctx.stroke();
+
+            // Target zone highlight for positive / negative / origin linear missions
+            if (mission && mission.zone === 'pos') {
+                ctx.fillStyle = "rgba(76, 175, 80, 0.14)";
+                ctx.fillRect(CX, CY - 14, canvas.width - CX, 28);
+            } else if (mission && mission.zone === 'neg') {
+                ctx.fillStyle = "rgba(76, 175, 80, 0.14)";
+                ctx.fillRect(0, CY - 14, CX, 28);
+            } else if (mission && mission.zone === 'origin') {
+                ctx.strokeStyle = "#66bb6a";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(CX, CY, 16, 0, Math.PI * 2);
+                ctx.stroke();
+            }
+
+            // Y-Axis
+            ctx.strokeStyle = "rgba(255,255,255,0.35)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(CX, 0); ctx.lineTo(CX, canvas.height);
+            ctx.stroke();
+
+            // Highlighted X-Axis
+            ctx.strokeStyle = "#ffd54f";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(0, CY); ctx.lineTo(canvas.width, CY);
+            ctx.stroke();
+
+            // X-axis tick numbers
+            ctx.fillStyle = "rgba(255,255,255,0.5)";
+            ctx.font = "11px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            for (let i = -10; i <= 10; i += 2) {
+                if (i === 0) continue;
+                ctx.fillText(i, getX(i), CY + 18);
+            }
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "bold 14px monospace";
+            ctx.fillText("X", canvas.width - 16, CY - 10);
+            ctx.fillStyle = "#90a4ae";
+            ctx.fillText("Y", CX + 14, 18);
+
+            if (mission) {
+                const { roots, isInfinite } = computeZeroes();
+                const pill = document.getElementById('zero-pill');
+                if (isInfinite) {
+                    pill.textContent = "X-Axis Zeroes: ∞ (On X-Axis)";
+                    pill.style.color = "#ff9800";
+                } else {
+                    pill.textContent = `X-Axis Zeroes: ${roots.length}`;
+                    pill.style.color = roots.length === mission.targetCount ? "#66bb6a" : "#90caf9";
+                }
+
+                // Draw Red Mines on X-axis
+                mission.mines.forEach(m => {
+                    const mx = getX(m);
+                    ctx.fillStyle = "rgba(244, 67, 54, 0.28)";
+                    ctx.strokeStyle = "#ef5350";
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.arc(mx, CY, 14, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#ef5350";
+                    ctx.font = "bold 14px sans-serif";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText("✕", mx, CY);
+                });
+
+                // Draw Polynomial Graph y = p(x)
+                const sy = getEffectiveShiftY();
+                ctx.strokeStyle = waveTransition ? "#66bb6a" : (isInfinite ? "#ff9800" : "#42a5f5");
+                ctx.lineWidth = 4;
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = waveTransition ? "#4caf50" : "#2196f3";
+                ctx.beginPath();
+                let started = false;
+                for (let mx = -12.6; mx <= 12.6; mx += 0.08) {
+                    const py = getY(evalCurve(mx, sy));
+                    if (py < -140 || py > canvas.height + 140) {
+                        started = false;
+                        continue;
+                    }
+                    if (!started) { ctx.moveTo(getX(mx), py); started = true; }
+                    else { ctx.lineTo(getX(mx), py); }
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                // Draw live sparks at every X-Axis Zero
+                roots.forEach(z => {
+                    if (Math.abs(z) > 12.4) return;
+                    const zx = getX(z);
+                    const onMine = mission.mines.some(m => Math.abs(z - m) <= 0.5);
+                    ctx.fillStyle = onMine ? "#f44336" : "#ffd54f";
+                    ctx.shadowBlur = 14;
+                    ctx.shadowColor = onMine ? "#f44336" : "#ffd54f";
+                    ctx.beginPath();
+                    ctx.arc(zx, CY, 8, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+
+                    ctx.strokeStyle = "#ffffff";
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    // Show exact x-coordinate readout on straight-line waves
+                    if (mission.curveType === 'line') {
+                        ctx.fillStyle = "#ffd54f";
+                        ctx.font = "bold 12px monospace";
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "alphabetic";
+                        ctx.fillText(`x = ${z.toFixed(1)}`, zx, CY - 16);
+                    }
+                });
+            }
+
+            // Victory scan sweep
+            if (scanLineX >= 0) {
+                ctx.strokeStyle = "#66bb6a";
+                ctx.lineWidth = 5;
+                ctx.shadowBlur = 18;
+                ctx.shadowColor = "#4caf50";
+                ctx.beginPath();
+                ctx.moveTo(scanLineX, 0);
+                ctx.lineTo(scanLineX, canvas.height);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+
+            // Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        render(0);
+    </script>
+</body>
+</html>

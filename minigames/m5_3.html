@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gauss Pair-Link - Minigame 5.3</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .mission-bar {
+            background: #141a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .formula-pill {
+            font-family: monospace;
+            font-size: 0.96em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .pair-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 310px;
+            background: #0b1018;
+            overflow: hidden;
+            cursor: pointer;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.92em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .pair-controls {
+            background: #141a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .link-status-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #cfd8dc;
+            font-size: 0.95em;
+            font-weight: 700;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .pair-badge {
+            background: #1e2838;
+            border: 1px solid #ffd54f;
+            color: #ffd54f;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-family: monospace;
+            font-weight: 900;
+        }
+        .sum-choices-row {
+            display: none;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .sum-btn {
+            flex: 1;
+            min-width: 135px;
+            padding: 13px 8px;
+            border: 2px solid var(--border-main);
+            border-radius: 13px;
+            background: #1d2738;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.3em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0d131c;
+            line-height: 1.25;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .sum-btn:hover { background: var(--btn-main); }
+        .sum-btn:active { transform: translateY(3px); box-shadow: none; }
+        .sum-btn span {
+            display: block;
+            font-family: inherit;
+            font-size: 0.6em;
+            font-weight: 600;
+            opacity: 0.85;
+        }
+        @media (max-width: 600px) {
+            .sum-btn { min-width: 95px; font-size: 1.08em; padding: 11px 6px; }
+            .link-status-bar { font-size: 0.86em; }
+        }
+    </style>
+</head>
+<body class="theme-ch5">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter5.html" class="nav-btn">⬅️ Chapter 5</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">🌈 Gauss Pair-Link</h1>
+    <p class="subtitle" style="text-align: center;">Never add term-by-term! Link opposite ends to unleash <strong>Sₙ = (n / 2)(a + l)</strong> in seconds.</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 620px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">GAUSS PAIR-LINK</div>
+            <p style="font-size: 1.05em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Discover Gauss's shortcut for summing any AP without heavy calculation:<br><br>
+                • <strong>🌈 RAINBOW LINK:</strong> Tap (or drag between) <strong>opposite mirror orbs</strong> (1st + last, 2nd + 2nd-last…) — notice every arc hits the <em>exact same sum</em> <strong>(a + l)</strong>!<br>
+                • <strong>⚡ FUSE TOTAL:</strong> Multiply <strong>(pairs) × (pair sum)</strong> to blast the total <strong>Sₙ</strong>.<br>
+                • <strong>🚀 MEGA-FOLD:</strong> Every 3rd wave, sum giant chains (up to 100 terms!) in one flash!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ LINK ARCS</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">CIRCUIT BROKEN</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">AP Sums Cleared: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 PLAY AGAIN</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Wave: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- MISSION BAR -->
+        <div class="mission-bar">
+            <span class="mode-pill" id="mode-pill">🌈 RAINBOW LINK</span>
+            <span class="formula-pill" id="formula-pill">Sₙ = (n / 2)(a + l)</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="pair-arena">
+            <canvas id="game-canvas" width="800" height="335"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="pair-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+
+            <!-- Stage 1 Status Bar (while linking orbs) -->
+            <div class="link-status-bar" id="link-status">
+                <span>Tap or drag between opposite mirror orbs to form equal-sum arcs!</span>
+                <span class="pair-badge" id="pairs-badge">Pairs: 0 / 3</span>
+            </div>
+
+            <!-- Stage 2 / Mega-Fold Answer Portals -->
+            <div class="sum-choices-row" id="sum-choices"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const ORB_Y = 250;
+        const ARC_COLORS = ["#42a5f5", "#ab47bc", "#ffd54f", "#26c6da"];
+
+        let isPlaying = false;
+        let waveTransition = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let mission = null;
+        let stage = 'link'; // 'link' | 'sum' | 'mega'
+        let selectedIdx = null;
+        let dragPos = null;
+        let badArc = null; // { i, j, sum, life }
+        let foldProgress = 0; // Animates Mega-Fold U-collapse on success!
+        let roundTime = 18;
+        let maxRoundTime = 18;
+        let lastTime = 0;
+        let animId = null;
+        let particles = [];
+        let toastTimer = null;
+
+        let highScore = parseInt(localStorage.getItem('math102_m5_3_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function fmtSigned(n) {
+            return n < 0 ? `−${Math.abs(n)}` : `${n}`;
+        }
+
+        function getOrbX(idx, n) {
+            const margin = n === 4 ? 150 : (n === 6 ? 95 : 70);
+            const span = canvas.width - margin * 2;
+            return margin + (idx / (n - 1)) * span;
+        }
+
+        function buildSumChoices(correctSum, pairCount, pairSum) {
+            const set = new Set([correctSum]);
+            const candidates = [
+                // Classic #1 student trap: forgot to divide n by 2!
+                pairCount * 2 * pairSum,
+                // Off by one pair
+                correctSum + pairSum,
+                correctSum - pairSum,
+                // Slight arithmetic slip
+                correctSum + 10,
+                correctSum - 10,
+                correctSum + pairCount
+            ];
+            for (const cand of candidates) {
+                if (set.size < 3 && cand !== correctSum) set.add(cand);
+            }
+            while (set.size < 3) set.add(correctSum + randInt(2, 12));
+            return Array.from(set).sort((a, b) => a - b);
+        }
+
+        // Generates fun, light-calculation NCERT 5.3 puzzles
+        function generateMission(waveNum) {
+            // Every 3rd wave is a MEGA-FOLD round (curated crisp numbers so students feel like Gauss!)
+            if (waveNum % 3 === 0) {
+                const megaPool = [
+                    { a: 1, d: 1, n: 10 },   // 5 × 11 = 55
+                    { a: 2, d: 2, n: 10 },   // 5 × 22 = 110
+                    { a: 1, d: 2, n: 10 },   // 5 × 20 = 100
+                    { a: 1, d: 1, n: 20 },   // 10 × 21 = 210
+                    { a: 5, d: 5, n: 10 },   // 5 × 55? Wait: 5+50=55 -> pick even cleaner:
+                    { a: 2, d: 2, n: 20 },   // 10 × 42 = 420
+                    { a: 1, d: 1, n: 100 },  // 50 × 101 = 5050 (Classic Gauss!)
+                    { a: 3, d: 2, n: 10 },   // a=3, l=21 -> 5 × 24 = 120
+                    { a: 4, d: 2, n: 10 },   // a=4, l=22 -> 5 × 26 = 130
+                    { a: 10, d: 10, n: 10 }, // 5 × 110 = 550
+                    { a: 2, d: 3, n: 20 },   // a=2, l=59 -> 10 × 61 = 610
+                    { a: 5, d: 3, n: 20 },   // a=5, l=62 -> 10 × 67 = 670
+                    { a: 0, d: 5, n: 20 }    // a=0, l=95 -> 10 × 95 = 950
+                ];
+                // Keep wave 3 super iconic (1..10 or 1..100 or 1..20)
+                const pick = waveNum === 3
+                    ? megaPool[[0, 3, 6][Math.floor(Math.random() * 3)]]
+                    : megaPool[Math.floor(Math.random() * megaPool.length)];
+
+                const l = pick.a + (pick.n - 1) * pick.d;
+                const pairCount = pick.n / 2;
+                const pairSum = pick.a + l;
+                const total = pairCount * pairSum;
+
+                return {
+                    type: 'mega',
+                    a: pick.a,
+                    d: pick.d,
+                    n: pick.n,
+                    l,
+                    pairCount,
+                    pairSum,
+                    total,
+                    choices: buildSumChoices(total, pairCount, pairSum),
+                    lesson: `S${pick.n} = (${pick.n}/2)(${pick.a} + ${l}) = ${pairCount} × ${pairSum} = ${total}!`
+                };
+            }
+
+            // Standard Rainbow Link wave: 4, 6, or 8 orbs with clean, light mental math
+            const n = waveNum === 1 ? 4 : (waveNum <= 4 ? 6 : [6, 8][Math.floor(Math.random() * 2)]);
+            const dPool = waveNum <= 2 ? [1, 2, 3] : [-3, -2, -1, 1, 2, 3, 4];
+            const d = dPool[Math.floor(Math.random() * dPool.length)];
+            const a = d > 0 ? randInt(1, 7) : randInt(10, 18);
+
+            const terms = [];
+            for (let i = 0; i < n; i++) terms.push(a + i * d);
+
+            const l = terms[n - 1];
+            const pairCount = n / 2;
+            const pairSum = a + l;
+            const total = pairCount * pairSum;
+
+            return {
+                type: 'rainbow',
+                a, d, n, l, terms,
+                pairCount,
+                pairSum,
+                total,
+                linkedPairs: [], // array of left indices i (meaning i linked to n-1-i)
+                choices: buildSumChoices(total, pairCount, pairSum),
+                lesson: `${pairCount} identical pairs of ${fmtSigned(pairSum)} → S${n} = ${pairCount} × ${fmtSigned(pairSum)} = ${fmtSigned(total)}!`
+            };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            particles = [];
+            badArc = null;
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            waveTransition = false;
+            selectedIdx = null;
+            dragPos = null;
+            badArc = null;
+            foldProgress = 0;
+            mission = generateMission(wave);
+
+            if (mission.type === 'rainbow') {
+                stage = 'link';
+                maxRoundTime = Math.max(14, 24 - wave * 0.6);
+                document.getElementById('mode-pill').textContent = `🌈 RAINBOW LINK (n = ${mission.n})`;
+                document.getElementById('formula-pill').textContent = `Link ${mission.pairCount} mirror pairs → Sₙ = (n/2)(a + l)`;
+                document.getElementById('link-status').style.display = 'flex';
+                document.getElementById('sum-choices').style.display = 'none';
+                document.getElementById('pairs-badge').textContent = `Pairs: 0 / ${mission.pairCount}`;
+            } else {
+                stage = 'mega';
+                maxRoundTime = Math.max(11, 18 - wave * 0.4);
+                document.getElementById('mode-pill').textContent = `🚀 MEGA-FOLD (n = ${mission.n})`;
+                document.getElementById('formula-pill').textContent = `${mission.pairCount} pairs × (${mission.a} + ${mission.l}) = ?`;
+                document.getElementById('link-status').style.display = 'none';
+                renderSumButtons();
+            }
+
+            roundTime = maxRoundTime;
+            updateHUD();
+        }
+
+        function renderSumButtons() {
+            const box = document.getElementById('sum-choices');
+            box.style.display = 'flex';
+            box.innerHTML = '';
+            mission.choices.forEach((val, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'sum-btn';
+                btn.innerHTML = `S${mission.n} = ${fmtSigned(val)}<span>Key ${idx + 1}</span>`;
+                btn.onclick = () => submitSum(val);
+                box.appendChild(btn);
+            });
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function loseLife(msg) {
+            lives--;
+            combo = 1;
+            updateHUD();
+            triggerShake();
+            showToast(msg, "#f44336");
+
+            if (lives <= 0) {
+                isPlaying = false;
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('math102_m5_3_highscore', highScore);
+                    document.getElementById('high-score-disp').textContent = highScore;
+                }
+                document.getElementById('final-score').textContent = score;
+                document.getElementById('final-clears').textContent = clears;
+                document.getElementById('game-over-screen').style.display = 'flex';
+            }
+        }
+
+        function isOrbLinked(idx) {
+            if (!mission || mission.type !== 'rainbow') return false;
+            const mirror = Math.min(idx, mission.n - 1 - idx);
+            return mission.linkedPairs.includes(mirror);
+        }
+
+        function tryLinkOrbs(idxA, idxB) {
+            if (idxA === idxB || isOrbLinked(idxA) || isOrbLinked(idxB)) return;
+
+            const n = mission.n;
+            if (idxA + idxB === n - 1) {
+                // Valid mirror pair!
+                const leftIdx = Math.min(idxA, idxB);
+                mission.linkedPairs.push(leftIdx);
+                const col = ARC_COLORS[leftIdx % ARC_COLORS.length];
+                const x1 = getOrbX(leftIdx, n);
+                const x2 = getOrbX(n - 1 - leftIdx, n);
+
+                spawnParticles(x1, ORB_Y, col, 14);
+                spawnParticles(x2, ORB_Y, col, 14);
+                spawnParticles((x1 + x2) / 2, ORB_Y - 75, "#ffd54f", 16);
+
+                score += 25 * combo;
+                updateHUD();
+
+                const done = mission.linkedPairs.length;
+                document.getElementById('pairs-badge').textContent = `Pairs: ${done} / ${mission.pairCount}`;
+
+                if (done >= mission.pairCount) {
+                    // All arcs linked — unlock Stage 2 Fuse Total!
+                    stage = 'sum';
+                    document.getElementById('mode-pill').textContent = "⚡ FUSE TOTAL Sₙ";
+                    document.getElementById('formula-pill').textContent = `${mission.pairCount} equal arcs of ${fmtSigned(mission.pairSum)} → S${mission.n} = ?`;
+                    document.getElementById('link-status').style.display = 'none';
+                    renderSumButtons();
+                    showToast(`🌈 All ${mission.pairCount} arcs = ${fmtSigned(mission.pairSum)}! Now pick S${mission.n}!`, "#4caf50");
+                } else {
+                    showToast(`✓ ${fmtSigned(mission.terms[leftIdx])} + ${fmtSigned(mission.terms[n - 1 - leftIdx])} = ${fmtSigned(mission.pairSum)}! Keep pairing!`, col);
+                }
+            } else {
+                // Non-mirror pair — show why it doesn't equal the Gauss pair sum!
+                const wrongSum = mission.terms[idxA] + mission.terms[idxB];
+                badArc = { i: idxA, j: idxB, sum: wrongSum, life: 1.0 };
+                spawnParticles(getOrbX(idxB, n), ORB_Y, "#ef5350", 12);
+                triggerShake();
+                combo = 1;
+                updateHUD();
+                showToast(`✗ ${fmtSigned(mission.terms[idxA])} + ${fmtSigned(mission.terms[idxB])} = ${fmtSigned(wrongSum)} — pair opposite mirror ends!`, "#ff9800");
+            }
+        }
+
+        function submitSum(val) {
+            if (!isPlaying || waveTransition || !mission) return;
+            if (stage !== 'sum' && stage !== 'mega') return;
+
+            if (val === mission.total) {
+                waveTransition = true;
+                const timeBonus = Math.round((roundTime / maxRoundTime) * 80);
+                const base = mission.type === 'mega' ? 160 : 100;
+                const pts = (base + timeBonus) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(400, 165, "#4caf50", 34);
+                spawnParticles(400, 165, "#ffd54f", 22);
+                showToast(`✓ ${mission.lesson} (+${pts})`, "#4caf50");
+
+                setTimeout(() => {
+                    if (isPlaying) loadWave();
+                }, 1300);
+            } else {
+                const forgotHalf = val === mission.pairCount * 2 * mission.pairSum;
+                const msg = forgotHalf
+                    ? `✗ Watch out! You multiplied by n instead of n/2! ${mission.lesson}`
+                    : `✗ Not ${fmtSigned(val)}! ${mission.lesson}`;
+                loseLife(msg);
+                if (isPlaying && mission.type === 'mega') {
+                    waveTransition = true;
+                    setTimeout(() => { if (isPlaying) loadWave(); }, 1550);
+                }
+            }
+        }
+
+        // Pointer handling: supports BOTH tap-then-tap AND drag-to-link!
+        function getCanvasPoint(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (e.clientX - rect.left) * (canvas.width / rect.width),
+                y: (e.clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        function hitTestOrb(pt) {
+            if (!mission || mission.type !== 'rainbow') return -1;
+            const r = mission.n === 8 ? 30 : 34;
+            for (let i = 0; i < mission.n; i++) {
+                if (isOrbLinked(i)) continue;
+                const ox = getOrbX(i, mission.n);
+                if (Math.hypot(pt.x - ox, pt.y - ORB_Y) <= r + 10) return i;
+            }
+            return -1;
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (!isPlaying || waveTransition || stage !== 'link') return;
+            const pt = getCanvasPoint(e);
+            const hit = hitTestOrb(pt);
+            if (hit === -1) {
+                selectedIdx = null;
+                dragPos = null;
+                return;
+            }
+
+            if (selectedIdx !== null && selectedIdx !== hit) {
+                // Tap-to-link second orb!
+                tryLinkOrbs(selectedIdx, hit);
+                selectedIdx = null;
+                dragPos = null;
+                return;
+            }
+
+            selectedIdx = hit;
+            dragPos = pt;
+            canvas.setPointerCapture(e.pointerId);
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!isPlaying || waveTransition || stage !== 'link' || selectedIdx === null || !dragPos) return;
+            dragPos = getCanvasPoint(e);
+        });
+
+        canvas.addEventListener('pointerup', (e) => {
+            if (!isPlaying || waveTransition || stage !== 'link' || selectedIdx === null) return;
+            const pt = getCanvasPoint(e);
+            const hit = hitTestOrb(pt);
+            if (hit !== -1 && hit !== selectedIdx) {
+                // Drag-to-link completed!
+                tryLinkOrbs(selectedIdx, hit);
+                selectedIdx = null;
+            }
+            dragPos = null;
+        });
+
+        canvas.addEventListener('pointercancel', () => { dragPos = null; });
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (badArc) {
+                badArc.life -= dt * 1.8;
+                if (badArc.life <= 0) badArc = null;
+            }
+
+            if (waveTransition && mission && mission.type === 'mega' && foldProgress < 1) {
+                foldProgress = Math.min(1, foldProgress + dt * 2.6);
+            }
+
+            if (isPlaying && !waveTransition) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+
+                if (roundTime <= 0) {
+                    loseLife(`⏱️ Time's up! ${mission.lesson}`);
+                    if (isPlaying) {
+                        waveTransition = true;
+                        setTimeout(() => { if (isPlaying) loadWave(); }, 1450);
+                    }
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0 || badArc) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function drawRainbowMode() {
+            const n = mission.n;
+            const orbR = n === 8 ? 29 : 33;
+
+            // Subtle base rail
+            ctx.strokeStyle = "rgba(255,255,255,0.12)";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(getOrbX(0, n), ORB_Y);
+            ctx.lineTo(getOrbX(n - 1, n), ORB_Y);
+            ctx.stroke();
+
+            // Draw linked rainbow arcs!
+            mission.linkedPairs.forEach((leftIdx) => {
+                const rightIdx = n - 1 - leftIdx;
+                const x1 = getOrbX(leftIdx, n);
+                const x2 = getOrbX(rightIdx, n);
+                const midX = (x1 + x2) / 2;
+                const archHeight = 195 - leftIdx * 42;
+                const col = ARC_COLORS[leftIdx % ARC_COLORS.length];
+
+                ctx.strokeStyle = col;
+                ctx.lineWidth = 4.5;
+                ctx.shadowBlur = 14;
+                ctx.shadowColor = col;
+                ctx.beginPath();
+                ctx.moveTo(x1, ORB_Y - orbR);
+                ctx.quadraticCurveTo(midX, ORB_Y - archHeight, x2, ORB_Y - orbR);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                // Pair sum badge at apex of every rainbow arc
+                const apexY = ORB_Y - orbR * 0.5 - archHeight * 0.5;
+                ctx.fillStyle = "#101722";
+                ctx.strokeStyle = col;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(midX - 30, apexY - 14, 60, 28, 12);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "900 15px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(fmtSigned(mission.pairSum), midX, apexY);
+            });
+
+            // Draw active drag tether
+            if (selectedIdx !== null && dragPos && stage === 'link') {
+                const sx = getOrbX(selectedIdx, n);
+                ctx.strokeStyle = "#ffd54f";
+                ctx.lineWidth = 3;
+                ctx.setLineDash([7, 5]);
+                ctx.beginPath();
+                ctx.moveTo(sx, ORB_Y);
+                ctx.lineTo(dragPos.x, dragPos.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            // Draw wrong-pair zap arc
+            if (badArc) {
+                const x1 = getOrbX(badArc.i, n);
+                const x2 = getOrbX(badArc.j, n);
+                const midX = (x1 + x2) / 2;
+                ctx.save();
+                ctx.globalAlpha = badArc.life;
+                ctx.strokeStyle = "#ef5350";
+                ctx.lineWidth = 4;
+                ctx.setLineDash([6, 4]);
+                ctx.beginPath();
+                ctx.moveTo(x1, ORB_Y - orbR);
+                ctx.quadraticCurveTo(midX, ORB_Y - 115, x2, ORB_Y - orbR);
+                ctx.stroke();
+                ctx.setLineDash([]);
+                ctx.fillStyle = "#ef5350";
+                ctx.font = "900 16px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText(`${fmtSigned(badArc.sum)} ✗`, midX, ORB_Y - 82);
+                ctx.restore();
+            }
+
+            // Draw AP Energy Orbs
+            for (let i = 0; i < n; i++) {
+                const ox = getOrbX(i, n);
+                const linked = isOrbLinked(i);
+                const isSel = i === selectedIdx;
+                const pairIdx = Math.min(i, n - 1 - i);
+                const col = ARC_COLORS[pairIdx % ARC_COLORS.length];
+
+                if (isSel) {
+                    ctx.strokeStyle = "#ffd54f";
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.arc(ox, ORB_Y, orbR + 7, 0, Math.PI * 2);
+                    ctx.stroke();
+                }
+
+                ctx.fillStyle = linked ? "#162436" : (isSel ? "#2a2415" : "#18212f");
+                ctx.strokeStyle = linked ? col : (isSel ? "#ffd54f" : "#64b5f6");
+                ctx.lineWidth = linked || isSel ? 3.5 : 2.5;
+                ctx.beginPath();
+                ctx.arc(ox, ORB_Y, orbR, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = `900 ${n === 8 ? 20 : 22}px monospace`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(fmtSigned(mission.terms[i]), ox, ORB_Y);
+
+                // Term tag below
+                ctx.fillStyle = i === 0 || i === n - 1 ? "#ffd54f" : "#78909c";
+                ctx.font = "bold 12px monospace";
+                ctx.textBaseline = "alphabetic";
+                const sub = i === 0 ? "a (1st)" : (i === n - 1 ? `l (${n}th)` : `a${i + 1}`);
+                ctx.fillText(sub, ox, ORB_Y + orbR + 18);
+            }
+
+            // Stage 2 Fusion Callout Banner at top of canvas
+            if (stage === 'sum') {
+                ctx.fillStyle = "rgba(20, 34, 24, 0.9)";
+                ctx.strokeStyle = "#66bb6a";
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.roundRect(185, 22, 430, 50, 14);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = "#a5d6a7";
+                ctx.font = "900 18px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(
+                    `⚡ ${mission.pairCount} IDENTICAL PAIRS × ${fmtSigned(mission.pairSum)} = ?`,
+                    400, 47
+                );
+            }
+        }
+
+        function drawMegaFoldMode() {
+            const topY = 128 + foldProgress * 30;
+            const botY = 236 - foldProgress * 30;
+
+            // Top row: a, a+d, ... (first half going forward)
+            const a2 = mission.a + mission.d;
+            const lPrev = mission.l - mission.d;
+
+            ctx.fillStyle = "#90caf9";
+            ctx.font = "bold 13px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText(`GAUSS MEGA-FOLD: ${mission.n} TERMS → ${mission.pairCount} EQUAL PAIRS!`, 400, 42);
+
+            // Outer glowing rainbow arc connecting a and l
+            ctx.strokeStyle = "#ffd54f";
+            ctx.lineWidth = 4;
+            ctx.shadowBlur = 14;
+            ctx.shadowColor = "#ffd54f";
+            ctx.beginPath();
+            ctx.moveTo(155, topY - 26);
+            ctx.quadraticCurveTo(400, 52, 645, topY - 26);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Pair sum pill on arc
+            ctx.fillStyle = "#16202e";
+            ctx.strokeStyle = "#ffd54f";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(305, 62, 190, 32, 12);
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "900 15px monospace";
+            ctx.textBaseline = "middle";
+            ctx.fillText(`a + l = ${mission.a} + ${mission.l} = ${mission.pairSum}`, 400, 78);
+
+            // Draw sequence cards: [a] [a+d] [ ... n terms ... ] [l-d] [l]
+            const cards = [
+                { x: 155, val: fmtSigned(mission.a), tag: "a (1st)", hi: true },
+                { x: 265, val: fmtSigned(a2), tag: "2nd", hi: false },
+                { x: 400, val: `··· ${mission.n} terms ···`, tag: `${mission.pairCount} pairs`, wide: true },
+                { x: 535, val: fmtSigned(lPrev), tag: `${mission.n - 1}th`, hi: false },
+                { x: 645, val: fmtSigned(mission.l), tag: `l (${mission.n}th)`, hi: true }
+            ];
+
+            cards.forEach(c => {
+                const w = c.wide ? 164 : 84;
+                const h = 52;
+                ctx.fillStyle = c.hi ? "#1e2e42" : "#151d2a";
+                ctx.strokeStyle = c.hi ? "#ffd54f" : "#546e7a";
+                ctx.lineWidth = c.hi ? 3 : 2;
+                ctx.beginPath();
+                ctx.roundRect(c.x - w / 2, topY - h / 2, w, h, 12);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = c.wide ? "#90caf9" : "#ffffff";
+                ctx.font = c.wide ? "bold 15px monospace" : "900 22px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(c.val, c.x, topY);
+
+                ctx.fillStyle = c.hi ? "#ffd54f" : "#78909c";
+                ctx.font = "bold 12px monospace";
+                ctx.textBaseline = "alphabetic";
+                ctx.fillText(c.tag, c.x, topY + 46);
+            });
+
+            // Bottom visual formula helper card
+            ctx.fillStyle = waveTransition ? "rgba(27, 94, 32, 0.4)" : "rgba(20, 28, 40, 0.9)";
+            ctx.strokeStyle = waveTransition ? "#66bb6a" : "#42a5f5";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(150, botY - 26, 500, 56, 14);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = waveTransition ? "#a5d6a7" : "#ffffff";
+            ctx.font = "900 20px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(
+                waveTransition
+                    ? `✓ S${mission.n} = ${mission.pairCount} × ${mission.pairSum} = ${mission.total}`
+                    : `S${mission.n} = (${mission.n} / 2) × (${mission.a} + ${mission.l}) = ${mission.pairCount} × ${mission.pairSum}`,
+                400, botY + 2
+            );
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Subtle cyber grid
+            ctx.strokeStyle = "rgba(255,255,255,0.04)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x += 40) { ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); }
+            for (let y = 0; y < canvas.height; y += 40) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+            ctx.stroke();
+
+            if (mission) {
+                if (mission.type === 'rainbow') drawRainbowMode();
+                else drawMegaFoldMode();
+            }
+
+            // Particles (strictly guarded against negative radius)
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || waveTransition || !mission) return;
+            if (stage === 'sum' || stage === 'mega') {
+                if (e.key === '1' && mission.choices[0] !== undefined) submitSum(mission.choices[0]);
+                else if (e.key === '2' && mission.choices[1] !== undefined) submitSum(mission.choices[1]);
+                else if (e.key === '3' && mission.choices[2] !== undefined) submitSum(mission.choices[2]);
+            }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

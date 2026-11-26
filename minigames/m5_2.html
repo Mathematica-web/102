@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AP Warp Jumper - Minigame 5.2</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .mission-bar {
+            background: #141a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .formula-pill {
+            font-family: monospace;
+            font-size: 0.96em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .jump-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 300px;
+            background: #0b1018;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.92em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .jump-controls {
+            background: #141a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .thruster-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .dial-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #1d2738;
+            border: 2px solid #324256;
+            border-radius: 12px;
+            padding: 10px 14px;
+            color: #fff;
+        }
+        .dial-readout {
+            font-family: monospace;
+            font-size: 1.3em;
+            font-weight: 900;
+            color: #ffd54f;
+            min-width: 105px;
+        }
+        .step-btn {
+            width: 38px;
+            height: 38px;
+            border: none;
+            border-radius: 8px;
+            background: var(--btn-main);
+            color: #fff;
+            font-size: 1.3em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--btn-hover);
+            flex-shrink: 0;
+        }
+        .step-btn:active { transform: translateY(3px); box-shadow: none; }
+        .dial-row input[type="range"] {
+            flex: 1;
+            margin: 0;
+            cursor: pointer;
+            accent-color: var(--btn-main);
+        }
+        .launch-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 13px;
+            background: var(--btn-main);
+            box-shadow: 0 5px 0 var(--btn-hover);
+            color: #fff;
+            font-size: 1.15em;
+            font-weight: 900;
+            cursor: pointer;
+            letter-spacing: 0.8px;
+        }
+        .launch-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--btn-hover); }
+
+        .gate-row {
+            display: none;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .gate-btn {
+            flex: 1;
+            min-width: 125px;
+            padding: 13px 8px;
+            border: 2px solid var(--border-main);
+            border-radius: 13px;
+            background: #1d2738;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.2em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0d131c;
+            line-height: 1.25;
+        }
+        .gate-btn:hover { background: var(--btn-main); }
+        .gate-btn:active { transform: translateY(3px); box-shadow: none; }
+        .gate-btn span {
+            display: block;
+            font-family: inherit;
+            font-size: 0.65em;
+            font-weight: 600;
+            opacity: 0.85;
+        }
+
+        @media (max-width: 600px) {
+            .dial-readout { font-size: 1.05em; min-width: 82px; }
+            .gate-btn { min-width: 90px; font-size: 1em; padding: 11px 6px; }
+        }
+    </style>
+</head>
+<body class="theme-ch5">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter5.html" class="nav-btn">⬅️ Chapter 5</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">🚀 AP Warp Jumper</h1>
+    <p class="subtitle" style="text-align: center;">See why reaching Stone <strong>n</strong> takes <strong>(n − 1)</strong> jumps — tune your step <strong>d</strong> or pick the right Warp Gate!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 620px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">AP WARP JUMPER</div>
+            <p style="font-size: 1.05em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Your jumper starts on <strong>Stone 1 = a</strong>. Two visual missions alternate to lock in <strong>aₙ = a + (n − 1)d</strong>:<br><br>
+                • <strong>🎯 TUNE STEP (d):</strong> You see Stone 1 and the Target Pad at Stone <em>n</em>. Count the <strong>(n − 1)</strong> jump arcs, dial in step <strong>d</strong>, and launch!<br>
+                • <strong>🌀 WARP GATE (n):</strong> Given start <strong>a</strong> and step <strong>d</strong>, pick which Stone <strong>n</strong> hits the Target Value (remember: <strong>n = jumps + 1</strong>!).
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ LAUNCH MECH</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">OUT OF FUEL</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Jumps Landed: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REFUEL</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Stage: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- MISSION BAR -->
+        <div class="mission-bar">
+            <span class="mode-pill" id="mode-pill">🎯 TUNE STEP d</span>
+            <span class="formula-pill" id="formula-pill">aₙ = a + (n − 1)d</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="jump-arena">
+            <canvas id="game-canvas" width="800" height="330"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="jump-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+
+            <!-- Mode A: Dial Step d -->
+            <div class="thruster-panel" id="dial-controls">
+                <div class="dial-row">
+                    <span class="dial-readout" id="d-readout">d = +0</span>
+                    <button class="step-btn" onclick="stepD(-1)">−</button>
+                    <input type="range" id="dial-d" min="-6" max="6" step="1" value="0" oninput="onDChange()">
+                    <button class="step-btn" onclick="stepD(1)">+</button>
+                </div>
+                <button class="launch-btn" onclick="launchDialD()">🚀 LAUNCH JUMP SEQUENCE</button>
+            </div>
+
+            <!-- Mode B: Pick Gate n -->
+            <div class="gate-row" id="gate-controls"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const TRACK_Y = 232;
+
+        let isPlaying = false;
+        let isHopping = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let mission = null;
+        let chosenD = 0;
+        let roundTime = 16;
+        let maxRoundTime = 16;
+        let lastTime = 0;
+        let animId = null;
+
+        // Animated mech hopping state
+        let hopAnim = null; // { active, totalHops, currentHop, hopProgress, stepVal, visitedVals, targetHit }
+        let particles = [];
+        let toastTimer = null;
+
+        let highScore = parseInt(localStorage.getItem('math102_m5_2_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function fmtSigned(n) {
+            return n < 0 ? `−${Math.abs(n)}` : `${n}`;
+        }
+
+        function fmtStep(d) {
+            if (d === 0) return "+0";
+            return d > 0 ? `+${d}` : `−${Math.abs(d)}`;
+        }
+
+        function getStoneX(idx, totalStones) {
+            const left = 72;
+            const right = 728;
+            if (totalStones <= 1) return left;
+            return left + (idx / (totalStones - 1)) * (right - left);
+        }
+
+        function generateMission(waveNum) {
+            // Alternate cleanly between Tune Step (d) and Pick Warp Gate (n)
+            const mode = waveNum % 2 === 1 ? 'dial_d' : 'pick_n';
+
+            if (mode === 'dial_d') {
+                const jumps = [3, 4, 5, 6][Math.floor(Math.random() * 4)];
+                const n = jumps + 1;
+                const dPool = waveNum <= 2 ? [2, 3, 4, 5] : [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
+                const d = dPool[Math.floor(Math.random() * dPool.length)];
+                const a = randInt(-3, 9);
+                const targetVal = a + jumps * d;
+
+                return {
+                    mode: 'dial_d',
+                    a, d, n, jumps, targetVal,
+                    totalStones: n,
+                    lesson: `a${n} = ${fmtSigned(a)} + (${jumps})(${fmtStep(d)}) = ${fmtSigned(targetVal)}`
+                };
+            }
+
+            // Mode B: Pick Warp Gate (n) — drills the classic n = jumps + 1 insight!
+            const jumps = [3, 4, 5, 6][Math.floor(Math.random() * 4)];
+            const trueN = jumps + 1; // 4..7
+            const dPool = waveNum <= 2 ? [2, 3, 4] : [-4, -3, -2, 2, 3, 4];
+            const d = dPool[Math.floor(Math.random() * dPool.length)];
+            const a = randInt(-2, 8);
+            const targetVal = a + jumps * d;
+
+            // Classic NCERT choices: n - 1 (forgot +1 trap!), trueN, and trueN + 1
+            const gateOptions = [trueN - 1, trueN, trueN + 1];
+            return {
+                mode: 'pick_n',
+                a, d, n: trueN, jumps, targetVal,
+                gateOptions,
+                totalStones: trueN + 1,
+                lesson: `${jumps} jumps of ${fmtStep(d)} from Stone 1 lands on Stone n = ${jumps} + 1 = ${trueN}!`
+            };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            particles = [];
+            hopAnim = null;
+            isPlaying = true;
+
+            loadMission();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadMission() {
+            isHopping = false;
+            hopAnim = null;
+            mission = generateMission(wave);
+            chosenD = 0;
+
+            maxRoundTime = Math.max(10, 18 - wave * 0.45);
+            roundTime = maxRoundTime;
+
+            const dialBox = document.getElementById('dial-controls');
+            const gateBox = document.getElementById('gate-controls');
+
+            if (mission.mode === 'dial_d') {
+                document.getElementById('mode-pill').textContent = `🎯 TUNE STEP d (${mission.jumps} JUMPS)`;
+                document.getElementById('formula-pill').textContent = `a${mission.n} = ${fmtSigned(mission.a)} + (${mission.jumps})d = ${fmtSigned(mission.targetVal)}`;
+                dialBox.style.display = 'flex';
+                gateBox.style.display = 'none';
+                document.getElementById('dial-d').value = 0;
+                onDChange();
+            } else {
+                document.getElementById('mode-pill').textContent = "🌀 PICK WARP GATE (n)";
+                document.getElementById('formula-pill').textContent = `Start a = ${fmtSigned(mission.a)}, Step d = ${fmtStep(mission.d)} → Hit ${fmtSigned(mission.targetVal)}!`;
+                dialBox.style.display = 'none';
+                gateBox.style.display = 'flex';
+                gateBox.innerHTML = '';
+
+                mission.gateOptions.forEach(gn => {
+                    const btn = document.createElement('button');
+                    btn.className = 'gate-btn';
+                    btn.innerHTML = `n = ${gn}<span>(${gn - 1} jumps)</span>`;
+                    btn.onclick = () => launchGateN(gn);
+                    gateBox.appendChild(btn);
+                });
+            }
+
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function stepD(delta) {
+            if (!isPlaying || isHopping || !mission || mission.mode !== 'dial_d') return;
+            const el = document.getElementById('dial-d');
+            el.value = Math.max(Number(el.min), Math.min(Number(el.max), Number(el.value) + delta));
+            onDChange();
+        }
+
+        function onDChange() {
+            chosenD = parseInt(document.getElementById('dial-d').value, 10);
+            document.getElementById('d-readout').textContent = `d = ${fmtStep(chosenD)}`;
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function launchDialD() {
+            if (!isPlaying || isHopping || !mission || mission.mode !== 'dial_d') return;
+            isHopping = true;
+            hopAnim = {
+                totalHops: mission.jumps,
+                currentHop: 0,
+                hopProgress: 0,
+                stepVal: chosenD,
+                visitedVals: [mission.a],
+                targetHit: chosenD === mission.d,
+                finished: false
+            };
+        }
+
+        function launchGateN(chosenN) {
+            if (!isPlaying || isHopping || !mission || mission.mode !== 'pick_n') return;
+            isHopping = true;
+            hopAnim = {
+                totalHops: chosenN - 1,
+                currentHop: 0,
+                hopProgress: 0,
+                stepVal: mission.d,
+                visitedVals: [mission.a],
+                chosenN,
+                targetHit: chosenN === mission.n,
+                finished: false
+            };
+        }
+
+        function finishHopSequence() {
+            hopAnim.finished = true;
+            const landIdx = hopAnim.totalHops;
+            const landX = getStoneX(landIdx, mission.totalStones);
+            const landedVal = hopAnim.visitedVals[hopAnim.visitedVals.length - 1];
+
+            if (hopAnim.targetHit) {
+                const timeBonus = Math.round((roundTime / maxRoundTime) * 70);
+                const pts = (100 + timeBonus) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(landX, TRACK_Y - 12, "#4caf50", 30);
+                spawnParticles(landX, TRACK_Y - 12, "#ffd54f", 18);
+                showToast(`✓ Bullseye! ${mission.lesson} (+${pts})`, "#4caf50");
+
+                setTimeout(() => {
+                    if (isPlaying) loadMission();
+                }, 1250);
+            } else {
+                lives--;
+                combo = 1;
+                updateHUD();
+                triggerShake();
+                spawnParticles(landX, TRACK_Y - 12, "#f44336", 24);
+
+                let tip;
+                if (mission.mode === 'dial_d') {
+                    tip = `✗ Landed on ${fmtSigned(landedVal)} instead of ${fmtSigned(mission.targetVal)}! ${mission.lesson}`;
+                } else {
+                    const relation = hopAnim.chosenN < mission.n ? "1 stone short" : "overshot";
+                    tip = `✗ Stone ${hopAnim.chosenN} = ${fmtSigned(landedVal)} (${relation})! ${mission.lesson}`;
+                }
+                showToast(tip, "#f44336");
+
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m5_2_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    }, 1050);
+                } else {
+                    setTimeout(() => {
+                        if (isPlaying) loadMission();
+                    }, 1550);
+                }
+            }
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (isPlaying && !isHopping) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+                if (roundTime <= 0) {
+                    isHopping = true;
+                    lives--;
+                    combo = 1;
+                    updateHUD();
+                    triggerShake();
+                    showToast(`⏱️ Time's up! ${mission.lesson}`, "#f44336");
+
+                    if (lives <= 0) {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m5_2_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    } else {
+                        setTimeout(() => { if (isPlaying) loadMission(); }, 1400);
+                    }
+                }
+            }
+
+            // Animate bouncy mech stone-by-stone hops!
+            if (hopAnim && !hopAnim.finished) {
+                hopAnim.hopProgress += dt * 4.4;
+                if (hopAnim.hopProgress >= 1) {
+                    hopAnim.hopProgress = 0;
+                    hopAnim.currentHop++;
+                    const nextVal = mission.a + hopAnim.currentHop * hopAnim.stepVal;
+                    hopAnim.visitedVals.push(nextVal);
+                    const sx = getStoneX(hopAnim.currentHop, mission.totalStones);
+                    spawnParticles(sx, TRACK_Y, "#ffd54f", 8);
+
+                    if (hopAnim.currentHop >= hopAnim.totalHops) {
+                        finishHopSequence();
+                    }
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0 || (hopAnim && !hopAnim.finished)) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function drawMech(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // Thruster flame while hopping
+            if (hopAnim && !hopAnim.finished) {
+                ctx.fillStyle = "#ff9800";
+                ctx.beginPath();
+                ctx.moveTo(-8, 12);
+                ctx.lineTo(0, 28 + Math.random() * 8);
+                ctx.lineTo(8, 12);
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            // Pod chassis
+            ctx.fillStyle = "#42a5f5";
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(-16, -24, 32, 34, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            // Glowing visor
+            ctx.fillStyle = "#ffd54f";
+            ctx.beginPath();
+            ctx.roundRect(-10, -17, 20, 10, 4);
+            ctx.fill();
+
+            // Antenna
+            ctx.strokeStyle = "#90caf9";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, -24);
+            ctx.lineTo(0, -34);
+            ctx.stroke();
+            ctx.fillStyle = "#ffd54f";
+            ctx.beginPath();
+            ctx.arc(0, -35, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Subtle cyber grid
+            ctx.strokeStyle = "rgba(255,255,255,0.04)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x += 40) { ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); }
+            for (let y = 0; y < canvas.height; y += 40) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+            ctx.stroke();
+
+            if (mission) {
+                const total = mission.totalStones;
+
+                // Top header callout inside canvas
+                ctx.fillStyle = "#90caf9";
+                ctx.font = "bold 14px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "alphabetic";
+                if (mission.mode === 'dial_d') {
+                    ctx.fillText(
+                        `START AT STONE 1 (${fmtSigned(mission.a)})  →  MAKE ${mission.jumps} EQUAL JUMPS  →  LAND ON ${fmtSigned(mission.targetVal)}`,
+                        400, 38
+                    );
+                } else {
+                    ctx.fillText(
+                        `START = ${fmtSigned(mission.a)},  STEP d = ${fmtStep(mission.d)}  →  WHICH STONE LANDS ON ${fmtSigned(mission.targetVal)}?`,
+                        400, 38
+                    );
+                }
+
+                // Track rail
+                ctx.strokeStyle = "rgba(255,255,255,0.18)";
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.moveTo(getStoneX(0, total), TRACK_Y + 20);
+                ctx.lineTo(getStoneX(total - 1, total), TRACK_Y + 20);
+                ctx.stroke();
+
+                // Preview jump arcs (shows WHY there are n - 1 jumps!)
+                const previewCount = mission.mode === 'dial_d' ? mission.jumps : total - 1;
+                for (let i = 0; i < previewCount; i++) {
+                    const x1 = getStoneX(i, total);
+                    const x2 = getStoneX(i + 1, total);
+                    const midX = (x1 + x2) / 2;
+                    const hopped = hopAnim && i < hopAnim.currentHop;
+
+                    ctx.strokeStyle = hopped ? "#66bb6a" : "rgba(255, 213, 79, 0.35)";
+                    ctx.lineWidth = hopped ? 3.5 : 2;
+                    if (!hopped) ctx.setLineDash([6, 5]);
+                    ctx.beginPath();
+                    ctx.moveTo(x1, TRACK_Y - 10);
+                    ctx.quadraticCurveTo(midX, TRACK_Y - 82, x2, TRACK_Y - 10);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // Show jump step label on hopped arcs (or first arc as preview)
+                    if (hopped || (mission.mode === 'dial_d' && i === 0) || (mission.mode === 'pick_n' && i === 0)) {
+                        const stepShown = hopped ? hopAnim.stepVal : (mission.mode === 'dial_d' ? chosenD : mission.d);
+                        ctx.fillStyle = hopped ? "#81c784" : "#ffd54f";
+                        ctx.font = "bold 13px monospace";
+                        ctx.textAlign = "center";
+                        ctx.fillText(fmtStep(stepShown), midX, TRACK_Y - 56);
+                    }
+                }
+
+                // Draw Stones
+                for (let i = 0; i < total; i++) {
+                    const sx = getStoneX(i, total);
+                    const isStart = i === 0;
+                    const isTargetPad = mission.mode === 'dial_d' && i === total - 1;
+                    const isGate = mission.mode === 'pick_n' && mission.gateOptions.includes(i + 1);
+                    const visited = hopAnim && i < hopAnim.visitedVals.length;
+
+                    let boxFill = "#182232";
+                    let boxStroke = "#546e7a";
+                    if (isStart) { boxFill = "#1a2f4a"; boxStroke = "#42a5f5"; }
+                    else if (isTargetPad) { boxFill = "#1b3a24"; boxStroke = "#66bb6a"; }
+                    else if (isGate) { boxFill = "#2a2315"; boxStroke = "#ffd54f"; }
+                    if (visited && !isStart) {
+                        boxStroke = hopAnim.finished && i === hopAnim.totalHops
+                            ? (hopAnim.targetHit ? "#66bb6a" : "#ef5350")
+                            : "#ffd54f";
+                    }
+
+                    const bw = total >= 7 ? 74 : 88;
+                    ctx.fillStyle = boxFill;
+                    ctx.strokeStyle = boxStroke;
+                    ctx.lineWidth = (isTargetPad || isGate || isStart) ? 3 : 2;
+                    ctx.beginPath();
+                    ctx.roundRect(sx - bw / 2, TRACK_Y, bw, 46, 10);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Stone index badge underneath (a1, a2, ...)
+                    ctx.fillStyle = (isTargetPad || isGate) ? "#ffd54f" : "#90a4ae";
+                    ctx.font = "bold 12px monospace";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "alphabetic";
+                    ctx.fillText(`n=${i + 1}`, sx, TRACK_Y + 64);
+
+                    // Value inside stone
+                    let label = "·";
+                    let lblCol = "#546e7a";
+                    if (isStart) {
+                        label = fmtSigned(mission.a);
+                        lblCol = "#ffffff";
+                    } else if (visited) {
+                        label = fmtSigned(hopAnim.visitedVals[i]);
+                        lblCol = "#ffffff";
+                    } else if (isTargetPad) {
+                        label = fmtSigned(mission.targetVal);
+                        lblCol = "#a5d6a7";
+                    } else if (mission.mode === 'pick_n' && i === 1) {
+                        // Show Stone 2 in pick_n so the sequence rhythm is crystal clear
+                        label = fmtSigned(mission.a + mission.d);
+                        lblCol = "#b0bec5";
+                    } else if (isGate) {
+                        label = "?";
+                        lblCol = "#ffd54f";
+                    }
+
+                    ctx.fillStyle = lblCol;
+                    ctx.font = "900 22px monospace";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(label, sx, TRACK_Y + 23);
+
+                    // Floating Target Beacon above final stone in dial_d
+                    if (isTargetPad) {
+                        ctx.fillStyle = "#66bb6a";
+                        ctx.font = "bold 12px monospace";
+                        ctx.textBaseline = "alphabetic";
+                        ctx.fillText("TARGET", sx, TRACK_Y - 86);
+                    }
+                }
+
+                // Compute Mech Position
+                let mechX = getStoneX(0, total);
+                let mechY = TRACK_Y - 12;
+                if (hopAnim) {
+                    if (hopAnim.finished) {
+                        mechX = getStoneX(hopAnim.totalHops, total);
+                        mechY = TRACK_Y - 12;
+                    } else {
+                        const x1 = getStoneX(hopAnim.currentHop, total);
+                        const x2 = getStoneX(hopAnim.currentHop + 1, total);
+                        const p = hopAnim.hopProgress;
+                        mechX = x1 + (x2 - x1) * p;
+                        mechY = TRACK_Y - 12 - 4 * p * (1 - p) * 78;
+                    }
+                }
+                drawMech(mechX, mechY);
+            }
+
+            // Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || isHopping || !mission) return;
+            if (mission.mode === 'dial_d') {
+                if (e.key === 'ArrowLeft') { e.preventDefault(); stepD(-1); }
+                else if (e.key === 'ArrowRight') { e.preventDefault(); stepD(1); }
+                else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); launchDialD(); }
+            } else {
+                if (e.key === '1' && mission.gateOptions[0] !== undefined) launchGateN(mission.gateOptions[0]);
+                else if (e.key === '2' && mission.gateOptions[1] !== undefined) launchGateN(mission.gateOptions[1]);
+                else if (e.key === '3' && mission.gateOptions[2] !== undefined) launchGateN(mission.gateOptions[2]);
+            }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

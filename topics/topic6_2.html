@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Basic Proportionality Theorem (Thales' Theorem) - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; width: 70px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        .comparison-table th, .comparison-table td { padding: 15px; border: 2px solid var(--border-main); text-align: left; font-size: 1.05em; line-height: 1.4; }
+        .comparison-table th { background: var(--btn-main); color: white; text-align: center; }
+
+        .svg-canvas { width: 100%; max-width: 600px; height: auto; background: #fff; border-radius: 10px; border: 2px solid #ddd; margin: 0 auto 20px auto; display: block; }
+        
+        .proof-box { background: var(--bg-light); padding: 20px; border-radius: 10px; border-left: 6px solid var(--btn-main); margin-top: 20px; text-align: left; color: #333; line-height: 1.6; }
+        .proof-table { width: 100%; border-collapse: collapse; margin: 15px 0; background: white; }
+        .proof-table th, .proof-table td { padding: 12px; border: 2px solid var(--border-main); text-align: left; font-size: 0.95em; }
+        .proof-table th { background: var(--btn-main); color: white; font-size: 1.05em; }
+        
+        .fraction { display: inline-block; vertical-align: middle; margin: 0 5px; text-align: center; font-size: 1.2em; font-weight: bold; }
+        .fraction span { display: block; padding: 2px; }
+        .fraction span.fdn { border-top: 2px solid var(--text-main); }
+        
+        .ratio-box { background: var(--bg-light); padding: 20px; border-radius: 10px; text-align: center; margin-bottom: 20px; border: 2px dashed var(--btn-main); }
+    </style>
+</head>
+<body class="theme-ch6">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>📏 Basic Proportionality Theorem</h1>
+    <p class="subtitle">Thales' Theorem and the magic of proportional cuts!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>What is the Basic Proportionality Theorem (BPT)?</h2>
+        <p>Also famously known as <strong>Thales' Theorem</strong>, the Basic Proportionality Theorem is one of the most important cornerstones of geometry. It deals with what happens when you slice across a triangle using a line parallel to one of its sides.</p>
+        
+        <table class="comparison-table">
+            <tr>
+                <th>Theorem</th>
+                <th>Statement & Meaning</th>
+            </tr>
+            <tr>
+                <td><strong>Theorem 6.1 (BPT)</strong></td>
+                <td>If a line is drawn parallel to one side of a triangle to intersect the other two sides in distinct points, then the other two sides are divided in the <strong>same ratio</strong>.</td>
+            </tr>
+            <tr>
+                <td><strong>Theorem 6.2 (Converse of BPT)</strong></td>
+                <td>If a line divides any two sides of a triangle in the same ratio, then the line is <strong>parallel</strong> to the third side.</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE BPT SLICER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">✂️ 1. The BPT Ratio Explorer</h2>
+        <p style="text-align: center; color: #666;">Adjust the slider to move the parallel line up and down across the triangle. Watch how the lengths of the segments change, but their division ratios remain perfectly equal!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group" style="border-color: var(--btn-main); background: var(--bg-light); width: 80%;">
+                    <label style="color: var(--text-main);">Slide Parallel Line Position</label>
+                    <input type="range" id="bpt-slider" min="0.2" max="0.8" value="0.5" step="0.05">
+                </div>
+            </div>
+
+            <svg id="bpt-svg" class="svg-canvas" viewBox="0 0 600 350">
+                <!-- Triangle ABC -->
+                <!-- A(300, 50), B(100, 280), C(500, 280) -->
+                <polygon points="300,50 100,280 500,280" fill="rgba(33, 150, 243, 0.1)" stroke="#2196f3" stroke-width="3"/>
+                
+                <!-- Parallel line DE -->
+                <line id="line-de" x1="0" y1="0" x2="0" y2="0" stroke="#f44336" stroke-width="3" />
+
+                <!-- Vertices Labels -->
+                <text x="300" y="35" font-weight="bold" fill="#333" text-anchor="middle">A</text>
+                <text x="85" y="295" font-weight="bold" fill="#333" text-anchor="middle">B</text>
+                <text x="515" y="295" font-weight="bold" fill="#333" text-anchor="middle">C</text>
+                <text id="lbl-d" x="0" y="0" font-weight="bold" fill="#f44336">D</text>
+                <text id="lbl-e" x="0" y="0" font-weight="bold" fill="#f44336">E</text>
+
+                <!-- Segment Length Text Indicators -->
+                <text id="txt-ad" x="0" y="0" font-size="12" fill="#555" font-weight="bold">AD</text>
+                <text id="txt-db" x="0" y="0" font-size="12" fill="#555" font-weight="bold">DB</text>
+                <text id="txt-ae" x="0" y="0" font-size="12" fill="#555" font-weight="bold">AE</text>
+                <text id="txt-ec" x="0" y="0" font-size="12" fill="#555" font-weight="bold">EC</text>
+            </svg>
+
+            <!-- Ratio Display Dashboard -->
+            <div class="ratio-box">
+                <h3 style="margin-top: 0; color: var(--text-main);">Checking the Proportions</h3>
+                <div style="display: flex; justify-content: center; align-items: center; flex-wrap: wrap;">
+                    <div class="fraction">
+                        <span id="val-ad" style="color: #f44336;">115.0</span>
+                        <span class="fdn" id="val-db" style="color: #2196f3;">115.0</span>
+                    </div>
+                    <span class="ratio-sign">=</span>
+                    <div class="fraction">
+                        <span id="val-ae" style="color: #f44336;">115.0</span>
+                        <span class="fdn" id="val-ec" style="color: #2196f3;">115.0</span>
+                    </div>
+                    <span class="ratio-sign">=</span>
+                    <div class="fraction">
+                        <span id="val-ratio" style="color: var(--text-main);">1.00</span>
+                        <span class="fdn">1</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="bpt-verdict" class="step-box" style="border-color: #4caf50; background: #e8f5e9; color: #1b5e20;">
+                <strong>Verdict:</strong> Because DE is parallel to BC, the segments are cut in identical proportions: <strong>AD / DB = AE / EC</strong>.
+            </div>
+        </div>
+    </div>
+
+    <!-- THEOREM 6.1 FORMAL PROOF -->
+    <div class="section-box">
+        <div class="proof-box">
+            <h3>🔑 Formal Proof of Theorem 6.1 (BPT)</h3>
+            <p><strong>Given:</strong> Triangle ABC where line DE is parallel to side BC, intersecting AB at D and AC at E.</p>
+            <p><strong>To prove:</strong> AD / DB = AE / EC</p>
+            
+            <div style="background: white; border: 2px dashed var(--border-main); border-radius: 10px; padding: 15px; margin: 15px auto; max-width: 450px; text-align: center;">
+                <svg viewBox="0 0 300 220" style="width:100%; height:auto;">
+                    <polygon points="150,20 30,200 270,200" fill="none" stroke="#333" stroke-width="2"/>
+                    <line x1="90" y1="110" x2="210" y2="110" stroke="#f44336" stroke-width="2"/>
+                    <!-- Constructions: BE and CD, plus perpendiculars -->
+                    <line x1="90" y1="110" x2="270" y2="200" stroke="#999" stroke-width="1" stroke-dasharray="3,3"/>
+                    <line x1="210" y1="110" x2="30" y2="200" stroke="#999" stroke-width="1" stroke-dasharray="3,3"/>
+                    
+                    <text x="150" y="10" font-weight="bold">A</text>
+                    <text x="20" y="215" font-weight="bold">B</text>
+                    <text x="280" y="215" font-weight="bold">C</text>
+                    <text x="75" y="105" font-weight="bold" fill="#f44336">D</text>
+                    <text x="220" y="105" font-weight="bold" fill="#f44336">E</text>
+                </svg>
+            </div>
+
+            <table class="proof-table">
+                <tr>
+                    <th>Statement</th>
+                    <th>Reason</th>
+                </tr>
+                <tr>
+                    <td>Join B to E and C to D. Draw DM perpendicular to AC and EN perpendicular to AB.</td>
+                    <td>Construction</td>
+                </tr>
+                <tr>
+                    <td>Area of triangle ADE = ½ &times; Base &times; Height = ½ &times; AD &times; EN</td>
+                    <td>Area formula of a triangle</td>
+                </tr>
+                <tr>
+                    <td>Area of triangle BDE = ½ &times; DB &times; EN</td>
+                    <td>Area formula (Height EN is shared for base DB)</td>
+                </tr>
+                <tr>
+                    <td>Therefore, Area(ADE) / Area(BDE) = (½ &times; AD &times; EN) / (½ &times; DB &times; EN) = <strong>AD / DB</strong></td>
+                    <td>Dividing the two areas (Equation 1)</td>
+                </tr>
+                <tr>
+                    <td>Similarly, Area(ADE) / Area(DEC) = (½ &times; AE &times; DM) / (½ &times; EC &times; DM) = <strong>AE / EC</strong></td>
+                    <td>Dividing areas using DM as height (Equation 2)</td>
+                </tr>
+                <tr>
+                    <td>Notice that triangle BDE and triangle DEC are on the same base DE and between the same parallels DE and BC.</td>
+                    <td>Given / Visual inspection</td>
+                </tr>
+                <tr>
+                    <td>Therefore, <strong>Area(BDE) = Area(DEC)</strong></td>
+                    <td>Triangles on same base and between same parallels equal in area</td>
+                </tr>
+                <tr>
+                    <td colspan="2" style="background: #fffde7; text-align: center;">
+                        <strong>Conclusion:</strong><br>
+                        Since LHS of Equation 1 and Equation 2 are equal, their RHS must also be equal!<br>
+                        <strong>AD / DB = AE / EC  ✅</strong>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: In triangle ABC, if DE is parallel to BC such that AD = 3 cm, DB = 4.5 cm, and AE = 4 cm, find EC.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Step 1: Apply BPT Formula</strong><br>
+                AD / DB = AE / EC<br><br>
+                <strong>Step 2: Plug in the known values</strong><br>
+                3 / 4.5 = 4 / EC<br><br>
+                <strong>Step 3: Cross-multiply and solve</strong><br>
+                3 &times; EC = 4 &times; 4.5<br>
+                3 &times; EC = 18<br>
+                EC = 18 / 3 = <strong>6 cm</strong>
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: What is the primary difference between BPT (Theorem 6.1) and its Converse (Theorem 6.2)?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                <strong>Direction of Logic:</strong><br>
+                - <strong>BPT (Theorem 6.1):</strong> Starts by <em>assuming lines are parallel</em>, and proves that the side ratios are equal.<br>
+                - <strong>Converse (Theorem 6.2):</strong> Starts by <em>assuming the side ratios are equal</em>, and proves that the cutting line must be parallel to the base!
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="topic6_1.html" class="nav-btn chapter-btn">⬅️ Prev Topic</a>
+        <a href="../chapters/chapter6.html" class="nav-btn">📑 Chapter Index</a>
+		<a href="../minigames/m6_2.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="topic6_3.html" class="nav-btn">Next Topic ➡️</a>
+    </div>
+
+    <script>
+        // --- LOGIC: BPT SLICER SIMULATOR ---
+        const slider = document.getElementById('bpt-slider');
+
+        function updateBPT() {
+            let t = parseFloat(slider.value); // ranges from 0.2 to 0.8
+
+            // Triangle vertices
+            let Ax = 300, Ay = 50;
+            let Bx = 100, By = 280;
+            let Cx = 500, Cy = 280;
+
+            // Point D lies on AB segment
+            let Dx = Ax + t * (Bx - Ax);
+            let Dy = Ay + t * (By - Ay);
+
+            // Point E lies on AC segment
+            let Ex = Ax + t * (Cx - Ax);
+            let Ey = Ay + t * (Cy - Ay);
+
+            // Update line DE
+            let lineDE = document.getElementById('line-de');
+            lineDE.setAttribute('x1', Dx);
+            lineDE.setAttribute('y1', Dy);
+            lineDE.setAttribute('x2', Ex);
+            lineDE.setAttribute('y2', Ey);
+
+            // Update Labels
+            let lblD = document.getElementById('lbl-d');
+            let lblE = document.getElementById('lbl-e');
+            lblD.setAttribute('x', Dx - 15);
+            lblD.setAttribute('y', Dy + 5);
+            lblE.setAttribute('x', Ex + 10);
+            lblE.setAttribute('y', Ey + 5);
+
+            // Calculate lengths
+            // AB length = sqrt((100-300)^2 + (280-50)^2) = sqrt(40000 + 52900) = sqrt(92900) = 304.79
+            // AD length = t * AB length
+            // DB length = (1 - t) * AB length
+            let lenAD = Math.sqrt(Math.pow(Dx - Ax, 2) + Math.pow(Dy - Ay, 2));
+            let lenDB = Math.sqrt(Math.pow(Bx - Dx, 2) + Math.pow(By - Dy, 2));
+            let lenAE = Math.sqrt(Math.pow(Ex - Ax, 2) + Math.pow(Ey - Ay, 2));
+            let lenEC = Math.sqrt(Math.pow(Cx - Ex, 2) + Math.pow(Cy - Ey, 2));
+
+            // Position Length Text
+            let txtAD = document.getElementById('txt-ad');
+            let txtDB = document.getElementById('txt-db');
+            let txtAE = document.getElementById('txt-ae');
+            let txtEC = document.getElementById('txt-ec');
+
+            txtAD.setAttribute('x', (Ax + Dx)/2 - 35);
+            txtAD.setAttribute('y', (Ay + Dy)/2);
+            txtAD.textContent = `AD=${lenAD.toFixed(1)}`;
+
+            txtDB.setAttribute('x', (Dx + Bx)/2 - 40);
+            txtDB.setAttribute('y', (Dy + By)/2 + 15);
+            txtDB.textContent = `DB=${lenDB.toFixed(1)}`;
+
+            txtAE.setAttribute('x', (Ax + Ex)/2 + 10);
+            txtAE.setAttribute('y', (Ay + Ey)/2);
+            txtAE.textContent = `AE=${lenAE.toFixed(1)}`;
+
+            txtEC.setAttribute('x', (Ex + Cx)/2 + 10);
+            txtEC.setAttribute('y', (Ey + Cy)/2 + 15);
+            txtEC.textContent = `EC=${lenEC.toFixed(1)}`;
+
+            // Update Dashboard Ratios
+            let ratio1 = lenAD / lenDB;
+            let ratio2 = lenAE / lenEC;
+
+            document.getElementById('val-ad').textContent = lenAD.toFixed(1);
+            document.getElementById('val-db').textContent = lenDB.toFixed(1);
+            document.getElementById('val-ae').textContent = lenAE.toFixed(1);
+            document.getElementById('val-ec').textContent = lenEC.toFixed(1);
+            document.getElementById('val-ratio').textContent = ratio1.toFixed(2);
+        }
+
+        slider.addEventListener('input', updateBPT);
+
+        // Q&A Toggle Logic
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer Step-by-Step';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        // Init on load
+        window.onload = function() {
+            updateBPT();
+        };
+    </script>
+</body>
+</html>

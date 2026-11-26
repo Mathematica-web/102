@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Discriminant Defense - Minigame 4.3</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .formula-strip {
+            background: #141923;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .disc-formula {
+            font-family: monospace;
+            font-size: 0.98em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .defense-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 315px;
+            background: #0b1018;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.92em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .defense-controls {
+            background: #141923;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+        }
+        .beam-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .beam-btn {
+            flex: 1;
+            min-width: 145px;
+            padding: 12px 8px;
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1em;
+            font-weight: 900;
+            cursor: pointer;
+            line-height: 1.25;
+            transition: transform 0.08s;
+        }
+        .beam-btn:active { transform: translateY(3px); }
+        .beam-btn span {
+            display: block;
+            font-size: 0.72em;
+            font-weight: 600;
+            opacity: 0.92;
+        }
+        .beam-pos { background: #2e7d32; box-shadow: 0 4px 0 #1b5e20; }
+        .beam-zero { background: #ef6c00; box-shadow: 0 4px 0 #bf360c; }
+        .beam-neg { background: #c62828; box-shadow: 0 4px 0 #8e0000; }
+
+        .boss-panel {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .boss-dial-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #1c2433;
+            border: 2px solid #ffd54f;
+            border-radius: 12px;
+            padding: 10px 14px;
+            color: #fff;
+        }
+        .k-readout {
+            font-family: monospace;
+            font-size: 1.35em;
+            font-weight: 900;
+            color: #ffd54f;
+            min-width: 78px;
+        }
+        .step-btn {
+            width: 38px;
+            height: 38px;
+            border: none;
+            border-radius: 8px;
+            background: var(--btn-main);
+            color: #fff;
+            font-size: 1.3em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--btn-hover);
+            flex-shrink: 0;
+        }
+        .step-btn:active { transform: translateY(3px); box-shadow: none; }
+        .boss-dial-row input[type="range"] {
+            flex: 1;
+            margin: 0;
+            cursor: pointer;
+            accent-color: #ffd54f;
+        }
+        .boss-fire-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            background: #ef6c00;
+            box-shadow: 0 4px 0 #bf360c;
+            color: #fff;
+            font-size: 1.15em;
+            font-weight: 900;
+            cursor: pointer;
+            letter-spacing: 0.5px;
+        }
+        .boss-fire-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #bf360c; }
+        @media (max-width: 600px) {
+            .beam-btn { min-width: 95px; font-size: 0.84em; padding: 10px 5px; }
+            .beam-btn span { font-size: 0.66em; }
+            .k-readout { font-size: 1.1em; min-width: 64px; }
+        }
+    </style>
+</head>
+<body class="theme-ch4">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter4.html" class="nav-btn">⬅️ Chapter 4</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">🛡️ Discriminant Defense</h1>
+    <p class="subtitle" style="text-align: center;">Compute <strong>D = b² − 4ac</strong> to classify incoming quadratic pods — and lock <strong>k</strong> on Equal-Root Bosses!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 620px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">DISCRIMINANT DEFENSE</div>
+            <p style="font-size: 1.05em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Quadratic pods are descending on your base! Calculate <strong>D = b² − 4ac</strong> and fire the matching beam:<br><br>
+                • <strong>D &gt; 0 (Key 1):</strong> Two Distinct Real Roots<br>
+                • <strong>D = 0 (Key 2):</strong> Two Equal Real Roots<br>
+                • <strong>D &lt; 0 (Key 3):</strong> No Real Roots<br><br>
+                Every 4th wave, a <strong>Golden Boss Pod</strong> drops — solve for <strong>k</strong> so that <strong>D = 0</strong> (Equal Roots)!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ ACTIVATE SHIELDS</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">SHIELD DESTROYED</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Pods Neutralized: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REBOOT</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Wave: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- FORMULA STRIP -->
+        <div class="formula-strip">
+            <span class="mode-pill" id="mode-pill">SCANNER WAVE</span>
+            <span class="disc-formula" id="disc-formula">D = b² − 4ac</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="defense-arena">
+            <canvas id="game-canvas" width="800" height="350"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="defense-controls">
+            <!-- Standard Classification Beams -->
+            <div class="beam-row" id="beam-controls">
+                <button class="beam-btn beam-pos" onclick="fireBeam('pos')">
+                    🟢 D &gt; 0
+                    <span>2 Distinct Real Roots (Key 1)</span>
+                </button>
+                <button class="beam-btn beam-zero" onclick="fireBeam('zero')">
+                    🟡 D = 0
+                    <span>2 Equal Real Roots (Key 2)</span>
+                </button>
+                <button class="beam-btn beam-neg" onclick="fireBeam('neg')">
+                    🔴 D &lt; 0
+                    <span>No Real Roots (Key 3)</span>
+                </button>
+            </div>
+
+            <!-- Boss Wave: Solve for k (D = 0) -->
+            <div class="boss-panel" id="boss-controls">
+                <div class="boss-dial-row">
+                    <span class="k-readout" id="k-readout">k = 0</span>
+                    <button class="step-btn" onclick="stepK(-1)">−</button>
+                    <input type="range" id="dial-k" min="-16" max="20" step="1" value="0" oninput="onKChange()">
+                    <button class="step-btn" onclick="stepK(1)">+</button>
+                </div>
+                <button class="boss-fire-btn" onclick="fireBossK()">⚡ LOCK k FOR EQUAL ROOTS (D = 0)</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const SHIELD_Y = 315;
+
+        let isPlaying = false;
+        let podTransition = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let pod = null;
+        let podY = 50;
+        let podSpeed = 24; // pixels per second
+        let lastTime = 0;
+        let animId = null;
+
+        let laser = null;
+        let echoParabola = null; // Shows visual parabola signature after impact!
+        let particles = [];
+        let toastTimer = null;
+
+        let stars = Array.from({ length: 42 }, () => ({
+            x: Math.random() * 800,
+            y: Math.random() * 310,
+            r: Math.random() * 1.6 + 0.5,
+            a: Math.random() * 0.5 + 0.2
+        }));
+
+        let highScore = parseInt(localStorage.getItem('math102_m4_3_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function fmtNum(n) {
+            return n < 0 ? `−${Math.abs(n)}` : `${n}`;
+        }
+
+        function fmtQuad(a, b, c) {
+            let s = a === 1 ? "x²" : `${a}x²`;
+            if (b !== 0) {
+                const sign = b > 0 ? " + " : " − ";
+                const mag = Math.abs(b) === 1 ? "" : Math.abs(b);
+                s += `${sign}${mag}x`;
+            }
+            if (c !== 0) {
+                const sign = c > 0 ? " + " : " − ";
+                s += `${sign}${Math.abs(c)}`;
+            }
+            return `${s} = 0`;
+        }
+
+        // Standard NCERT Class 10 Ex 4.3 Q1 classification pod
+        function generateScanPod() {
+            const kinds = ['pos', 'zero', 'neg'];
+            const target = kinds[Math.floor(Math.random() * kinds.length)];
+
+            if (target === 'zero') {
+                // Build exact perfect square (px + q)^2 = 0 -> a = p^2, b = ±2pq, c = q^2 (or multiplied by m)
+                const mult = [1, 2][Math.floor(Math.random() * 2)];
+                const p = [1, 2, 3][Math.floor(Math.random() * 3)];
+                const q = randInt(1, 4);
+                const sign = Math.random() < 0.5 ? 1 : -1;
+                const a = mult * p * p;
+                const b = sign * 2 * mult * p * q;
+                const c = mult * q * q;
+                return {
+                    isBoss: false,
+                    kind: 'zero',
+                    a, b, c, D: 0,
+                    eqText: fmtQuad(a, b, c),
+                    proof: `D = (${b})² − 4(${a})(${c}) = 0 → 2 Equal Real Roots`
+                };
+            }
+
+            for (let attempt = 0; attempt < 80; attempt++) {
+                const a = randInt(1, 4);
+                const b = (Math.random() < 0.5 ? 1 : -1) * randInt(1, 8);
+                const c = (Math.random() < 0.7 ? 1 : -1) * randInt(1, 7);
+                const D = b * b - 4 * a * c;
+
+                if (target === 'pos' && D > 0 && D <= 80) {
+                    return {
+                        isBoss: false,
+                        kind: 'pos',
+                        a, b, c, D,
+                        eqText: fmtQuad(a, b, c),
+                        proof: `D = (${b})² − 4(${a})(${c}) = ${D} > 0 → 2 Distinct Real Roots`
+                    };
+                }
+                if (target === 'neg' && D < 0 && D >= -60) {
+                    return {
+                        isBoss: false,
+                        kind: 'neg',
+                        a, b, c, D,
+                        eqText: fmtQuad(a, b, c),
+                        proof: `D = (${b})² − 4(${a})(${c}) = ${fmtNum(D)} < 0 → No Real Roots`
+                    };
+                }
+            }
+
+            return {
+                isBoss: false, kind: 'pos', a: 1, b: -5, c: 6, D: 1,
+                eqText: "x² − 5x + 6 = 0",
+                proof: "D = (−5)² − 4(1)(6) = 1 > 0 → 2 Distinct Real Roots"
+            };
+        }
+
+        // Classic NCERT Class 10 Ex 4.3 Q2 Boss: Find k for Equal Real Roots (D = 0)
+        function generateBossPod() {
+            const templates = [
+                // Type C: ax² + bx + k = 0 -> k = b² / (4a)
+                () => {
+                    const cases = [
+                        { a: 1, b: -6, k: 9 },
+                        { a: 1, b: 8, k: 16 },
+                        { a: 1, b: -4, k: 4 },
+                        { a: 1, b: 2, k: 1 },
+                        { a: 2, b: -8, k: 8 },
+                        { a: 2, b: 12, k: 18 },
+                        { a: 3, b: -6, k: 3 },
+                        { a: 3, b: 12, k: 12 },
+                        { a: 4, b: -8, k: 4 }
+                    ];
+                    const pick = cases[Math.floor(Math.random() * cases.length)];
+                    const bSign = pick.b > 0 ? " + " : " − ";
+                    const eqText = `${pick.a === 1 ? "" : pick.a}x²${bSign}${Math.abs(pick.b)}x + k = 0`;
+                    return {
+                        isBoss: true,
+                        eqText,
+                        validKs: [pick.k],
+                        minK: 0, maxK: 20,
+                        proof: `D = (${pick.b})² − 4(${pick.a})(k) = 0 → k = ${pick.k}`
+                    };
+                },
+                // Type B: ax² + kx + c = 0 -> k = ±√(4ac) (both + and − accepted!)
+                () => {
+                    const cases = [
+                        { a: 1, c: 9, k: 6 },
+                        { a: 1, c: 16, k: 8 },
+                        { a: 2, c: 8, k: 8 },
+                        { a: 2, c: 2, k: 4 },
+                        { a: 3, c: 3, k: 6 },
+                        { a: 4, c: 9, k: 12 },
+                        { a: 1, c: 4, k: 4 }
+                    ];
+                    const pick = cases[Math.floor(Math.random() * cases.length)];
+                    const eqText = `${pick.a === 1 ? "" : pick.a}x² + kx + ${pick.c} = 0`;
+                    return {
+                        isBoss: true,
+                        eqText,
+                        validKs: [pick.k, -pick.k],
+                        minK: -14, maxK: 14,
+                        proof: `D = k² − 4(${pick.a})(${pick.c}) = 0 → k = +${pick.k} or −${pick.k}`
+                    };
+                },
+                // Type A: kx² + bx + c = 0 -> k = b² / (4c)
+                () => {
+                    const cases = [
+                        { b: -6, c: 3, k: 3 },
+                        { b: 8, c: 4, k: 4 },
+                        { b: -12, c: 4, k: 9 },
+                        { b: 4, c: 2, k: 2 },
+                        { b: -10, c: 5, k: 5 },
+                        { b: 6, c: 1, k: 9 }
+                    ];
+                    const pick = cases[Math.floor(Math.random() * cases.length)];
+                    const bSign = pick.b > 0 ? " + " : " − ";
+                    const eqText = `kx²${bSign}${Math.abs(pick.b)}x + ${pick.c} = 0`;
+                    return {
+                        isBoss: true,
+                        eqText,
+                        validKs: [pick.k],
+                        minK: 0, maxK: 14,
+                        proof: `D = (${pick.b})² − 4(k)(${pick.c}) = 0 → k = ${pick.k}`
+                    };
+                }
+            ];
+
+            return templates[Math.floor(Math.random() * templates.length)]();
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            particles = [];
+            laser = null;
+            echoParabola = null;
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            podTransition = false;
+            const isBossWave = wave % 4 === 0;
+            pod = isBossWave ? generateBossPod() : generateScanPod();
+            podY = 48;
+            podSpeed = isBossWave
+                ? Math.min(24, 12 + wave * 0.6)
+                : Math.min(48, 19 + wave * 1.6);
+
+            if (pod.isBoss) {
+                document.getElementById('mode-pill').textContent = "★ BOSS WAVE: SOLVE FOR k ★";
+                document.getElementById('disc-formula').textContent = "Equal Real Roots → Set D = b² − 4ac = 0";
+                document.getElementById('beam-controls').style.display = 'none';
+                document.getElementById('boss-controls').style.display = 'flex';
+
+                const dial = document.getElementById('dial-k');
+                dial.min = pod.minK;
+                dial.max = pod.maxK;
+                dial.value = 0;
+                onKChange();
+            } else {
+                document.getElementById('mode-pill').textContent = "SCANNER WAVE";
+                document.getElementById('disc-formula').textContent = "D = b² − 4ac";
+                document.getElementById('beam-controls').style.display = 'flex';
+                document.getElementById('boss-controls').style.display = 'none';
+            }
+
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function stepK(delta) {
+            if (!isPlaying || podTransition || !pod || !pod.isBoss) return;
+            const dial = document.getElementById('dial-k');
+            const next = Math.max(Number(dial.min), Math.min(Number(dial.max), Number(dial.value) + delta));
+            dial.value = next;
+            onKChange();
+        }
+
+        function onKChange() {
+            const k = parseInt(document.getElementById('dial-k').value, 10);
+            document.getElementById('k-readout').textContent = `k = ${fmtNum(k)}`;
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6.5 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function loseLife(msg) {
+            lives--;
+            combo = 1;
+            updateHUD();
+            triggerShake();
+            showToast(msg, "#f44336");
+
+            if (lives <= 0) {
+                isPlaying = false;
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('math102_m4_3_highscore', highScore);
+                    document.getElementById('high-score-disp').textContent = highScore;
+                }
+                document.getElementById('final-score').textContent = score;
+                document.getElementById('final-clears').textContent = clears;
+                document.getElementById('game-over-screen').style.display = 'flex';
+            }
+        }
+
+        function fireBeam(choice) {
+            if (!isPlaying || podTransition || !pod || pod.isBoss) return;
+
+            const turretX = choice === 'pos' ? 160 : (choice === 'zero' ? 400 : 640);
+            const beamCol = choice === 'pos' ? "#4caf50" : (choice === 'zero' ? "#ff9800" : "#ef5350");
+            laser = { x1: turretX, y1: canvas.height, x2: 400, y2: podY, color: beamCol, life: 1.0 };
+
+            if (choice === pod.kind) {
+                podTransition = true;
+                const altitudeBonus = Math.round(((SHIELD_Y - podY) / SHIELD_Y) * 80);
+                const pts = (100 + Math.max(0, altitudeBonus)) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(400, podY, beamCol, 30);
+                spawnParticles(400, podY, "#ffd54f", 14);
+                echoParabola = { kind: pod.kind, x: 400, y: Math.min(200, Math.max(125, podY)), life: 1.15 };
+                showToast(`✓ ${pod.proof} (+${pts})`, beamCol);
+
+                setTimeout(() => {
+                    if (isPlaying) loadWave();
+                }, 1150);
+            } else {
+                spawnParticles(400, podY + 35, "#ef5350", 14);
+                loseLife(`✗ Wrong beam! ${pod.proof}`);
+                if (isPlaying) {
+                    podTransition = true;
+                    echoParabola = { kind: pod.kind, x: 400, y: 175, life: 1.3 };
+                    setTimeout(() => { if (isPlaying) loadWave(); }, 1350);
+                }
+            }
+        }
+
+        function fireBossK() {
+            if (!isPlaying || podTransition || !pod || !pod.isBoss) return;
+            const k = parseInt(document.getElementById('dial-k').value, 10);
+            laser = { x1: 400, y1: canvas.height, x2: 400, y2: podY, color: "#ffd54f", life: 1.0 };
+
+            if (pod.validKs.includes(k)) {
+                podTransition = true;
+                const pts = 250 * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(400, podY, "#ffd54f", 36);
+                spawnParticles(400, podY, "#4caf50", 22);
+                echoParabola = { kind: 'zero', x: 400, y: 170, life: 1.25 };
+                showToast(`★ BOSS DEFEATED! ${pod.proof} (+${pts})`, "#4caf50");
+
+                setTimeout(() => {
+                    if (isPlaying) loadWave();
+                }, 1300);
+            } else {
+                spawnParticles(400, podY + 35, "#ef5350", 16);
+                loseLife(`✗ k = ${fmtNum(k)} doesn't make D = 0! Recheck b² − 4ac = 0.`);
+            }
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (laser) {
+                laser.life -= dt * 4.5;
+                if (laser.life <= 0) laser = null;
+            }
+
+            if (echoParabola) {
+                echoParabola.life -= dt;
+                if (echoParabola.life <= 0) echoParabola = null;
+            }
+
+            if (isPlaying && !podTransition && pod) {
+                podY += podSpeed * dt;
+                if (podY + 42 >= SHIELD_Y) {
+                    spawnParticles(400, SHIELD_Y, "#f44336", 28);
+                    loseLife(`💥 Shield Breach! ${pod.proof}`);
+                    if (isPlaying) {
+                        podTransition = true;
+                        setTimeout(() => { if (isPlaying) loadWave(); }, 1300);
+                    }
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0 || laser || echoParabola) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function drawMiniParabola(kind, cx, cy, alpha) {
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, alpha);
+
+            // Mini X-Axis
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(cx - 80, cy);
+            ctx.lineTo(cx + 80, cy);
+            ctx.stroke();
+
+            // Parabola curve matching D > 0 (2 cuts), D = 0 (1 touch), or D < 0 (floating)
+            const shiftY = kind === 'pos' ? 28 : (kind === 'zero' ? 0 : -26);
+            const col = kind === 'pos' ? "#66bb6a" : (kind === 'zero' ? "#ffd54f" : "#ef5350");
+
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 4;
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = col;
+            ctx.beginPath();
+            for (let dx = -56; dx <= 56; dx += 4) {
+                const dy = -(dx * dx) / 42 + shiftY;
+                if (dx === -56) ctx.moveTo(cx + dx, cy + dy);
+                else ctx.lineTo(cx + dx, cy + dy);
+            }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Highlight X-axis root dots
+            if (kind === 'pos') {
+                const r = Math.sqrt(28 * 42);
+                [-r, r].forEach(rx => {
+                    ctx.fillStyle = "#fff";
+                    ctx.beginPath(); ctx.arc(cx + rx, cy, 5, 0, Math.PI * 2); ctx.fill();
+                });
+            } else if (kind === 'zero') {
+                ctx.fillStyle = "#fff";
+                ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2); ctx.fill();
+            }
+
+            ctx.fillStyle = col;
+            ctx.font = "bold 13px monospace";
+            ctx.textAlign = "center";
+            const lbl = kind === 'pos' ? "2 DISTINCT REAL ROOTS" : (kind === 'zero' ? "2 EQUAL REAL ROOTS" : "NO REAL ROOTS");
+            ctx.fillText(lbl, cx, cy + 46);
+            ctx.restore();
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Starfield
+            stars.forEach(s => {
+                ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Planetary Shield Line
+            ctx.strokeStyle = "#42a5f5";
+            ctx.lineWidth = 4;
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = "#42a5f5";
+            ctx.beginPath();
+            ctx.moveTo(0, SHIELD_Y);
+            ctx.lineTo(canvas.width, SHIELD_Y);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            // Three Turrets at bottom
+            [
+                { x: 160, lbl: "D>0", col: "#4caf50" },
+                { x: 400, lbl: "D=0", col: "#ff9800" },
+                { x: 640, lbl: "D<0", col: "#ef5350" }
+            ].forEach(t => {
+                ctx.fillStyle = "#1c2433";
+                ctx.strokeStyle = t.col;
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(t.x, canvas.height, 26, Math.PI, 0);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = "#fff";
+                ctx.font = "bold 11px monospace";
+                ctx.textAlign = "center";
+                ctx.fillText(t.lbl, t.x, canvas.height - 6);
+            });
+
+            // Laser Beam
+            if (laser) {
+                ctx.strokeStyle = laser.color;
+                ctx.globalAlpha = laser.life;
+                ctx.lineWidth = 8 * laser.life;
+                ctx.shadowBlur = 16;
+                ctx.shadowColor = laser.color;
+                ctx.beginPath();
+                ctx.moveTo(laser.x1, laser.y1);
+                ctx.lineTo(laser.x2, laser.y2);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.globalAlpha = 1;
+            }
+
+            // Descending Quadratic Pod
+            if (pod && !podTransition) {
+                const pw = pod.isBoss ? 360 : 310;
+                const ph = pod.isBoss ? 92 : 78;
+                const px = 400 - pw / 2;
+                const py = podY - ph / 2;
+                const danger = Math.max(0, (podY - 48) / (SHIELD_Y - 90));
+
+                ctx.fillStyle = pod.isBoss ? "#2b1f0e" : "#16202e";
+                ctx.strokeStyle = pod.isBoss ? "#ffd54f" : (danger > 0.72 ? "#ef5350" : "#64b5f6");
+                ctx.lineWidth = pod.isBoss ? 3.5 : 2.5;
+                ctx.shadowBlur = 18;
+                ctx.shadowColor = pod.isBoss ? "#ffb300" : (danger > 0.72 ? "#f44336" : "#2196f3");
+                ctx.beginPath();
+                ctx.roundRect(px, py, pw, ph, 16);
+                ctx.fill();
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                if (pod.isBoss) {
+                    ctx.fillStyle = "#ffd54f";
+                    ctx.font = "bold 12px monospace";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "alphabetic";
+                    ctx.fillText("★ EQUAL-ROOT BOSS: FIND k SO D = 0 ★", 400, py + 22);
+                }
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = `900 ${pod.isBoss ? 26 : 25}px monospace`;
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(pod.eqText, 400, pod.isBoss ? podY + 10 : podY);
+            }
+
+            // Post-impact mini parabola signature!
+            if (echoParabola) {
+                drawMiniParabola(echoParabola.kind, echoParabola.x, echoParabola.y, echoParabola.life);
+            }
+
+            // Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || podTransition || !pod) return;
+            if (!pod.isBoss) {
+                if (e.key === '1') fireBeam('pos');
+                else if (e.key === '2') fireBeam('zero');
+                else if (e.key === '3') fireBeam('neg');
+            } else {
+                if (e.key === 'ArrowLeft') { e.preventDefault(); stepK(-1); }
+                else if (e.key === 'ArrowRight') { e.preventDefault(); stepK(1); }
+                else if (e.key === 'Enter') { e.preventDefault(); fireBossK(); }
+            }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

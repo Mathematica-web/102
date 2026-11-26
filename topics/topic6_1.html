@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Similar Figures - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; width: auto; min-width: 150px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        .comparison-table th, .comparison-table td { padding: 15px; border: 2px solid var(--border-main); text-align: center; font-size: 1.05em; line-height: 1.4; }
+        .comparison-table th { background: var(--btn-main); color: white; }
+
+        .slider-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .slider-group { background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--border-main); flex: 1; min-width: 120px; text-align: center; }
+        .slider-group label { display: block; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        .svg-canvas { width: 100%; max-width: 800px; height: auto; background: #fff; border-radius: 10px; border: 2px solid #ddd; margin: 0 auto 20px auto; display: block; }
+        
+        .shape-fixed { fill: rgba(33, 150, 243, 0.15); stroke: #2196f3; stroke-width: 2; stroke-dasharray: 4,4; }
+        .shape-dynamic { fill: rgba(76, 175, 80, 0.3); stroke: #4caf50; stroke-width: 3; transition: all 0.1s ease-out; }
+        
+        .fraction { display: inline-block; vertical-align: middle; margin: 0 5px; text-align: center; font-size: 1.2em; font-weight: bold; }
+        .fraction span { display: block; padding: 2px; }
+        .fraction span.fdn { border-top: 2px solid var(--text-main); }
+        .ratio-sign { font-size: 1.5em; font-weight: bold; color: var(--btn-main); margin: 0 5px; }
+        
+        .ratio-box { background: var(--bg-light); padding: 20px; border-radius: 10px; text-align: center; margin-bottom: 20px; border: 2px dashed var(--btn-main); }
+        
+        .grid-line { stroke: #e0e0e0; stroke-width: 1; }
+        .axis-line { stroke: #333; stroke-width: 2; }
+    </style>
+</head>
+<body class="theme-ch6">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>🔍 Similar Figures</h1>
+    <p class="subtitle">Same shape, different sizes!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>Congruent vs. Similar</h2>
+        <p>In previous classes, you learned about <strong>Congruent</strong> figures—shapes that are identical copies of each other (same shape AND same size). Now, we zoom out to look at <strong>Similar</strong> figures. Two figures are similar if they have the <strong>same shape</strong>, but not necessarily the same size. Think of it like zooming in or out on a photograph!</p>
+        
+        <table class="comparison-table">
+            <tr>
+                <th>Property</th>
+                <th>Congruent Figures (≅)</th>
+                <th>Similar Figures (~)</th>
+            </tr>
+            <tr>
+                <td><strong>Shape</strong></td>
+                <td>Exactly the same</td>
+                <td>Exactly the same</td>
+            </tr>
+            <tr>
+                <td><strong>Size</strong></td>
+                <td>Exactly the same</td>
+                <td><strong>Can be different</strong> (scaled up or down)</td>
+            </tr>
+            <tr>
+                <td><strong>Relationship</strong></td>
+                <td>All congruent figures are similar.</td>
+                <td>Not all similar figures are congruent!</td>
+            </tr>
+        </table>
+
+        <div class="step-box" style="border-color: #2196f3; background: #e3f2fd; color: #0d47a1;">
+            <strong>Similarity Rules for Polygons:</strong><br>
+            Two polygons of the same number of sides are similar if and only if:<br>
+            1. All their <strong>corresponding angles are equal</strong>, AND<br>
+            2. All their <strong>corresponding sides are in the same ratio</strong> (or proportion).
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 1: THE SCALER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🔬 1. The Similarity Scaler</h2>
+        <p style="text-align: center; color: #666;">Adjust the scale factor below to zoom the green triangle in and out. Notice how the side lengths change, but the internal angles and the side ratios remain perfectly equal!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>Scale Factor (k) = <span id="lbl-scale">1.5</span>x</label>
+                    <input type="range" id="sim1-scale" min="0.5" max="2.0" value="1.5" step="0.1" oninput="updateScaler()">
+                </div>
+            </div>
+
+            <!-- Enlarged Canvas to support up to 2.0x scale without clipping -->
+            <svg id="scale-svg" class="svg-canvas" viewBox="0 0 800 350">
+                <!-- Grid Lines -->
+                <line x1="50" y1="0" x2="50" y2="350" class="grid-line" />
+                <line x1="150" y1="0" x2="150" y2="350" class="grid-line" />
+                <line x1="250" y1="0" x2="250" y2="350" class="grid-line" />
+                <line x1="350" y1="0" x2="350" y2="350" class="grid-line" />
+                <line x1="450" y1="0" x2="450" y2="350" class="grid-line" />
+                <line x1="550" y1="0" x2="550" y2="350" class="grid-line" />
+                <line x1="650" y1="0" x2="650" y2="350" class="grid-line" />
+                <line x1="750" y1="0" x2="750" y2="350" class="grid-line" />
+
+                <line x1="0" y1="50" x2="800" y2="50" class="grid-line" />
+                <line x1="0" y1="100" x2="800" y2="100" class="grid-line" />
+                <line x1="0" y1="150" x2="800" y2="150" class="grid-line" />
+                <line x1="0" y1="200" x2="800" y2="200" class="grid-line" />
+                <line x1="0" y1="250" x2="800" y2="250" class="grid-line" />
+                <line x1="0" y1="300" x2="800" y2="300" class="axis-line" />
+                
+                <!-- Base Fixed Triangle (A) -->
+                <polygon points="100,300 300,300 100,150" class="shape-fixed"/>
+                <text x="200" y="325" font-weight="bold" fill="#1565c0" text-anchor="middle">Base = 4</text>
+                <text x="90" y="225" font-weight="bold" fill="#1565c0" text-anchor="end">Height = 3</text>
+                <text x="210" y="210" font-weight="bold" fill="#1565c0">Hyp = 5</text>
+                <text x="110" y="290" font-weight="bold" fill="#1565c0">90°</text>
+
+                <!-- Dynamic Scaled Triangle (B) -->
+                <g id="dynamic-group" transform="translate(350, 300) scale(1.5) translate(-100, -300)">
+                    <polygon points="100,300 300,300 100,150" class="shape-dynamic"/>
+                    <!-- Inverse scale applied to the angle text to prevent it from stretching awkwardly -->
+                    <text x="110" y="290" font-weight="bold" fill="#2e7d32" font-size="12" transform="scale(0.666) translate(50, 145)">90°</text>
+                </g>
+                
+                <!-- Dynamic Labels placed outside group to prevent text stretching -->
+                <text id="lbl-dyn-base" x="500" y="325" font-weight="bold" fill="#2e7d32" text-anchor="middle">Base = 6</text>
+                <text id="lbl-dyn-height" x="340" y="225" font-weight="bold" fill="#2e7d32" text-anchor="end">Height = 4.5</text>
+                <text id="lbl-dyn-hyp" x="515" y="210" font-weight="bold" fill="#2e7d32">Hyp = 7.5</text>
+            </svg>
+
+            <!-- Ratios Dashboard -->
+            <div class="ratio-box">
+                <h3 style="margin-top: 0; color: var(--text-main);">Ratio of Corresponding Sides</h3>
+                <div style="display: flex; justify-content: center; align-items: center; flex-wrap: wrap;">
+                    <div class="fraction">
+                        <span id="val-b-base" style="color: #4caf50;">6</span>
+                        <span class="fdn" style="color: #2196f3;">4</span>
+                    </div>
+                    <span class="ratio-sign">=</span>
+                    <div class="fraction">
+                        <span id="val-b-height" style="color: #4caf50;">4.5</span>
+                        <span class="fdn" style="color: #2196f3;">3</span>
+                    </div>
+                    <span class="ratio-sign">=</span>
+                    <div class="fraction">
+                        <span id="val-b-hyp" style="color: #4caf50;">7.5</span>
+                        <span class="fdn" style="color: #2196f3;">5</span>
+                    </div>
+                    <span class="ratio-sign">=</span>
+                    <div class="fraction">
+                        <span id="val-ratio-final" style="color: var(--text-main);">1.5</span>
+                        <span class="fdn">1</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="scaler-verdict" class="step-box" style="border-color: #4caf50; background: #e8f5e9; color: #1b5e20;">
+                <strong>Verdict:</strong> Because the angles are identical and the ratio of corresponding sides is consistently <strong>1.5</strong>, the triangles are <strong>Similar (~)</strong>.
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: UNIVERSAL TRUTHS -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🌍 2. The "Always Similar" Explorer</h2>
+        <p style="text-align: center; color: #666;">Some shapes are <em>always</em> similar to each other, no matter what sizes you draw. Others can be distorted. Select a shape type to investigate if they guarantee similarity.</p>
+
+        <div class="interactive-container">
+            <div style="margin-bottom: 20px; text-align: center;">
+                <label class="math-text">Select Shape Family:</label>
+                <select id="shape-select" class="input-box" onchange="updateShapeExplorer()">
+                    <option value="circles" selected>Any Two Circles</option>
+                    <option value="squares">Any Two Squares</option>
+                    <option value="rectangles">Any Two Rectangles</option>
+                    <option value="equilaterals">Any Two Equilateral Triangles</option>
+                    <option value="rhombuses">Any Two Rhombuses</option>
+                </select>
+            </div>
+
+            <svg id="explorer-svg" class="svg-canvas" viewBox="0 0 600 250">
+                <!-- Group A: Always Similar (Circles, Squares, Equilaterals) -->
+                <!-- Circles -->
+                <g id="grp-circles">
+                    <circle cx="150" cy="125" r="50" fill="none" stroke="#2196f3" stroke-width="4" />
+                    <circle cx="400" cy="125" r="90" fill="none" stroke="#4caf50" stroke-width="4" />
+                </g>
+                <!-- Squares -->
+                <g id="grp-squares" style="display:none;">
+                    <rect x="100" y="75" width="100" height="100" fill="none" stroke="#2196f3" stroke-width="4" />
+                    <rect x="300" y="25" width="200" height="200" fill="none" stroke="#4caf50" stroke-width="4" />
+                </g>
+                <!-- Equilaterals -->
+                <g id="grp-equilaterals" style="display:none;">
+                    <polygon points="150,50 210,154 90,154" fill="none" stroke="#2196f3" stroke-width="4" />
+                    <polygon points="400,20 538,258 262,258" fill="none" stroke="#4caf50" stroke-width="4" />
+                </g>
+
+                <!-- Group B: Not Always Similar (Rectangles, Rhombuses) -->
+                <!-- Rectangles (Different Proportions) -->
+                <g id="grp-rectangles" style="display:none;">
+                    <rect x="50" y="100" width="200" height="50" fill="none" stroke="#2196f3" stroke-width="4" />
+                    <rect x="350" y="50" width="100" height="150" fill="none" stroke="#f44336" stroke-width="4" />
+                </g>
+                <!-- Rhombuses (Different Angles) -->
+                <g id="grp-rhombuses" style="display:none;">
+                    <polygon points="150,50 220,125 150,200 80,125" fill="none" stroke="#2196f3" stroke-width="4" />
+                    <polygon points="400,100 500,125 400,150 300,125" fill="none" stroke="#f44336" stroke-width="4" />
+                </g>
+            </svg>
+
+            <div id="explorer-verdict" class="step-box" style="text-align: center; font-size: 1.1em;">
+                <!-- Filled by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 3: ARE THEY SIMILAR? -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🤔 3. Are They Similar?</h2>
+        <p style="text-align: center; color: #666;">Test your understanding! Adjust the side lengths of the second rectangle. Can you make it similar to the first one?</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>Rectangle 2 Width: <span id="lbl-r2-w">8</span></label>
+                    <input type="range" id="sim3-w" min="4" max="16" value="8" step="1" oninput="updateSim3()">
+                </div>
+                <div class="slider-group">
+                    <label>Rectangle 2 Height: <span id="lbl-r2-h">6</span></label>
+                    <input type="range" id="sim3-h" min="3" max="12" value="6" step="1" oninput="updateSim3()">
+                </div>
+            </div>
+
+            <svg id="sim3-svg" class="svg-canvas" viewBox="0 0 600 250">
+                <!-- Fixed Rectangle 1 -->
+                <rect x="50" y="75" width="100" height="50" fill="rgba(33, 150, 243, 0.15)" stroke="#2196f3" stroke-width="3" />
+                <text x="100" y="65" font-weight="bold" fill="#1565c0" text-anchor="middle">Width = 4</text>
+                <text x="40" y="105" font-weight="bold" fill="#1565c0" text-anchor="end">Height = 2</text>
+
+                <!-- Dynamic Rectangle 2 -->
+                <rect id="dyn-rect" x="250" y="75" width="200" height="150" fill="rgba(76, 175, 80, 0.3)" stroke="#4caf50" stroke-width="3" />
+                <text id="lbl-dyn-rect-w" x="350" y="65" font-weight="bold" fill="#2e7d32" text-anchor="middle">Width = 8</text>
+                <text id="lbl-dyn-rect-h" x="460" y="150" font-weight="bold" fill="#2e7d32" text-anchor="start">Height = 6</text>
+            </svg>
+
+            <!-- Ratios Dashboard -->
+            <div class="ratio-box">
+                <div style="display: flex; justify-content: center; align-items: center; flex-wrap: wrap;">
+                    <div class="fraction">
+                        <span id="sim3-w-val" style="color: #4caf50;">8</span>
+                        <span class="fdn" style="color: #2196f3;">4</span>
+                    </div>
+                    <span class="ratio-sign" id="sim3-sign">≠</span>
+                    <div class="fraction">
+                        <span id="sim3-h-val" style="color: #4caf50;">6</span>
+                        <span class="fdn" style="color: #2196f3;">2</span>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sim3-verdict" class="step-box" style="text-align: center; font-size: 1.1em;">
+                <!-- Filled by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: Fill in the blank: All congruent figures are similar, but the converse is ______ true.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer</button>
+            <div class="qa-answer" id="ans1">
+                ...the converse is <strong>NOT NECESSARILY</strong> true.<br><br>
+                Similar figures can be different sizes, which means they are not always congruent!
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: Give two examples of geometric figures that are ALWAYS similar.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                1. Any two <strong>Circles</strong> (They have no angles to differ, and only rely on radius scale).<br>
+                2. Any two <strong>Squares</strong> (Angles are always 90°, and all four sides scale equally).<br>
+                <em>(Also: Any two Equilateral Triangles)</em>
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q3: Why are two rectangles NOT always similar?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans3')">Show Answer</button>
+            <div class="qa-answer" id="ans3">
+                While their corresponding angles are always equal (all 90°), their <strong>corresponding sides might not be proportional</strong>. For example, a long, thin rectangle (10x2) is not similar to a perfectly square-ish rectangle (4x5).
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="../chapters/chapter6.html" class="nav-btn chapter-btn">📑 Chapter Index</a>
+        <a href="../minigames/m6_1.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="topic6_2.html" class="nav-btn">Next Topic ➡️</a>
+    </div>
+
+    <script>
+        // --- LOGIC 1: SIMILARITY SCALER ---
+        function updateScaler() {
+            let k = parseFloat(document.getElementById('sim1-scale').value);
+            
+            document.getElementById('lbl-scale').textContent = k.toFixed(1);
+            
+            // Dynamic Group Transform
+            let dynGroup = document.getElementById('dynamic-group');
+            dynGroup.setAttribute("transform", `translate(350, 300) scale(${k}) translate(-100, -300)`);
+
+            // Calculate new side lengths
+            let dynBase = 4 * k;
+            let dynHeight = 3 * k;
+            let dynHyp = 5 * k;
+
+            // Positioning Text Labels dynamically to avoid scaling distortion
+            let lblBase = document.getElementById('lbl-dyn-base');
+            let lblHeight = document.getElementById('lbl-dyn-height');
+            let lblHyp = document.getElementById('lbl-dyn-hyp');
+
+            lblBase.textContent = `Base = ${dynBase.toFixed(1).replace('.0','')}`;
+            lblHeight.textContent = `Height = ${dynHeight.toFixed(1).replace('.0','')}`;
+            lblHyp.textContent = `Hyp = ${dynHyp.toFixed(1).replace('.0','')}`;
+
+            lblBase.setAttribute('x', 350 + (100 * k)); // Midpoint of dynamic base
+            lblHeight.setAttribute('x', 340); // Lock to left of the dynamic height line
+            lblHeight.setAttribute('y', 300 - (75 * k) + 5); // Midpoint of height
+            lblHyp.setAttribute('x', 350 + (110 * k));
+            lblHyp.setAttribute('y', 300 - (75 * k));
+
+            // Update Ratio Dashboard
+            document.getElementById('val-b-base').textContent = dynBase.toFixed(1).replace('.0','');
+            document.getElementById('val-b-height').textContent = dynHeight.toFixed(1).replace('.0','');
+            document.getElementById('val-b-hyp').textContent = dynHyp.toFixed(1).replace('.0','');
+            
+            document.getElementById('val-ratio-final').textContent = k.toFixed(1);
+
+            let verdictBox = document.getElementById('scaler-verdict');
+            if(Math.abs(k - 1.0) < 0.01) {
+                verdictBox.style.borderColor = "#2196f3";
+                verdictBox.style.background = "#e3f2fd";
+                verdictBox.style.color = "#0d47a1";
+                verdictBox.innerHTML = `<strong>Verdict:</strong> Scale factor is 1.0. The triangles are not only <strong>Similar (~)</strong>, but they are also exactly <strong>Congruent (≅)</strong>!`;
+            } else {
+                verdictBox.style.borderColor = "#4caf50";
+                verdictBox.style.background = "#e8f5e9";
+                verdictBox.style.color = "#1b5e20";
+                verdictBox.innerHTML = `<strong>Verdict:</strong> Because the angles are identical and the ratio of corresponding sides is consistently <strong>${k.toFixed(1)}</strong>, the triangles are <strong>Similar (~)</strong>.`;
+            }
+        }
+
+        // --- LOGIC 2: SHAPE EXPLORER ---
+        const shapeData = {
+            'circles': { 
+                group: 'grp-circles', 
+                verdict: '✅ <strong>Always Similar!</strong> All circles have the exact same shape (360° curvature). The only difference between any two circles is their radius, meaning their borders are always perfectly proportional.',
+                color: '#4caf50', bg: '#e8f5e9'
+            },
+            'squares': { 
+                group: 'grp-squares', 
+                verdict: '✅ <strong>Always Similar!</strong> A square guarantees two things: all 4 angles are exactly 90°, and all 4 sides are identical. Therefore, any two squares will always have equal corresponding angles and proportional sides.',
+                color: '#4caf50', bg: '#e8f5e9'
+            },
+            'equilaterals': { 
+                group: 'grp-equilaterals', 
+                verdict: '✅ <strong>Always Similar!</strong> In any equilateral triangle, all three internal angles are strictly 60°, and all three sides are equal. They scale up and down perfectly in proportion.',
+                color: '#4caf50', bg: '#e8f5e9'
+            },
+            'rectangles': { 
+                group: 'grp-rectangles', 
+                verdict: '❌ <strong>NOT Always Similar!</strong> While all rectangles have 90° angles (Condition 1 met), their sides are not necessarily proportional (Condition 2 fails). A short, fat rectangle is not similar to a tall, skinny one!',
+                color: '#f44336', bg: '#ffebee'
+            },
+            'rhombuses': { 
+                group: 'grp-rhombuses', 
+                verdict: '❌ <strong>NOT Always Similar!</strong> While all rhombuses have equal side lengths (Condition 2 met), their internal angles can be completely different (Condition 1 fails). One could be highly squished while the other is boxy.',
+                color: '#f44336', bg: '#ffebee'
+            }
+        };
+
+        function updateShapeExplorer() {
+            let sel = document.getElementById('shape-select').value;
+            let verdictBox = document.getElementById('explorer-verdict');
+
+            // Hide all groups
+            ['grp-circles', 'grp-squares', 'grp-equilaterals', 'grp-rectangles', 'grp-rhombuses'].forEach(id => {
+                document.getElementById(id).style.display = 'none';
+            });
+
+            // Show selected group
+            let data = shapeData[sel];
+            document.getElementById(data.group).style.display = 'inline';
+
+            // Update Verdict
+            verdictBox.innerHTML = data.verdict;
+            verdictBox.style.borderColor = data.color;
+            verdictBox.style.backgroundColor = data.bg;
+            verdictBox.style.color = data.color === '#4caf50' ? '#1b5e20' : '#b71c1c';
+        }
+
+        // --- LOGIC 3: ARE THEY SIMILAR? ---
+        function updateSim3() {
+            let w2 = parseInt(document.getElementById('sim3-w').value);
+            let h2 = parseInt(document.getElementById('sim3-h').value);
+
+            document.getElementById('lbl-r2-w').textContent = w2;
+            document.getElementById('lbl-r2-h').textContent = h2;
+
+            document.getElementById('sim3-w-val').textContent = w2;
+            document.getElementById('sim3-h-val').textContent = h2;
+
+            // Draw dynamic rectangle
+            let scaleFactor = 25; // Base is 4x2, so 4*25=100 width. 
+            let drawW = w2 * scaleFactor;
+            let drawH = h2 * scaleFactor;
+
+            let rect = document.getElementById('dyn-rect');
+            rect.setAttribute('width', drawW);
+            rect.setAttribute('height', drawH);
+
+            let lblW = document.getElementById('lbl-dyn-rect-w');
+            lblW.textContent = `Width = ${w2}`;
+            lblW.setAttribute('x', 250 + drawW / 2);
+
+            let lblH = document.getElementById('lbl-dyn-rect-h');
+            lblH.textContent = `Height = ${h2}`;
+            lblH.setAttribute('x', 260 + drawW);
+            lblH.setAttribute('y', 75 + drawH / 2);
+
+            let ratioW = w2 / 4;
+            let ratioH = h2 / 2;
+
+            let verdictBox = document.getElementById('sim3-verdict');
+            let sign = document.getElementById('sim3-sign');
+
+            if (ratioW === ratioH) {
+                sign.textContent = "=";
+                verdictBox.style.borderColor = "#4caf50";
+                verdictBox.style.background = "#e8f5e9";
+                verdictBox.style.color = "#1b5e20";
+                verdictBox.innerHTML = `<strong>Yes, they are similar!</strong> The ratios of corresponding sides are equal (${ratioW.toFixed(1)}). The second rectangle is just a scaled version of the first.`;
+            } else {
+                sign.textContent = "≠";
+                verdictBox.style.borderColor = "#f44336";
+                verdictBox.style.background = "#ffebee";
+                verdictBox.style.color = "#b71c1c";
+                verdictBox.innerHTML = `<strong>No, they are NOT similar.</strong> The ratios of corresponding sides are not equal (${ratioW.toFixed(1)} ≠ ${ratioH.toFixed(1)}). The shape is distorted!`;
+            }
+        }
+
+        // Q&A LOGIC
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        // Init on load
+        window.onload = () => {
+            updateScaler();
+            updateShapeExplorer();
+            updateSim3();
+        };
+    </script>
+</body>
+</html>

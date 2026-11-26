@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Balance Beam Mean - Minigame 13.1</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .stat-banner {
+            background: #141a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .rule-hint {
+            font-family: monospace;
+            font-size: 0.92em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .beam-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 335px;
+            background: #0a1018;
+            overflow: hidden;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.9em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .beam-controls {
+            background: #141a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .dial-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .dial-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #1b2536;
+            border: 2px solid #324256;
+            border-radius: 12px;
+            padding: 9px 14px;
+            color: #fff;
+        }
+        .mean-readout {
+            font-family: monospace;
+            font-size: 1.18em;
+            font-weight: 900;
+            color: #ffd54f;
+            min-width: 128px;
+        }
+        .step-btn {
+            width: 40px;
+            height: 38px;
+            border: none;
+            border-radius: 8px;
+            background: var(--btn-main);
+            color: #fff;
+            font-size: 1.25em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--btn-hover);
+            flex-shrink: 0;
+        }
+        .step-btn:active { transform: translateY(3px); box-shadow: none; }
+        .dial-bar input[type="range"] {
+            flex: 1;
+            margin: 0;
+            cursor: pointer;
+            accent-color: #ffd54f;
+        }
+        .lock-btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 13px;
+            background: var(--btn-main);
+            box-shadow: 0 5px 0 var(--btn-hover);
+            color: #fff;
+            font-size: 1.12em;
+            font-weight: 900;
+            cursor: pointer;
+            letter-spacing: 0.6px;
+        }
+        .lock-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--btn-hover); }
+
+        .opt-row {
+            display: none;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .opt-btn {
+            flex: 1;
+            min-width: 125px;
+            padding: 13px 8px;
+            border: 2px solid var(--border-main);
+            border-radius: 12px;
+            background: #1d2738;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.22em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0d131c;
+            line-height: 1.2;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .opt-btn:hover { background: var(--btn-main); }
+        .opt-btn:active { transform: translateY(3px); box-shadow: none; }
+        .opt-btn span {
+            display: block;
+            font-family: inherit;
+            font-size: 0.58em;
+            font-weight: 600;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .mean-readout { font-size: 0.96em; min-width: 102px; }
+            .opt-btn { min-width: 88px; font-size: 1em; padding: 10px 5px; }
+            .rule-hint { font-size: 0.8em; }
+        }
+    </style>
+</head>
+<body class="theme-ch13">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter13.html" class="nav-btn">⬅️ Chapter 13</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">⚖️ Balance Beam Mean</h1>
+    <p class="subtitle" style="text-align: center;">The <strong>Mean (x̄)</strong> is the exact balance point of your data! Level the seesaw, nail <strong>Class Marks</strong>, and shift from an <strong>Assumed Mean</strong>.</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 625px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">BALANCE BEAM MEAN</div>
+            <p style="font-size: 1.04em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Build rock-solid intuition for <strong>Mean of Grouped Data</strong> without heavy tables:<br><br>
+                • <strong>⚖️ FULCRUM BALANCE:</strong> Frequency stacks sit at class marks (5, 15, 25, 35, 45). Drag the pivot directly on the beam (or slider) until the seesaw balances at <strong>x̄</strong>!<br>
+                • <strong>🎯 CLASS MARK LOCK:</strong> Find the midpoint <strong>xᵢ = (Lower + Upper) / 2</strong> of a grouped class interval.<br>
+                • <strong>⚡ ASSUMED MEAN SHIFT:</strong> Compute <strong>x̄ = a + (Σfᵢdᵢ / N)</strong> to shift the balance point in one flash!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ START BALANCING</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">BEAM COLLAPSED</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Datasets Balanced: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REPLAY</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Wave: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="stat-banner">
+            <span class="mode-pill" id="mode-pill">⚖️ FULCRUM BALANCE</span>
+            <span class="rule-hint" id="rule-hint">Drag the pivot under the beam until left &amp; right torques balance!</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="beam-arena">
+            <canvas id="game-canvas" width="800" height="345"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="beam-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+
+            <!-- Mode 1: Fulcrum Slider -->
+            <div class="dial-panel" id="beam-controls">
+                <div class="dial-bar">
+                    <span class="mean-readout" id="mean-readout">Pivot x̄ = 25</span>
+                    <button class="step-btn" onclick="stepPivot(-1)">−</button>
+                    <input type="range" id="dial-pivot" min="5" max="45" step="1" value="25" oninput="onPivotChange()">
+                    <button class="step-btn" onclick="stepPivot(1)">+</button>
+                </div>
+                <button class="lock-btn" onclick="lockBalance()">⚖️ LOCK BALANCE POINT</button>
+            </div>
+
+            <!-- Modes 2 & 3: Choice Portals -->
+            <div class="opt-row" id="opt-controls"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const BEAM_LEFT = 110;
+        const BEAM_RIGHT = 690;
+        const BEAM_Y = 235;
+        const MARKS = [5, 15, 25, 35, 45]; // Class marks for 0-10, 10-20, 20-30, 30-40, 40-50
+
+        let isPlaying = false;
+        let roundActive = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let mission = null;
+        let pivotVal = 25;
+        let currentTilt = 0; // Smoothed physical seesaw angle
+        let isDraggingPivot = false;
+        let revealResult = false;
+        let roundTime = 15;
+        let maxRoundTime = 15;
+        let lastTime = 0;
+        let animId = null;
+        let particles = [];
+        let toastTimer = null;
+
+        let highScore = parseInt(localStorage.getItem('math102_m13_1_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function shuffleArr(arr) {
+            const c = [...arr];
+            for (let i = c.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [c[i], c[j]] = [c[j], c[i]];
+            }
+            return c;
+        }
+
+        function pickFrom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function valToX(v) {
+            // Map 5..45 cleanly onto BEAM_LEFT+40 .. BEAM_RIGHT-40
+            return (BEAM_LEFT + 40) + ((v - 5) / 40) * ((BEAM_RIGHT - BEAM_LEFT) - 80);
+        }
+
+        // Mode 1: Physical Balance Beam (curated clean integer means!)
+        const BEAM_BANK = [
+            { freqs: [2, 3, 4, 3, 2], mean: 25, hint: "Perfectly symmetric around 25!" },
+            { freqs: [4, 2, 2, 2, 0], mean: 17, hint: "Heavy left stacks pull x̄ down to 17!" },
+            { freqs: [0, 2, 2, 2, 4], mean: 33, hint: "Heavy right stacks pull x̄ up to 33!" },
+            { freqs: [5, 0, 5, 0, 0], mean: 15, hint: "Equal stacks at 5 and 25 balance right at 15!" },
+            { freqs: [0, 0, 5, 0, 5], mean: 35, hint: "Equal stacks at 25 and 45 balance right at 35!" },
+            { freqs: [1, 4, 3, 2, 0], mean: 21, hint: "Σfᵢxᵢ = 210, N = 10 → x̄ = 21!" },
+            { freqs: [0, 2, 3, 4, 1], mean: 29, hint: "Σfᵢxᵢ = 290, N = 10 → x̄ = 29!" },
+            { freqs: [2, 4, 2, 2, 0], mean: 19, hint: "Σfᵢxᵢ = 190, N = 10 → x̄ = 19!" },
+            { freqs: [0, 2, 2, 4, 2], mean: 31, hint: "Σfᵢxᵢ = 310, N = 10 → x̄ = 31!" },
+            { freqs: [3, 2, 0, 2, 3], mean: 25, hint: "Mirror-symmetric weights balance right at 25!" }
+        ];
+
+        function generateBeamMission() {
+            const pick = pickFrom(BEAM_BANK);
+            const N = pick.freqs.reduce((a, b) => a + b, 0);
+            const startPivot = pick.mean >= 25 ? 12 : 38;
+            return {
+                mode: 'beam',
+                freqs: pick.freqs,
+                mean: pick.mean,
+                N,
+                startPivot,
+                lesson: `Balanced at x̄ = ${pick.mean}! (${pick.hint})`
+            };
+        }
+
+        // Mode 2: Class Mark Sniper (x_i = (Lower + Upper) / 2)
+        function generateClassMarkMission() {
+            const intervals = [
+                [10, 20], [20, 30], [30, 40], [40, 50],
+                [15, 25], [25, 35], [45, 55],
+                [0, 10], [10, 30], [30, 50], [50, 70],
+                [100, 120], [120, 140], [140, 160],
+                [10, 25], [25, 40], [55, 70]
+            ];
+            const [lo, hi] = pickFrom(intervals);
+            const mid = (lo + hi) / 2;
+            const answer = `${mid}`;
+            const h = hi - lo;
+
+            const set = new Set([answer, `${h}`, `${lo + hi}`, `${mid + 5}`, `${Math.max(1, mid - 5)}`]);
+            const options = shuffleArr(Array.from(set).slice(0, 3));
+
+            return {
+                mode: 'classmark',
+                lo, hi, mid,
+                answer, options,
+                lesson: `Class Mark xᵢ = (${lo} + ${hi}) / 2 = ${lo + hi} / 2 = ${mid}!`
+            };
+        }
+
+        // Mode 3: Assumed Mean Shift (x̄ = a + Σfᵢdᵢ / N)
+        function generateAssumedMission() {
+            const a = pickFrom([15, 25, 35, 45, 50]);
+            const N = pickFrom([10, 20, 25, 50]);
+            const shift = pickFrom([-4, -3, -2, -1, 1, 2, 3, 4]);
+            const sumFd = N * shift;
+            const mean = a + shift;
+
+            const answer = `${mean}`;
+            const wrongSign = `${a - shift}`;
+            const offByOne = `${mean + (shift > 0 ? 2 : -2)}`;
+            const options = shuffleArr([answer, wrongSign, offByOne]);
+
+            const signStr = sumFd > 0 ? `+${sumFd}` : `−${Math.abs(sumFd)}`;
+            const shiftStr = shift > 0 ? `+ ${shift}` : `− ${Math.abs(shift)}`;
+
+            return {
+                mode: 'assumed',
+                a, N, sumFd, shift, mean,
+                signStr, shiftStr,
+                answer, options,
+                lesson: `x̄ = ${a} + (${signStr}) / ${N} = ${a} ${shiftStr} = ${mean}!`
+            };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            particles = [];
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            roundActive = true;
+            revealResult = false;
+
+            const mod = wave % 3;
+            if (mod === 1) mission = generateBeamMission();
+            else if (mod === 2) mission = generateClassMarkMission();
+            else mission = generateAssumedMission();
+
+            const beamBox = document.getElementById('beam-controls');
+            const optBox = document.getElementById('opt-controls');
+
+            if (mission.mode === 'beam') {
+                pivotVal = mission.startPivot;
+                currentTilt = 0;
+                maxRoundTime = Math.max(11, 18 - wave * 0.4);
+                document.getElementById('mode-pill').textContent = "⚖️ FULCRUM BALANCE";
+                document.getElementById('rule-hint').textContent = `Total N = ${mission.N} blocks — Slide the pivot until the beam levels out!`;
+                beamBox.style.display = 'flex';
+                optBox.style.display = 'none';
+                document.getElementById('dial-pivot').value = pivotVal;
+                onPivotChange();
+            } else if (mission.mode === 'classmark') {
+                maxRoundTime = Math.max(7.5, 13 - wave * 0.3);
+                document.getElementById('mode-pill').textContent = "🎯 CLASS MARK LOCK";
+                document.getElementById('rule-hint').textContent = `Find Class Mark xᵢ = (Lower + Upper) / 2 for class ${mission.lo} – ${mission.hi}!`;
+                beamBox.style.display = 'none';
+                optBox.style.display = 'flex';
+                renderOptButtons(mission.options);
+            } else {
+                maxRoundTime = Math.max(9, 15 - wave * 0.3);
+                document.getElementById('mode-pill').textContent = "⚡ ASSUMED MEAN SHIFT";
+                document.getElementById('rule-hint').textContent = `x̄ = a + (Σfᵢdᵢ / N) → Find the exact Mean!`;
+                beamBox.style.display = 'none';
+                optBox.style.display = 'flex';
+                renderOptButtons(mission.options);
+            }
+
+            roundTime = maxRoundTime;
+            updateHUD();
+        }
+
+        function renderOptButtons(opts) {
+            const box = document.getElementById('opt-controls');
+            box.innerHTML = '';
+            opts.forEach((opt, i) => {
+                const btn = document.createElement('button');
+                btn.className = 'opt-btn';
+                btn.innerHTML = `${opt}<span>Key ${i + 1}</span>`;
+                btn.onclick = () => submitOption(opt);
+                box.appendChild(btn);
+            });
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function stepPivot(delta) {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'beam') return;
+            const el = document.getElementById('dial-pivot');
+            el.value = Math.max(5, Math.min(45, Number(el.value) + delta));
+            onPivotChange();
+        }
+
+        function onPivotChange() {
+            pivotVal = parseInt(document.getElementById('dial-pivot').value, 10);
+            document.getElementById('mean-readout').textContent = `Pivot x̄ = ${pivotVal}`;
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function resolveRound(hit, bx, by, msg) {
+            roundActive = false;
+            revealResult = true;
+
+            if (hit) {
+                const timeBonus = Math.round((roundTime / maxRoundTime) * 65);
+                const pts = (100 + timeBonus) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(bx, by, "#4caf50", 30);
+                spawnParticles(bx, by, "#ffd54f", 18);
+                showToast(`✓ ${msg} (+${pts})`, "#4caf50");
+                setTimeout(() => { if (isPlaying) loadWave(); }, 1300);
+            } else {
+                lives--;
+                combo = 1;
+                updateHUD();
+                triggerShake();
+                spawnParticles(bx, by, "#f44336", 24);
+                showToast(`✗ ${msg}`, "#f44336");
+
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m13_1_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    }, 1050);
+                } else {
+                    setTimeout(() => { if (isPlaying) loadWave(); }, 1650);
+                }
+            }
+        }
+
+        function lockBalance() {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'beam') return;
+            const hit = pivotVal === mission.mean;
+            const px = valToX(pivotVal);
+            let msg = mission.lesson;
+            if (!hit) {
+                const dir = pivotVal < mission.mean ? "too far LEFT (beam tips right)" : "too far RIGHT (beam tips left)";
+                msg = `Pivot ${pivotVal} is ${dir}! ${mission.lesson}`;
+            }
+            resolveRound(hit, px, BEAM_Y, msg);
+        }
+
+        function submitOption(opt) {
+            if (!isPlaying || !roundActive || !mission || mission.mode === 'beam') return;
+            const hit = opt === mission.answer;
+            resolveRound(hit, 400, 175, hit ? mission.lesson : `Not ${opt}! ${mission.lesson}`);
+        }
+
+        // Direct tactile dragging of the fulcrum under the seesaw!
+        function getCanvasPoint(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (e.clientX - rect.left) * (canvas.width / rect.width),
+                y: (e.clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        function updatePivotFromPointer(pt) {
+            const span = (BEAM_RIGHT - BEAM_LEFT) - 80;
+            const frac = (pt.x - (BEAM_LEFT + 40)) / span;
+            const snapped = Math.max(5, Math.min(45, Math.round(5 + frac * 40)));
+            if (snapped !== pivotVal) {
+                pivotVal = snapped;
+                document.getElementById('dial-pivot').value = pivotVal;
+                onPivotChange();
+            }
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'beam') return;
+            const pt = getCanvasPoint(e);
+            if (pt.y >= 170) {
+                isDraggingPivot = true;
+                canvas.setPointerCapture(e.pointerId);
+                updatePivotFromPointer(pt);
+            }
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!isDraggingPivot || !isPlaying || !roundActive) return;
+            updatePivotFromPointer(getCanvasPoint(e));
+        });
+
+        function stopDrag() { isDraggingPivot = false; }
+        canvas.addEventListener('pointerup', stopDrag);
+        canvas.addEventListener('pointercancel', stopDrag);
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            // Smooth physical seesaw tilt based on torque (mission.mean - pivotVal)
+            if (mission && mission.mode === 'beam') {
+                const diff = mission.mean - pivotVal;
+                const targetTilt = Math.max(-0.22, Math.min(0.22, diff * 0.018));
+                currentTilt += (targetTilt - currentTilt) * Math.min(1, dt * 10);
+            }
+
+            if (isPlaying && roundActive) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+                if (roundTime <= 0) {
+                    resolveRound(false, 400, 175, `⏱️ Time's up! ${mission.lesson}`);
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function drawBeamScene() {
+            const pivX = valToX(pivotVal);
+            const isLevel = pivotVal === mission.mean;
+
+            // Ground deck
+            ctx.strokeStyle = "rgba(255,255,255,0.2)";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(60, BEAM_Y + 48); ctx.lineTo(740, BEAM_Y + 48);
+            ctx.stroke();
+
+            // Draggable Triangular Fulcrum
+            ctx.fillStyle = isLevel ? "#4caf50" : "#ffd54f";
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(pivX, BEAM_Y + 4);
+            ctx.lineTo(pivX - 24, BEAM_Y + 48);
+            ctx.lineTo(pivX + 24, BEAM_Y + 48);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = isLevel ? "#81c784" : "#ffd54f";
+            ctx.font = "900 13px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText(`x̄ = ${pivotVal}`, pivX, BEAM_Y + 68);
+
+            // Rotating Seesaw Beam + Frequency Block Stacks!
+            ctx.save();
+            ctx.translate(pivX, BEAM_Y);
+            ctx.rotate(currentTilt);
+
+            const leftLocal = BEAM_LEFT - pivX;
+            const rightLocal = BEAM_RIGHT - pivX;
+
+            // Beam plank
+            ctx.fillStyle = isLevel ? "#2e7d32" : "#263238";
+            ctx.strokeStyle = isLevel ? "#66bb6a" : "#64b5f6";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(leftLocal, -8, rightLocal - leftLocal, 16, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            // Stacked Frequency Blocks at Class Marks [5, 15, 25, 35, 45]
+            const classLabels = ["0-10", "10-20", "20-30", "30-40", "40-50"];
+            MARKS.forEach((m, idx) => {
+                const lx = valToX(m) - pivX;
+                const f = mission.freqs[idx];
+
+                // Tick & Class Mark label on beam
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "900 13px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "alphabetic";
+                ctx.fillText(m, lx, 24);
+
+                ctx.fillStyle = "#90a4ae";
+                ctx.font = "bold 10px monospace";
+                ctx.fillText(classLabels[idx], lx, 38);
+
+                // Draw f stacked glowing blocks
+                for (let b = 0; b < f; b++) {
+                    const by = -12 - (b + 1) * 24;
+                    ctx.fillStyle = "#1976d2";
+                    ctx.strokeStyle = "#81d4fa";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(lx - 22, by, 44, 21, 5);
+                    ctx.fill();
+                    ctx.stroke();
+                }
+
+                // Frequency count badge above stack
+                if (f > 0) {
+                    ctx.fillStyle = "#ffd54f";
+                    ctx.font = "900 12px monospace";
+                    ctx.fillText(`f=${f}`, lx, -18 - f * 24);
+                }
+            });
+
+            ctx.restore();
+
+            // Level indicator badge at top
+            ctx.fillStyle = isLevel ? "#66bb6a" : "#90caf9";
+            ctx.font = "900 15px monospace";
+            ctx.textAlign = "center";
+            ctx.fillText(
+                isLevel ? "✨ PERFECTLY LEVEL — LOCK IT NOW! ✨" : (currentTilt > 0 ? "↘ TIPS RIGHT — MOVE PIVOT RIGHT →" : "← MOVE PIVOT LEFT — TIPS LEFT ↙"),
+                400, 42
+            );
+        }
+
+        function drawClassMarkScene() {
+            // Visual Number Line Ruler showing Lower, Midpoint ?, Upper!
+            const xL = 175, xR = 625, yLine = 205;
+            const xM = (xL + xR) / 2;
+
+            ctx.fillStyle = "#90caf9";
+            ctx.font = "bold 14px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText("🎯 CLASS MARK = EXACT MIDPOINT OF THE INTERVAL", 400, 56);
+
+            // Interval Bar
+            ctx.fillStyle = "rgba(66, 165, 245, 0.22)";
+            ctx.strokeStyle = "#42a5f5";
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.roundRect(xL, yLine - 34, xR - xL, 68, 14);
+            ctx.fill();
+            ctx.stroke();
+
+            // Lower & Upper Endpoints
+            [[xL, mission.lo, "LOWER LIMIT"], [xR, mission.hi, "UPPER LIMIT"]].forEach(([x, val, tag]) => {
+                ctx.fillStyle = "#182436";
+                ctx.strokeStyle = "#81d4fa";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(x, yLine, 26, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "900 20px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(val, x, yLine);
+
+                ctx.fillStyle = "#81d4fa";
+                ctx.font = "bold 12px monospace";
+                ctx.textBaseline = "alphabetic";
+                ctx.fillText(tag, x, yLine + 52);
+            });
+
+            // Glowing Center Midpoint Target
+            ctx.fillStyle = revealResult ? "#2e7d32" : "#2b2210";
+            ctx.strokeStyle = revealResult ? "#66bb6a" : "#ffd54f";
+            ctx.lineWidth = 4;
+            ctx.shadowBlur = 16;
+            ctx.shadowColor = revealResult ? "#4caf50" : "#ffd54f";
+            ctx.beginPath();
+            ctx.arc(xM, yLine, 34, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "900 24px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(revealResult ? mission.mid : "xᵢ = ?", xM, yLine);
+
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "bold 14px monospace";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText(`Class Interval: ${mission.lo} – ${mission.hi}`, 400, 120);
+        }
+
+        function drawAssumedScene() {
+            const cx = 400, yBar = 215;
+
+            ctx.fillStyle = "#90caf9";
+            ctx.font = "bold 14px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText("⚡ ASSUMED MEAN METHOD:  x̄ = a + (Σfᵢdᵢ / N)", cx, 48);
+
+            // Dashboard Card
+            ctx.fillStyle = "#162030";
+            ctx.strokeStyle = "#ffd54f";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(140, 74, 520, 108, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "900 22px monospace";
+            ctx.fillText(`Assumed Mean (a) = ${mission.a}`, cx, 114);
+
+            ctx.fillStyle = mission.sumFd > 0 ? "#66bb6a" : "#ef5350";
+            ctx.font = "900 20px monospace";
+            ctx.fillText(`Net Push Σfᵢdᵢ = ${mission.signStr}   |   Total N = ${mission.N}`, cx, 154);
+
+            // Visual Number Line Shift Bar!
+            ctx.strokeStyle = "rgba(255,255,255,0.35)";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(150, yBar + 45);
+            ctx.lineTo(650, yBar + 45);
+            ctx.stroke();
+
+            // Assumed Mean Marker at center
+            ctx.fillStyle = "#42a5f5";
+            ctx.beginPath();
+            ctx.arc(cx, yBar + 45, 9, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#81d4fa";
+            ctx.font = "900 14px monospace";
+            ctx.fillText(`a = ${mission.a}`, cx, yBar + 74);
+
+            // Push Arrow showing direction of shift!
+            const dir = Math.sign(mission.shift);
+            const endX = cx + dir * 135;
+            const col = dir > 0 ? "#66bb6a" : "#ef5350";
+            ctx.strokeStyle = col;
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(cx, yBar + 20);
+            ctx.lineTo(endX, yBar + 20);
+            ctx.stroke();
+
+            // Arrowhead
+            ctx.fillStyle = col;
+            ctx.beginPath();
+            ctx.moveTo(endX, yBar + 20);
+            ctx.lineTo(endX - dir * 14, yBar + 11);
+            ctx.lineTo(endX - dir * 14, yBar + 29);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "900 15px monospace";
+            ctx.fillText(
+                revealResult ? `x̄ = ${mission.mean}` : `Shift = ${mission.signStr} ÷ ${mission.N}`,
+                endX, yBar + 74
+            );
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Grid
+            ctx.strokeStyle = "rgba(255,255,255,0.04)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x += 36) { ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); }
+            for (let y = 0; y < canvas.height; y += 36) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+            ctx.stroke();
+
+            if (mission) {
+                if (mission.mode === 'beam') drawBeamScene();
+                else if (mission.mode === 'classmark') drawClassMarkScene();
+                else drawAssumedScene();
+            }
+
+            // Particles (strictly guarded against negative radius)
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || !roundActive || !mission) return;
+            if (mission.mode === 'beam') {
+                if (e.key === 'ArrowLeft') { e.preventDefault(); stepPivot(-1); }
+                else if (e.key === 'ArrowRight') { e.preventDefault(); stepPivot(1); }
+                else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); lockBalance(); }
+            } else {
+                const idx = ['1', '2', '3'].indexOf(e.key);
+                if (idx !== -1 && mission.options[idx]) submitOption(mission.options[idx]);
+            }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

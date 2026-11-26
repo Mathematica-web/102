@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Introduction to AP - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; width: 80px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        .comparison-table th, .comparison-table td { padding: 15px; border: 2px solid var(--border-main); text-align: left; font-size: 1.05em; line-height: 1.4; }
+        .comparison-table th { background: var(--btn-main); color: white; text-align: center; }
+
+        .slider-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .slider-group { background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--border-main); flex: 1; min-width: 120px; text-align: center; }
+        .slider-group label { display: block; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        /* SEQUENCE STYLES */
+        .seq-container { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+        .seq-node { background: var(--btn-main); color: white; width: 60px; height: 60px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.5em; font-weight: bold; box-shadow: 0 4px 8px rgba(0,0,0,0.2); }
+        .seq-arrow { font-size: 1.2em; font-weight: bold; color: #ff9800; display: flex; flex-direction: column; align-items: center; }
+        .seq-arrow-val { background: #fff3e0; padding: 2px 8px; border-radius: 10px; border: 1px dashed #ff9800; font-size: 0.9em; margin-bottom: 2px; }
+
+        .highlight-var { color: #f44336; font-weight: bold; font-style: italic; }
+        .highlight-val { color: #4caf50; font-weight: bold; }
+    </style>
+</head>
+<body class="theme-ch5">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>🔢 Introduction to Arithmetic Progressions</h1>
+    <p class="subtitle">Discovering the mathematical patterns hiding in plain sight!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>What is an Arithmetic Progression (AP)?</h2>
+        <p>An <strong>Arithmetic Progression (AP)</strong> is a list of numbers where each term is obtained by adding a fixed number to the preceding term (except the first term).</p>
+        
+        <table class="comparison-table">
+            <tr>
+                <th>Key Term</th>
+                <th>Explanation</th>
+            </tr>
+            <tr>
+                <td><strong>First Term (a)</strong></td>
+                <td>The starting number of the sequence. It anchors the entire list. (e.g., a<sub>1</sub> or just a)</td>
+            </tr>
+            <tr>
+                <td><strong>Common Difference (d)</strong></td>
+                <td>The fixed number added to move from one term to the next. It can be <strong>positive</strong> (sequence grows), <strong>negative</strong> (sequence shrinks), or <strong>zero</strong> (sequence stays the same).<br>Formula: d = a<sub>2</sub> - a<sub>1</sub> = a<sub>3</sub> - a<sub>2</sub></td>
+            </tr>
+            <tr>
+                <td><strong>General Form</strong></td>
+                <td class="math-text">a, a + d, a + 2d, a + 3d, ...</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE AP BUILDER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🏗️ 1. The AP Builder</h2>
+        <p style="text-align: center; color: #666;">Choose your starting number (a) and your step size (d). Watch how the sequence builds itself infinitely in both directions!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>First Term (a) = <span id="lbl-a">2</span></label>
+                    <input type="range" id="sim1-a" min="-20" max="20" value="2" step="1" oninput="updateAPBuilder()">
+                </div>
+                <div class="slider-group">
+                    <label>Common Difference (d) = <span id="lbl-d">3</span></label>
+                    <input type="range" id="sim1-d" min="-10" max="10" value="3" step="1" oninput="updateAPBuilder()">
+                </div>
+            </div>
+
+            <div class="seq-container" id="ap-sequence">
+                <!-- Populated by JS -->
+            </div>
+            
+            <div class="step-box" style="text-align: center; border-left: none; border-top: 5px solid var(--btn-main);">
+                <div style="color: #666; font-size: 1.1em; margin-bottom: 5px;">General Form Breakdown:</div>
+                <div id="ap-breakdown" class="math-text" style="font-size: 1.2em; color: var(--text-main);">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: THE AP VERIFIER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🕵️ 2. The AP Verifier</h2>
+        <p style="text-align: center; color: #666;">Not all lists of numbers are APs! Enter any four numbers below, and the engine will test the gaps to see if they form a true Arithmetic Progression.</p>
+
+        <div class="interactive-container">
+            <div style="display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 1.2em; font-weight: bold; flex-wrap: wrap; margin-bottom: 20px;">
+                <input type="number" id="val-t1" class="input-box" value="5"> , 
+                <input type="number" id="val-t2" class="input-box" value="10"> , 
+                <input type="number" id="val-t3" class="input-box" value="15"> , 
+                <input type="number" id="val-t4" class="input-box" value="20">
+            </div>
+
+            <button class="action-btn" onclick="verifyAP()">Test the Sequence!</button>
+
+            <div id="verifier-output" style="display: none; margin-top: 25px;">
+                <div class="live-dashboard" style="display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 15px;">
+                    <div style="background: white; padding: 15px; border-radius: 10px; border: 2px solid #ddd; text-align: center;">
+                        <div style="color: #666; margin-bottom: 5px;">d<sub>1</sub> (T<sub>2</sub> - T<sub>1</sub>)</div>
+                        <strong id="out-d1" style="font-size: 1.4em; color: #2196f3;">--</strong>
+                    </div>
+                    <div style="background: white; padding: 15px; border-radius: 10px; border: 2px solid #ddd; text-align: center;">
+                        <div style="color: #666; margin-bottom: 5px;">d<sub>2</sub> (T<sub>3</sub> - T<sub>2</sub>)</div>
+                        <strong id="out-d2" style="font-size: 1.4em; color: #2196f3;">--</strong>
+                    </div>
+                    <div style="background: white; padding: 15px; border-radius: 10px; border: 2px solid #ddd; text-align: center;">
+                        <div style="color: #666; margin-bottom: 5px;">d<sub>3</sub> (T<sub>4</sub> - T<sub>3</sub>)</div>
+                        <strong id="out-d3" style="font-size: 1.4em; color: #2196f3;">--</strong>
+                    </div>
+                </div>
+                
+                <div id="verifier-verdict" class="step-box" style="text-align: center; font-size: 1.2em;">
+                    <!-- Handled by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: Which of these lists form an AP? (i) 2, 4, 8, 16... (ii) 10, 5, 0, -5...</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Test (i):</strong> Gaps are (4-2)=2, (8-4)=4, (16-8)=8. The difference is NOT common. <strong>Not an AP.</strong> (This is actually a Geometric Progression!)<br><br>
+                <strong>Test (ii):</strong> Gaps are (5-10)=-5, (0-5)=-5, (-5-0)=-5. The difference is exactly the same every time (d = -5). <strong>Yes, it is an AP!</strong>
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: Can the common difference 'd' be a fraction or a decimal?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                <strong>Yes!</strong> The common difference 'd' can be any real number. It can be an integer (like 3), a decimal (like -0.5), a fraction (like 1/2), or even an irrational number (like √2). As long as the gap is identical between every term, it forms an AP.
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="../chapters/chapter5.html" class="nav-btn chapter-btn">📑 Chapter Index</a>
+        <a href="../minigames/m5_1.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="topic5_2.html" class="nav-btn">Next Topic ➡️</a>
+    </div>
+
+    <script>
+        // --- LOGIC 1: AP BUILDER ---
+        function updateAPBuilder() {
+            let a = parseInt(document.getElementById('sim1-a').value);
+            let d = parseInt(document.getElementById('sim1-d').value);
+
+            document.getElementById('lbl-a').textContent = a;
+            document.getElementById('lbl-d').textContent = d;
+
+            let seqContainer = document.getElementById('ap-sequence');
+            let breakdownContainer = document.getElementById('ap-breakdown');
+            
+            seqContainer.innerHTML = '';
+            
+            let signStr = d >= 0 ? `+${d}` : `${d}`;
+            let terms = [];
+
+            // Generate first 5 terms visually
+            for (let i = 0; i < 5; i++) {
+                let currentTerm = a + (i * d);
+                terms.push(currentTerm);
+
+                // Add Node
+                let node = document.createElement('div');
+                node.className = 'seq-node';
+                node.textContent = currentTerm;
+                seqContainer.appendChild(node);
+
+                // Add Arrow (except after last node)
+                if (i < 4) {
+                    let arrow = document.createElement('div');
+                    arrow.className = 'seq-arrow';
+                    arrow.innerHTML = `<div class="seq-arrow-val">${signStr}</div>➔`;
+                    seqContainer.appendChild(arrow);
+                }
+            }
+            
+            // Add trailing dots
+            let dots = document.createElement('div');
+            dots.style.fontSize = '2em';
+            dots.style.fontWeight = 'bold';
+            dots.style.color = '#ff9800';
+            dots.textContent = ' ...';
+            seqContainer.appendChild(dots);
+
+            // Update Breakdown Text
+            breakdownContainer.innerHTML = `
+                a<sub>1</sub> = ${a}<br>
+                a<sub>2</sub> = ${a} + (${d}) = ${terms[1]}<br>
+                a<sub>3</sub> = ${a} + 2(${d}) = ${terms[2]}<br>
+                a<sub>4</sub> = ${a} + 3(${d}) = ${terms[3]}
+            `;
+        }
+
+        // --- LOGIC 2: AP VERIFIER ---
+        function verifyAP() {
+            let t1 = parseFloat(document.getElementById('val-t1').value);
+            let t2 = parseFloat(document.getElementById('val-t2').value);
+            let t3 = parseFloat(document.getElementById('val-t3').value);
+            let t4 = parseFloat(document.getElementById('val-t4').value);
+            
+            let outputBox = document.getElementById('verifier-output');
+            let verdictBox = document.getElementById('verifier-verdict');
+
+            if (isNaN(t1) || isNaN(t2) || isNaN(t3) || isNaN(t4)) {
+                alert("Please enter valid numbers in all 4 boxes.");
+                return;
+            }
+
+            outputBox.style.display = 'block';
+
+            let d1 = t2 - t1;
+            let d2 = t3 - t2;
+            let d3 = t4 - t3;
+
+            // Format to avoid ugly float decimals (e.g. 0.300000000004)
+            d1 = parseFloat(d1.toFixed(4));
+            d2 = parseFloat(d2.toFixed(4));
+            d3 = parseFloat(d3.toFixed(4));
+
+            document.getElementById('out-d1').textContent = d1;
+            document.getElementById('out-d2').textContent = d2;
+            document.getElementById('out-d3').textContent = d3;
+
+            if (d1 === d2 && d2 === d3) {
+                verdictBox.style.borderColor = "#4caf50";
+                verdictBox.style.background = "#e8f5e9";
+                verdictBox.style.color = "#1b5e20";
+                verdictBox.innerHTML = `<strong>Success!</strong> The gap is consistently exactly <strong>${d1}</strong> every single time.<br>Because d<sub>1</sub> = d<sub>2</sub> = d<sub>3</sub>, this sequence is a valid <strong>Arithmetic Progression</strong>!`;
+            } else {
+                verdictBox.style.borderColor = "#f44336";
+                verdictBox.style.background = "#ffebee";
+                verdictBox.style.color = "#b71c1c";
+                verdictBox.innerHTML = `<strong>Rule Violated!</strong> The gaps are jumping around between ${d1}, ${d2}, and ${d3}.<br>Because there is no "common" difference, this sequence is <strong>NOT</strong> an AP.`;
+            }
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = id === 'ans1' ? 'Show Answer Step-by-Step' : 'Show Answer';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        // Init
+        window.onload = function() {
+            updateAPBuilder();
+        };
+    </script>
+</body>
+</html>

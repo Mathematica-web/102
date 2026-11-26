@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nature of Roots - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; width: 60px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        .comparison-table th, .comparison-table td { padding: 15px; border: 2px solid var(--border-main); text-align: center; font-size: 1.05em; line-height: 1.4; }
+        .comparison-table th { background: var(--btn-main); color: white; }
+
+        .slider-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .slider-group { background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--border-main); flex: 1; min-width: 120px; text-align: center; }
+        .slider-group label { display: block; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        .svg-canvas { width: 100%; max-width: 500px; height: 300px; background: #fff; border-radius: 10px; border: 2px solid #ddd; margin: 0 auto 20px auto; display: block; }
+        .axis-line { stroke: #333; stroke-width: 2; }
+        .grid-line { stroke: #e0e0e0; stroke-width: 1; }
+        .graph-curve { fill: none; stroke: var(--btn-main); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.3s; }
+        
+        .highlight-var { color: #f44336; font-weight: bold; font-style: italic; }
+        .highlight-val { color: #4caf50; font-weight: bold; }
+        .math-step { background: white; padding: 15px; margin: 10px 0; border-radius: 10px; border-left: 5px solid var(--btn-main); font-size: 1.2em; color: #333; text-align: left; }
+        .math-step.final { background: var(--bg-dark); font-weight: bold; border-left: 5px solid #4caf50; color: #1b5e20; }
+        
+        .eq-display-box { background: #fff; border: 2px solid #ddd; border-radius: 10px; padding: 15px; margin-bottom: 15px; text-align: center; flex: 1; min-width: 250px; }
+    </style>
+</head>
+<body class="theme-ch4">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>🔍 Nature of Roots</h1>
+    <p class="subtitle">Predicting the future of a quadratic equation without fully solving it!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>The Discriminant (D)</h2>
+        <p>In the Quadratic Formula, the expression sitting underneath the square root symbol is <strong>b² - 4ac</strong>. This specific piece of math is so powerful that it gets its own name: The <strong>Discriminant (D)</strong>. It perfectly "discriminates" or determines the nature of the roots!</p>
+        
+        <table class="comparison-table">
+            <tr>
+                <th>Value of Discriminant (D = b² - 4ac)</th>
+                <th>Nature of Roots</th>
+                <th>Graphical Meaning</th>
+            </tr>
+            <tr>
+                <td style="color: #1976d2; font-weight: bold; font-size: 1.2em;">D > 0 (Positive)</td>
+                <td>Two <strong>Distinct Real</strong> Roots</td>
+                <td>The parabola perfectly crosses the x-axis at two different points.</td>
+            </tr>
+            <tr>
+                <td style="color: #f57c00; font-weight: bold; font-size: 1.2em;">D = 0 (Zero)</td>
+                <td>Two <strong>Equal Real</strong> Roots</td>
+                <td>The tip (vertex) of the parabola perfectly grazes the x-axis at exactly one point.</td>
+            </tr>
+            <tr>
+                <td style="color: #d32f2f; font-weight: bold; font-size: 1.2em;">D < 0 (Negative)</td>
+                <td><strong>No Real</strong> Roots</td>
+                <td>The parabola floats completely above or below the x-axis and never touches it.</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: DISCRIMINANT ANALYZER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🔮 1. The Discriminant Analyzer</h2>
+        <p style="text-align: center; color: #666;">Adjust the coefficients a, b, and c to see how the Discriminant physically pushes the parabola up and down the graph!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>a = <span id="lbl-a">1</span></label>
+                    <input type="range" id="sim1-a" min="-5" max="5" value="1" step="1" oninput="updateDiscriminant()">
+                </div>
+                <div class="slider-group">
+                    <label>b = <span id="lbl-b">2</span></label>
+                    <input type="range" id="sim1-b" min="-5" max="5" value="2" step="1" oninput="updateDiscriminant()">
+                </div>
+                <div class="slider-group">
+                    <label>c = <span id="lbl-c">-3</span></label>
+                    <input type="range" id="sim1-c" min="-8" max="8" value="-3" step="1" oninput="updateDiscriminant()">
+                </div>
+            </div>
+
+            <div style="font-size: 1.5em; font-weight: bold; color: var(--btn-main); margin-bottom: 15px; font-family: 'Times New Roman', serif; font-style: italic; text-align: center;">
+                <span id="sim1-eq">x² + 2x - 3 = 0</span>
+            </div>
+
+            <svg id="graph-svg" class="svg-canvas" viewBox="0 0 500 300">
+                <!-- Grid Lines -->
+                <line x1="50" y1="0" x2="50" y2="300" class="grid-line" /><line x1="150" y1="0" x2="150" y2="300" class="grid-line" />
+                <line x1="250" y1="0" x2="250" y2="300" class="grid-line" /><line x1="350" y1="0" x2="350" y2="300" class="grid-line" />
+                <line x1="450" y1="0" x2="450" y2="300" class="grid-line" />
+                <line x1="0" y1="50" x2="500" y2="50" class="grid-line" /><line x1="0" y1="150" x2="500" y2="150" class="grid-line" />
+                <line x1="0" y1="250" x2="500" y2="250" class="grid-line" />
+                <!-- Axes -->
+                <line x1="0" y1="150" x2="500" y2="150" class="axis-line" /><line x1="250" y1="0" x2="250" y2="300" class="axis-line" />
+                <!-- Dynamic Elements -->
+                <path id="curve-path" class="graph-curve" d="" />
+            </svg>
+
+            <div class="live-dashboard">
+                <div class="dash-card" id="card-d" style="flex-basis: 100%;">
+                    <span style="font-size: 1.1em; color: #555;">Value of Discriminant (D)</span>
+                    <span id="val-d" class="val-num" style="font-family: monospace;">16</span>
+                    <div class="math-text" style="font-size: 0.9em; margin-top: 5px; color: #666;">
+                        b² - 4ac = (<span id="calc-b">2</span>)² - 4(<span id="calc-a">1</span>)(<span id="calc-c">-3</span>)
+                    </div>
+                </div>
+            </div>
+            
+            <div id="verdict-box" class="step-box" style="text-align: center; font-size: 1.2em;">
+                <!-- Filled by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: FINDING THE UNKNOWN 'k' -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🕵️ 2. The Unknown 'k' Solver</h2>
+        <p style="text-align: center; color: #666;">A classic exam question asks you to find the value of a hidden coefficient 'k' given that the quadratic equation has <strong>Two Equal Roots</strong>. Try it below!</p>
+
+        <div class="interactive-container">
+            <div style="display: flex; justify-content: center; align-items: center; gap: 10px; font-size: 1.5em; font-weight: bold; flex-wrap: wrap; margin-bottom: 20px;">
+                <input type="number" id="val-ka" class="input-box" value="2"> 
+                <span>x² + </span>
+                <span style="color: #f44336; font-style: italic;">k</span>
+                <span>x + </span>
+                <input type="number" id="val-kc" class="input-box" value="3">
+                <span>= 0</span>
+            </div>
+
+            <button class="action-btn" onclick="solveForK()">Find the value of k</button>
+
+            <div id="k-steps-container" style="display: none; margin-top: 20px;">
+                <div id="k-step1" class="math-step"></div>
+                <div id="k-step2" class="math-step"></div>
+                <div id="k-step3" class="math-step"></div>
+                <div id="k-step4" class="math-step final"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: Find the nature of roots for the equation 2x² - 3x + 5 = 0.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Step 1:</strong> Identify a, b, and c.<br>
+                a = 2, b = -3, c = 5.<br><br>
+                <strong>Step 2:</strong> Calculate Discriminant D = b² - 4ac.<br>
+                D = (-3)² - 4(2)(5)<br>
+                D = 9 - 40<br>
+                <strong>D = -31</strong><br><br>
+                <strong>Conclusion:</strong> Since D < 0, the equation has <strong>No Real Roots</strong>.
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: Without solving, what can you guarantee about the roots of x² - 4x + 4 = 0?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                Calculate D: (-4)² - 4(1)(4) = 16 - 16 = 0.<br>
+                Because D exactly equals 0, the equation is guaranteed to have <strong>Two Equal Real Roots</strong> (a repeated root).
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="topic4_2.html" class="nav-btn chapter-btn">⬅️ Prev Topic</a>
+        <a href="../chapters/chapter4.html" class="nav-btn">📑 Chapter Index</a>
+		<a href="../minigames/m4_3.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="../chapters/chapter5.html" class="nav-btn">Next Chapter ➡️</a>
+    </div>
+
+    <script>
+        // --- HELPER FUNCTIONS ---
+        function fmtTerm(coeff, variable, isFirst) {
+            if (coeff === 0 && variable !== "") return "";
+            if (coeff === 0 && variable === "") return isFirst ? "0" : "";
+            
+            let sign = coeff > 0 ? "+" : "-";
+            if (isFirst && coeff > 0) sign = ""; 
+            if (isFirst && coeff < 0) sign = "-";
+            
+            let val = Math.abs(coeff);
+            let displayVal = (val === 1 && variable !== "") ? "" : val;
+            
+            return `${sign ? sign + ' ' : ''}${displayVal}${variable}`;
+        }
+
+        // --- LOGIC 1: DISCRIMINANT ANALYZER ---
+        const scale = 25; 
+        const cx = 250;
+        const cy = 150;
+
+        function getPath(a, b, c) {
+            let path = "";
+            for (let px = 0; px <= 500; px += 2) {
+                let x = (px - cx) / scale;
+                let y = a*x*x + b*x + c;
+                let py = cy - (y * scale);
+                if (py < -50) py = -50;
+                if (py > 350) py = 350;
+                path += (px === 0 ? `M ${px} ${py} ` : `L ${px} ${py} `);
+            }
+            return path;
+        }
+
+        function updateDiscriminant() {
+            let a = parseInt(document.getElementById('sim1-a').value);
+            let b = parseInt(document.getElementById('sim1-b').value);
+            let c = parseInt(document.getElementById('sim1-c').value);
+
+            // Prevent a=0 to keep it a quadratic
+            if (a === 0) {
+                a = 1;
+                document.getElementById('sim1-a').value = 1;
+            }
+
+            document.getElementById('lbl-a').textContent = a;
+            document.getElementById('lbl-b').textContent = b;
+            document.getElementById('lbl-c').textContent = c;
+            
+            document.getElementById('calc-a').textContent = a;
+            document.getElementById('calc-b').textContent = b;
+            document.getElementById('calc-c').textContent = c;
+
+            // Form Equation String
+            let eqStr = `${fmtTerm(a, "x²", true)} ${fmtTerm(b, "x", false)} ${fmtTerm(c, "", false)}`.trim();
+            if (eqStr.startsWith("+")) eqStr = eqStr.substring(1).trim();
+            document.getElementById('sim1-eq').textContent = `${eqStr} = 0`;
+
+            // Draw Parabola
+            document.getElementById('curve-path').setAttribute("d", getPath(a, b, c));
+
+            // Calculate Discriminant
+            let D = (b * b) - (4 * a * c);
+            document.getElementById('val-d').textContent = D;
+
+            let card = document.getElementById('card-d');
+            let verdict = document.getElementById('verdict-box');
+            let curve = document.getElementById('curve-path');
+
+            if (D > 0) {
+                card.style.background = "#e3f2fd"; card.style.borderColor = "#1976d2";
+                document.getElementById('val-d').style.color = "#1565c0";
+                curve.style.stroke = "#1976d2";
+                verdict.style.borderColor = "#1976d2"; verdict.style.background = "#e3f2fd"; verdict.style.color = "#0d47a1";
+                verdict.innerHTML = `<strong>D is Positive (${D} > 0).</strong><br>The equation has <strong>Two Distinct Real Roots</strong>. Notice how the parabola cuts the x-axis at two different spots!`;
+            } else if (D === 0) {
+                card.style.background = "#fff3e0"; card.style.borderColor = "#f57c00";
+                document.getElementById('val-d').style.color = "#e65100";
+                curve.style.stroke = "#f57c00";
+                verdict.style.borderColor = "#f57c00"; verdict.style.background = "#fff3e0"; verdict.style.color = "#bf360c";
+                verdict.innerHTML = `<strong>D is Exactly Zero (D = 0).</strong><br>The equation has <strong>Two Equal Real Roots</strong>. The parabola just perfectly kisses the x-axis at exactly one point!`;
+            } else {
+                card.style.background = "#ffebee"; card.style.borderColor = "#d32f2f";
+                document.getElementById('val-d').style.color = "#c62828";
+                curve.style.stroke = "#d32f2f";
+                verdict.style.borderColor = "#d32f2f"; verdict.style.background = "#ffebee"; verdict.style.color = "#b71c1c";
+                verdict.innerHTML = `<strong>D is Negative (${D} < 0).</strong><br>The equation has <strong>No Real Roots</strong>. The parabola floats in space and never manages to touch the x-axis!`;
+            }
+        }
+
+        // --- LOGIC 2: K-VALUE SOLVER ---
+        function solveForK() {
+            let a = parseFloat(document.getElementById('val-ka').value);
+            let c = parseFloat(document.getElementById('val-kc').value);
+            let container = document.getElementById('k-steps-container');
+            
+            let s1 = document.getElementById('k-step1');
+            let s2 = document.getElementById('k-step2');
+            let s3 = document.getElementById('k-step3');
+            let s4 = document.getElementById('k-step4');
+
+            container.style.display = 'block';
+
+            if (isNaN(a) || isNaN(c)) {
+                s1.innerHTML = "Please enter valid numbers for a and c.";
+                s1.style.color = "#f44336"; s1.style.borderLeftColor = "#f44336";
+                s2.style.display = "none"; s3.style.display = "none"; s4.style.display = "none";
+                return;
+            }
+
+            if (a === 0) {
+                s1.innerHTML = "Coefficient 'a' cannot be zero in a quadratic equation!";
+                s1.style.color = "#f44336"; s1.style.borderLeftColor = "#f44336";
+                s2.style.display = "none"; s3.style.display = "none"; s4.style.display = "none";
+                return;
+            }
+
+            // Restore defaults
+            s1.style.color = "#333"; s1.style.borderLeftColor = "var(--btn-main)";
+            s2.style.display = "block"; s3.style.display = "block"; s4.style.display = "block";
+
+            let ac4 = 4 * a * c;
+
+            // Step 1: Condition for equal roots
+            s1.innerHTML = `<strong>Step 1: State the Mathematical Condition</strong><br>
+                            For a quadratic equation to have equal real roots, its discriminant must be exactly 0.<br>
+                            Therefore, <span class="math-text">b² - 4ac = 0</span>`;
+
+            // Step 2: Substitute
+            s2.innerHTML = `<strong>Step 2: Substitute the known values</strong><br>
+                            Here, a = ${a}, b = k, and c = ${c}.<br>
+                            (k)² - 4(${a})(${c}) = 0<br>
+                            k² - ${ac4} = 0`;
+
+            // Step 3 & 4: Solve
+            if (ac4 < 0) {
+                s3.innerHTML = `<strong>Step 3: Solve for k²</strong><br>
+                                k² = ${ac4}`;
+                s4.innerHTML = `<strong>Conclusion:</strong> Since the square of a real number cannot be negative, there is <strong>no real value of k</strong> that will give this equation equal roots!`;
+                s4.style.borderLeftColor = "#f44336"; s4.style.color = "#b71c1c"; s4.style.background = "#ffebee";
+            } else if (ac4 === 0) {
+                s3.innerHTML = `<strong>Step 3: Solve for k²</strong><br>
+                                k² = 0`;
+                s4.innerHTML = `<strong>Step 4: Take the square root</strong><br>
+                                k = √0<br><br>
+                                🎉 <strong>k = 0</strong>`;
+                s4.style.borderLeftColor = "#4caf50"; s4.style.color = "#1b5e20"; s4.style.background = "#e8f5e9";
+            } else {
+                s3.innerHTML = `<strong>Step 3: Solve for k²</strong><br>
+                                k² = ${ac4}`;
+                
+                let rootK = Math.sqrt(ac4);
+                let rootStr = Number.isInteger(rootK) ? rootK : rootK.toFixed(2);
+                
+                s4.innerHTML = `<strong>Step 4: Take the square root</strong><br>
+                                Remember that taking a square root gives both a positive and negative answer!<br>
+                                k = ±√${ac4}<br><br>
+                                🎉 <strong>k = ${rootStr}</strong> OR <strong>k = -${rootStr}</strong>`;
+                s4.style.borderLeftColor = "#4caf50"; s4.style.color = "#1b5e20"; s4.style.background = "#e8f5e9";
+            }
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = id === 'ans1' ? 'Show Answer Step-by-Step' : 'Show Answer';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        window.onload = function() {
+            updateDiscriminant();
+        };
+    </script>
+</body>
+</html>

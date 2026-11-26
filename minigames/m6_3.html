@@ -1,0 +1,853 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criteria Lock-On - Minigame 6.3</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .radar-banner {
+            background: #141a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .rule-hint {
+            font-family: monospace;
+            font-size: 0.92em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .radar-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 330px;
+            background: #0b1018;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.9em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .weapon-controls {
+            background: #141a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .criteria-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .crit-btn {
+            padding: 12px 6px;
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1em;
+            font-weight: 900;
+            cursor: pointer;
+            line-height: 1.25;
+            transition: transform 0.08s;
+        }
+        .crit-btn:active { transform: translateY(3px); }
+        .crit-btn span {
+            display: block;
+            font-size: 0.68em;
+            font-weight: 600;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+        .btn-aa  { background: #1976d2; box-shadow: 0 4px 0 #0d47a1; }
+        .btn-sss { background: #2e7d32; box-shadow: 0 4px 0 #1b5e20; }
+        .btn-sas { background: #ef6c00; box-shadow: 0 4px 0 #bf360c; }
+        .btn-no  { background: #c62828; box-shadow: 0 4px 0 #8e0000; }
+
+        .symbol-row {
+            display: none;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .sym-btn {
+            flex: 1;
+            min-width: 145px;
+            padding: 13px 8px;
+            border: 2px solid #ffd54f;
+            border-radius: 13px;
+            background: #1d2738;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.15em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0d131c;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .sym-btn:hover { background: var(--btn-main); }
+        .sym-btn:active { transform: translateY(3px); box-shadow: none; }
+
+        @media (max-width: 600px) {
+            .criteria-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .crit-btn { font-size: 0.92em; padding: 10px 6px; }
+            .sym-btn { min-width: 100%; font-size: 1.02em; padding: 11px 6px; }
+            .rule-hint { font-size: 0.8em; }
+        }
+    </style>
+</head>
+<body class="theme-ch6">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter6.html" class="nav-btn">⬅️ Chapter 6</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">🎯 Criteria Lock-On</h1>
+    <p class="subtitle" style="text-align: center;">Identify <strong>AA/AAA</strong>, <strong>SSS</strong>, <strong>SAS</strong>, or dodge sneaky <strong>SSA</strong> traps — then nail the exact vertex order!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 625px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">CRITERIA LOCK-ON</div>
+            <p style="font-size: 1.04em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Compare Blueprint <strong>ΔABC</strong> with Target <strong>ΔPQR</strong> and fire the exact similarity rule:<br><br>
+                • <strong>📐 AA / AAA (Key 1):</strong> Two pairs of equal angles (check 180° sum!).<br>
+                • <strong>📏 SSS (Key 2):</strong> All 3 corresponding side pairs share the same ratio.<br>
+                • <strong>⚡ SAS (Key 3):</strong> Two proportional side pairs + equal <em>included</em> angle.<br>
+                • <strong>🚫 NOT SIMILAR (Key 4):</strong> Angle not included (SSA trap!) or broken ratio.<br><br>
+                Every 4th wave is a <strong>★ SYMBOL LOCK ★</strong> — pick the exact vertex correspondence!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ LOCK TARGETS</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">RADAR OVERLOAD</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Targets Locked: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REBOOT</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Wave: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="radar-banner">
+            <span class="mode-pill" id="mode-pill">🎯 IDENTIFY CRITERION</span>
+            <span class="rule-hint" id="rule-hint">Check AA / SSS / SAS — beware non-included angles!</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="radar-arena">
+            <canvas id="game-canvas" width="800" height="350"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="weapon-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+
+            <!-- Standard Criteria Buttons -->
+            <div class="criteria-grid" id="criteria-controls">
+                <button class="crit-btn btn-aa" onclick="fireCriterion('AA')">
+                    📐 AA / AAA
+                    <span>Equal Angles (1)</span>
+                </button>
+                <button class="crit-btn btn-sss" onclick="fireCriterion('SSS')">
+                    📏 SSS
+                    <span>3 Side Ratios (2)</span>
+                </button>
+                <button class="crit-btn btn-sas" onclick="fireCriterion('SAS')">
+                    ⚡ SAS
+                    <span>Included ∠ (3)</span>
+                </button>
+                <button class="crit-btn btn-no" onclick="fireCriterion('NONE')">
+                    🚫 NOT SIMILAR
+                    <span>Trap / Broken (4)</span>
+                </button>
+            </div>
+
+            <!-- Bonus Wave: Symbol Order Lock -->
+            <div class="symbol-row" id="symbol-controls"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let isPlaying = false;
+        let roundTransition = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let mission = null;
+        let slideOffset = 180;
+        let reticleAngle = 0;
+        let flash = null; // { color, life }
+        let roundTime = 14;
+        let maxRoundTime = 14;
+        let lastTime = 0;
+        let animId = null;
+        let particles = [];
+        let toastTimer = null;
+        let lastCritIdx = -1;
+        let lastSymIdx = -1;
+
+        let highScore = parseInt(localStorage.getItem('math102_m6_3_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        // Exact side lengths [ab, bc, ca] from angles (A, B, C) via Law of Sines
+        function sidesFromAngles(A, B, C) {
+            const d2r = Math.PI / 180;
+            return [Math.sin(C * d2r) * 5, Math.sin(A * d2r) * 5, Math.sin(B * d2r) * 5];
+        }
+
+        // Exact third side via Law of Cosines
+        function lawCos(s1, s2, deg) {
+            return Math.sqrt(s1 * s1 + s2 * s2 - 2 * s1 * s2 * Math.cos((deg * Math.PI) / 180));
+        }
+
+        // Curated NCERT Ex 6.3 Criteria Bank (every diagram built to exact true geometry!)
+        // side order: [AB/PQ, BC/QR, CA/RP] | angle order: [A/P, B/Q, C/R]
+        const criteriaBank = [
+            // --- AA / AAA ---
+            {
+                answer: 'AA',
+                left:  { geom: sidesFromAngles(60, 80, 40), sides: [null, null, null], angles: ['60°', '80°', null], rot: 0 },
+                right: { geom: sidesFromAngles(60, 80, 40), sides: [null, null, null], angles: ['60°', '80°', null], rot: 22, scaleBoost: 1.15 },
+                reason: "AA Similarity! Two pairs of angles match (60°, 80°), forcing 3rd angle = 40°!"
+            },
+            {
+                answer: 'AA',
+                left:  { geom: sidesFromAngles(50, 70, 60), sides: [null, null, null], angles: ['50°', '70°', null], rot: 0 },
+                right: { geom: sidesFromAngles(50, 70, 60), sides: [null, null, null], angles: ['50°', null, '60°'], rot: -24, scaleBoost: 1.14 },
+                reason: "AA Similarity! By 180° sum, ∠C = 60° = ∠R and ∠Q = 70° = ∠B!"
+            },
+            {
+                answer: 'AA',
+                left:  { geom: sidesFromAngles(35, 90, 55), sides: [null, null, null], angles: [null, '90°', '55°'], rot: 0 },
+                right: { geom: sidesFromAngles(35, 90, 55), sides: [null, null, null], angles: ['35°', '90°', null], rot: 16, flip: true, scaleBoost: 1.15 },
+                reason: "AA Similarity! 90° + 35° + 55° = 180° — all three angles match!"
+            },
+
+            // --- SSS ---
+            {
+                answer: 'SSS',
+                left:  { geom: [3, 4, 5], sides: ['3', '4', '5'], angles: [null, null, null], rot: 0 },
+                right: { geom: [6, 8, 10], sides: ['6', '8', '10'], angles: [null, null, null], rot: 24, scaleBoost: 1.16 },
+                reason: "SSS Similarity! All three sides scale ×2: 3/6 = 4/8 = 5/10 = 1/2!"
+            },
+            {
+                answer: 'SSS',
+                left:  { geom: [3, 5, 4], sides: ['3', '5', '4'], angles: [null, null, null], rot: 0 },
+                right: { geom: [10, 8, 6], sides: ['10', '8', '6'], angles: [null, null, null], rot: -15, scaleBoost: 1.16 },
+                reason: "SSS Similarity! Match shortest to longest: 3/6 = 4/8 = 5/10 = 1/2!"
+            },
+            {
+                answer: 'SSS',
+                left:  { geom: [2, 3, 4], sides: ['2', '3', '4'], angles: [null, null, null], rot: 0 },
+                right: { geom: [6, 9, 12], sides: ['6', '9', '12'], angles: [null, null, null], rot: -20, scaleBoost: 1.18 },
+                reason: "SSS Similarity! Every side scales ×3: 2/6 = 3/9 = 4/12 = 1/3!"
+            },
+
+            // --- SAS ---
+            {
+                answer: 'SAS',
+                left:  { geom: [3, 5, lawCos(3, 5, 60)], sides: ['3', '5', null], angles: [null, '60°', null], rot: 0 },
+                right: { geom: [6, 10, lawCos(6, 10, 60)], sides: ['6', '10', null], angles: [null, '60°', null], rot: 18, scaleBoost: 1.15 },
+                reason: "SAS Similarity! 3/6 = 5/10 = 1/2 and the INCLUDED angle is 60°!"
+            },
+            {
+                answer: 'SAS',
+                left:  { geom: [2, lawCos(2, 3, 70), 3], sides: ['2', null, '3'], angles: ['70°', null, null], rot: 0 },
+                right: { geom: [6, lawCos(6, 9, 70), 9], sides: ['6', null, '9'], angles: ['70°', null, null], rot: -22, scaleBoost: 1.16 },
+                reason: "SAS Similarity! 2/6 = 3/9 = 1/3 and INCLUDED ∠A = ∠P = 70°!"
+            },
+            {
+                answer: 'SAS',
+                left:  { geom: [3, 4, 5], sides: ['3', '4', null], angles: [null, '90°', null], rot: 0 },
+                right: { geom: [8, 6, 10], sides: ['8', '6', null], angles: [null, '90°', null], rot: 12, flip: true, scaleBoost: 1.15 },
+                reason: "SAS Similarity! 3/6 = 4/8 = 1/2 and INCLUDED ∠B = ∠Q = 90°!"
+            },
+
+            // --- NOT SIMILAR (Classic NCERT Ex 6.3 Traps!) ---
+            {
+                answer: 'NONE',
+                // SSA Trap #1: 50° is INCLUDED in ABC (between 3 & 4), NOT included in PQR (at P, not between 6 & 8)!
+                left:  { geom: [3, 4, lawCos(3, 4, 50)], sides: ['3', '4', null], angles: [null, '50°', null], rot: 0 },
+                right: { geom: [6, 8, 10.41], sides: ['6', '8', null], angles: ['50°', null, null], rot: 14, scaleBoost: 1.15 },
+                reason: "SSA TRAP! In ΔPQR, 50° is NOT the included angle between 6 and 8!"
+            },
+            {
+                answer: 'NONE',
+                // SSA Trap #2: 40° is INCLUDED at A (between 4 & 5), NOT included at Q (between 8 & 10)!
+                left:  { geom: [4, lawCos(4, 5, 40), 5], sides: ['4', null, '5'], angles: ['40°', null, null], rot: 0 },
+                right: { geom: [8, 14.7, 10], sides: ['8', null, '10'], angles: [null, '40°', null], rot: -16, scaleBoost: 1.14 },
+                reason: "SSA TRAP! 40° must sit BETWEEN the two proportional sides to prove SAS!"
+            },
+            {
+                answer: 'NONE',
+                // Broken SSS ratio
+                left:  { geom: [3, 4, 5], sides: ['3', '4', '5'], angles: [null, null, null], rot: 0 },
+                right: { geom: [6, 8, 9], sides: ['6', '8', '9'], angles: [null, null, null], rot: 18, scaleBoost: 1.15 },
+                reason: "NOT Similar! 3/6 = 4/8 = 1/2, but the 3rd side fails: 5/9 ≠ 1/2!"
+            },
+            {
+                answer: 'NONE',
+                // Angle-Sum Mismatch
+                left:  { geom: sidesFromAngles(60, 70, 50), sides: [null, null, null], angles: ['60°', '70°', null], rot: 0 },
+                right: { geom: sidesFromAngles(60, 80, 40), sides: [null, null, null], angles: ['60°', null, '40°'], rot: -18, scaleBoost: 1.14 },
+                reason: "NOT Similar! By 180° sum, ΔABC has (60°,70°,50°) ≠ ΔPQR (60°,80°,40°)!"
+            },
+            {
+                answer: 'NONE',
+                // Included angle equal, but "+2" breaks side proportionality
+                left:  { geom: [3, 5, lawCos(3, 5, 60)], sides: ['3', '5', null], angles: [null, '60°', null], rot: 0 },
+                right: { geom: [5, 7, lawCos(5, 7, 60)], sides: ['5', '7', null], angles: [null, '60°', null], rot: 15, scaleBoost: 1.12 },
+                reason: "NOT Similar! Included 60° matches, but side ratios fail: 3/5 ≠ 5/7!"
+            }
+        ];
+
+        // Bonus Wave Bank: Exact Symbolic Correspondence (ΔABC ~ Δ???)
+        const symbolBank = [
+            {
+                rule: 'AA',
+                left:  { geom: sidesFromAngles(50, 70, 60), sides: [null, null, null], angles: ['50°', '70°', null], rot: 0 },
+                right: { geom: sidesFromAngles(70, 60, 50), sides: [null, null, null], angles: ['70°', null, '50°'], rot: 14, scaleBoost: 1.14 },
+                correct: 'ΔABC ~ ΔRPQ',
+                options: ['ΔABC ~ ΔPQR', 'ΔABC ~ ΔRPQ', 'ΔABC ~ ΔPRQ'],
+                reason: "Match angles: A(50°)↔R, B(70°)↔P, C(60°)↔Q → ΔABC ~ ΔRPQ!"
+            },
+            {
+                rule: 'SSS',
+                left:  { geom: [3, 4, 5], sides: ['3', '4', '5'], angles: [null, null, null], rot: 0 },
+                right: { geom: [8, 10, 6], sides: ['8', '10', '6'], angles: [null, null, null], rot: -18, scaleBoost: 1.16 },
+                correct: 'ΔABC ~ ΔRPQ',
+                options: ['ΔABC ~ ΔPQR', 'ΔABC ~ ΔQPR', 'ΔABC ~ ΔRPQ'],
+                reason: "Match sides ×2: AB(3)↔RP(6), BC(4)↔PQ(8), CA(5)↔QR(10) → ΔABC ~ ΔRPQ!"
+            },
+            {
+                rule: 'SAS',
+                left:  { geom: [3, 5, lawCos(3, 5, 60)], sides: ['3', '5', null], angles: [null, '60°', null], rot: 0 },
+                right: { geom: [10, 6, lawCos(10, 6, 60)], sides: ['10', '6', null], angles: [null, '60°', null], rot: 16, scaleBoost: 1.15 },
+                correct: 'ΔABC ~ ΔRQP',
+                options: ['ΔABC ~ ΔPQR', 'ΔABC ~ ΔRQP', 'ΔABC ~ ΔQRP'],
+                reason: "∠B=∠Q (60°), AB(3)↔RQ(6), BC(5)↔QP(10) → ΔABC ~ ΔRQP!"
+            },
+            {
+                rule: 'AA',
+                left:  { geom: sidesFromAngles(40, 90, 50), sides: [null, null, null], angles: ['40°', '90°', null], rot: 0 },
+                right: { geom: sidesFromAngles(50, 40, 90), sides: [null, null, null], angles: [null, '40°', '90°'], rot: -15, scaleBoost: 1.14 },
+                correct: 'ΔABC ~ ΔQRP',
+                options: ['ΔABC ~ ΔPQR', 'ΔABC ~ ΔQRP', 'ΔABC ~ ΔRPQ'],
+                reason: "Match angles: A(40°)↔Q, B(90°)↔R, C(50°)↔P → ΔABC ~ ΔQRP!"
+            }
+        ];
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            lastCritIdx = -1;
+            lastSymIdx = -1;
+            particles = [];
+            flash = null;
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            roundTransition = false;
+            slideOffset = 200;
+
+            const isBonus = wave % 4 === 0;
+            const critBox = document.getElementById('criteria-controls');
+            const symBox = document.getElementById('symbol-controls');
+
+            if (isBonus) {
+                let idx;
+                do { idx = Math.floor(Math.random() * symbolBank.length); } while (idx === lastSymIdx);
+                lastSymIdx = idx;
+                mission = { isBonus: true, ...symbolBank[idx] };
+
+                maxRoundTime = Math.max(10, 17 - wave * 0.35);
+                document.getElementById('mode-pill').textContent = `★ SYMBOL LOCK (${mission.rule} VERIFIED) ★`;
+                document.getElementById('rule-hint').textContent = "Match corresponding vertices in exact order!";
+                critBox.style.display = 'none';
+                symBox.style.display = 'flex';
+                symBox.innerHTML = '';
+
+                mission.options.forEach((opt, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'sym-btn';
+                    btn.textContent = opt;
+                    btn.onclick = () => fireSymbol(opt);
+                    symBox.appendChild(btn);
+                });
+            } else {
+                let idx;
+                do { idx = Math.floor(Math.random() * criteriaBank.length); } while (idx === lastCritIdx);
+                lastCritIdx = idx;
+                mission = { isBonus: false, ...criteriaBank[idx] };
+
+                maxRoundTime = Math.max(7.5, 14.5 - wave * 0.3);
+                document.getElementById('mode-pill').textContent = "🎯 IDENTIFY CRITERION";
+                document.getElementById('rule-hint').textContent = "Check AA / SSS / SAS — beware non-included angles!";
+                critBox.style.display = 'grid';
+                symBox.style.display = 'none';
+            }
+
+            roundTime = maxRoundTime;
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function handleOutcome(isCorrect, basePts, reason) {
+            roundTransition = true;
+            if (isCorrect) {
+                const timeBonus = Math.round((roundTime / maxRoundTime) * 65);
+                const pts = (basePts + timeBonus) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                flash = { color: "#4caf50", life: 1.0 };
+                spawnParticles(600, 175, "#4caf50", 28);
+                spawnParticles(600, 175, "#ffd54f", 16);
+                showToast(`✓ ${reason} (+${pts})`, "#4caf50");
+
+                setTimeout(() => { if (isPlaying) loadWave(); }, 1250);
+            } else {
+                lives--;
+                combo = 1;
+                updateHUD();
+                triggerShake();
+                flash = { color: "#f44336", life: 1.0 };
+                spawnParticles(600, 175, "#f44336", 24);
+                showToast(`✗ ${reason}`, "#f44336");
+
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m6_3_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    }, 1000);
+                } else {
+                    setTimeout(() => { if (isPlaying) loadWave(); }, 1650);
+                }
+            }
+        }
+
+        function fireCriterion(choice) {
+            if (!isPlaying || roundTransition || !mission || mission.isBonus) return;
+            handleOutcome(choice === mission.answer, 100, mission.reason);
+        }
+
+        function fireSymbol(choice) {
+            if (!isPlaying || roundTransition || !mission || !mission.isBonus) return;
+            handleOutcome(choice === mission.correct, 160, mission.reason);
+        }
+
+        // Exact geometric triangle renderer with non-overlapping vertex, side, and angle tags
+        function drawTriangleCard(tri, cx, cy, vertexNames, strokeCol, fillCol) {
+            const [s01, s12, s20] = tri.geom; // AB, BC, CA
+            const cosB = Math.max(-0.98, Math.min(0.98, (s01 * s01 + s12 * s12 - s20 * s20) / (2 * s01 * s12)));
+            const sinB = Math.sqrt(Math.max(0.01, 1 - cosB * cosB));
+
+            // Raw vertices: 0=A/P, 1=B/Q, 2=C/R
+            let raw = [
+                { x: s01 * cosB, y: -s01 * sinB },
+                { x: 0, y: 0 },
+                { x: s12, y: 0 }
+            ];
+
+            // Center on centroid
+            const gx = (raw[0].x + raw[1].x + raw[2].x) / 3;
+            const gy = (raw[0].y + raw[1].y + raw[2].y) / 3;
+            raw = raw.map(p => ({ x: p.x - gx, y: p.y - gy }));
+
+            // Scale cleanly to target radius
+            const maxR = Math.max(...raw.map(p => Math.hypot(p.x, p.y)));
+            const targetR = 78 * (tri.scaleBoost || 1.0);
+            const scale = targetR / maxR;
+
+            const rad = ((tri.rot || 0) * Math.PI) / 180;
+            const cosR = Math.cos(rad), sinR = Math.sin(rad);
+
+            const pts = raw.map(p => {
+                let sx = p.x * scale * (tri.flip ? -1 : 1);
+                let sy = p.y * scale;
+                return {
+                    x: cx + sx * cosR - sy * sinR,
+                    y: cy + sx * sinR + sy * cosR
+                };
+            });
+
+            // Fill & Stroke Triangle
+            ctx.fillStyle = fillCol;
+            ctx.strokeStyle = strokeCol;
+            ctx.lineWidth = 3.5;
+            ctx.lineJoin = "round";
+            ctx.beginPath();
+            ctx.moveTo(pts[0].x, pts[0].y);
+            ctx.lineTo(pts[1].x, pts[1].y);
+            ctx.lineTo(pts[2].x, pts[2].y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Draw angle arcs & angle labels inside vertices
+            for (let i = 0; i < 3; i++) {
+                const v = pts[i];
+                const pPrev = pts[(i + 2) % 3];
+                const pNext = pts[(i + 1) % 3];
+
+                // Vertex name placed outward from centroid
+                const ox = v.x - cx;
+                const oy = v.y - cy;
+                const oLen = Math.hypot(ox, oy) || 1;
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "900 16px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(vertexNames[i], v.x + (ox / oLen) * 18, v.y + (oy / oLen) * 18);
+
+                if (tri.angles[i]) {
+                    const a1 = Math.atan2(pPrev.y - v.y, pPrev.x - v.x);
+                    const a2 = Math.atan2(pNext.y - v.y, pNext.x - v.x);
+
+                    // Compute shortest interior sweep
+                    let diff = a2 - a1;
+                    while (diff <= -Math.PI) diff += Math.PI * 2;
+                    while (diff > Math.PI) diff -= Math.PI * 2;
+
+                    ctx.strokeStyle = "#ffd54f";
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    if (diff > 0) ctx.arc(v.x, v.y, 20, a1, a1 + diff);
+                    else ctx.arc(v.x, v.y, 20, a1 + diff, a1);
+                    ctx.stroke();
+
+                    // Angle label along inward bisector
+                    const bis = a1 + diff / 2;
+                    const dist = Math.abs(diff) < 0.85 ? 40 : 33;
+                    const lx = v.x + Math.cos(bis) * dist;
+                    const ly = v.y + Math.sin(bis) * dist;
+
+                    ctx.fillStyle = "rgba(11, 16, 24, 0.88)";
+                    ctx.beginPath();
+                    ctx.roundRect(lx - 18, ly - 10, 36, 20, 6);
+                    ctx.fill();
+
+                    ctx.fillStyle = "#ffd54f";
+                    ctx.font = "900 12px monospace";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(tri.angles[i], lx, ly);
+                }
+            }
+
+            // Draw side length pills along outer normal of each side: [0-1, 1-2, 2-0]
+            const edges = [[0, 1, 2], [1, 2, 0], [2, 0, 1]];
+            edges.forEach(([i, j, opp], edgeIdx) => {
+                const lbl = tri.sides[edgeIdx];
+                if (!lbl) return;
+
+                const midX = (pts[i].x + pts[j].x) / 2;
+                const midY = (pts[i].y + pts[j].y) / 2;
+                const ex = pts[j].x - pts[i].x;
+                const ey = pts[j].y - pts[i].y;
+                const eLen = Math.hypot(ex, ey) || 1;
+
+                // Pick normal pointing away from opposite vertex
+                let nx = -ey / eLen;
+                let ny = ex / eLen;
+                const toOppX = pts[opp].x - midX;
+                const toOppY = pts[opp].y - midY;
+                if (nx * toOppX + ny * toOppY > 0) { nx = -nx; ny = -ny; }
+
+                const lx = midX + nx * 19;
+                const ly = midY + ny * 19;
+
+                ctx.fillStyle = "rgba(12, 18, 28, 0.92)";
+                ctx.strokeStyle = strokeCol;
+                ctx.lineWidth = 1.8;
+                ctx.beginPath();
+                ctx.roundRect(lx - 16, ly - 11, 32, 22, 7);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "900 13px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(lbl, lx, ly);
+            });
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (slideOffset > 0) slideOffset = Math.max(0, slideOffset - dt * 950);
+            reticleAngle += dt * 0.9;
+
+            if (flash) {
+                flash.life -= dt * 2.5;
+                if (flash.life <= 0) flash = null;
+            }
+
+            if (isPlaying && !roundTransition) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+
+                if (roundTime <= 0) {
+                    handleOutcome(false, 0, `⏱️ Time's up! ${mission.reason}`);
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0 || flash) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Radar Grid
+            ctx.strokeStyle = "rgba(255,255,255,0.04)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x += 35) { ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); }
+            for (let y = 0; y < canvas.height; y += 35) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+            ctx.stroke();
+
+            // Left Radar Chamber (ΔABC)
+            ctx.fillStyle = "rgba(20, 32, 48, 0.72)";
+            ctx.strokeStyle = "#42a5f5";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.roundRect(30, 26, 335, 290, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#64b5f6";
+            ctx.font = "bold 12px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText("BLUEPRINT  ΔABC", 197, 46);
+
+            // Right Radar Chamber (ΔPQR)
+            ctx.fillStyle = "rgba(28, 28, 42, 0.72)";
+            ctx.strokeStyle = flash ? flash.color : (mission && mission.isBonus ? "#ffd54f" : "#ff9800");
+            ctx.lineWidth = flash ? 4 : 2.5;
+            ctx.beginPath();
+            ctx.roundRect(435, 26, 335, 290, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "bold 12px monospace";
+            ctx.fillText("TARGET  ΔPQR", 602, 46);
+
+            // Rotating targeting reticle behind right triangle
+            ctx.save();
+            ctx.translate(602, 180);
+            ctx.rotate(reticleAngle);
+            ctx.strokeStyle = "rgba(255, 213, 79, 0.14)";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([16, 12]);
+            ctx.beginPath();
+            ctx.arc(0, 0, 108, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+            ctx.setLineDash([]);
+
+            // Center badge
+            ctx.fillStyle = mission && mission.isBonus ? "#ffd54f" : "#90a4ae";
+            ctx.font = "900 24px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(mission && mission.isBonus ? "~" : "~ ?", 400, 176);
+
+            if (mission) {
+                drawTriangleCard(mission.left, 197, 182, ['A', 'B', 'C'], "#42a5f5", "rgba(66, 165, 245, 0.2)");
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.rect(436, 27, 333, 288);
+                ctx.clip();
+                drawTriangleCard(mission.right, 602 + slideOffset, 182, ['P', 'Q', 'R'], "#ffd54f", "rgba(255, 213, 79, 0.18)");
+                ctx.restore();
+            }
+
+            // Flash feedback overlay
+            if (flash) {
+                ctx.fillStyle = flash.color;
+                ctx.globalAlpha = flash.life * 0.22;
+                ctx.beginPath();
+                ctx.roundRect(435, 26, 335, 290, 16);
+                ctx.fill();
+                ctx.globalAlpha = 1;
+            }
+
+            // Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || roundTransition || !mission) return;
+            if (!mission.isBonus) {
+                if (e.key === '1') fireCriterion('AA');
+                else if (e.key === '2') fireCriterion('SSS');
+                else if (e.key === '3') fireCriterion('SAS');
+                else if (e.key === '4') fireCriterion('NONE');
+            } else {
+                if (e.key === '1' && mission.options[0]) fireSymbol(mission.options[0]);
+                else if (e.key === '2' && mission.options[1]) fireSymbol(mission.options[1]);
+                else if (e.key === '3' && mission.options[2]) fireSymbol(mission.options[2]);
+            }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

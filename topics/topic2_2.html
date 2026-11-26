@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zeroes and Coefficients - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .slider-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .slider-group { background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--border-main); flex: 1; min-width: 120px; text-align: center; }
+        .slider-group label { display: block; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+        
+        .greek-letter { font-family: 'Times New Roman', serif; font-style: italic; font-weight: bold; color: var(--btn-main); }
+    </style>
+</head>
+<body class="theme-ch2">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>🔗 Zeroes and Coefficients</h1>
+    <p class="subtitle">Discovering the hidden mathematical links between roots and polynomial equations!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>The Hidden Relationship (Vieta's Formulas)</h2>
+        <p>You do not always need to completely solve a polynomial to know important facts about its zeroes! The coefficients (the numbers attached to the variables, like <em>a, b, c</em>) hold the secret to the <strong>Sum</strong> and <strong>Product</strong> of the zeroes.</p>
+        
+        <table class="formula-table">
+            <tr>
+                <th>Polynomial Type</th>
+                <th>Standard Form</th>
+                <th>Relationship (Roots:α, β, γ)</th>
+            </tr>
+            <tr>
+                <td><strong>Quadratic</strong></td>
+                <td>ax² + bx + c</td>
+                <td>
+                    <strong>Sum (<span class="greek-letter">α + β</span>):</strong> -b / a<br>
+                    <strong>Product (<span class="greek-letter">α × β</span>):</strong> c / a
+                </td>
+            </tr>
+            <tr>
+                <td><strong>Cubic</strong></td>
+                <td>ax³ + bx² + cx + d</td>
+                <td>
+                    <strong>Sum (<span class="greek-letter">α + β + γ</span>):</strong> -b / a<br>
+                    <strong>Sum of Pairs (<span class="greek-letter">αβ + βγ + γα</span>):</strong> c / a<br>
+                    <strong>Product (<span class="greek-letter">α × β × γ</span>):</strong> -d / a
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- WHY DO WE NEED THIS -->
+    <div class="section-box" style="background: #e3f2fd; border: 2px dashed #2196f3;">
+        <h3 style="margin-top: 0; color: #0d47a1;">🤔 Why are these relationships actually useful?</h3>
+        <ul style="line-height: 1.8; color: #1565c0; font-size: 1.1em; margin-bottom: 0;">
+            <li><strong>Speed Checking:</strong> After doing the hard work to find the roots, you can instantly check if your answers are right by adding them together. If they don't exactly match <strong>-b/a</strong>, you made a mistake!</li>
+            <li><strong>Reverse Engineering:</strong> If someone gives you the zeroes (e.g., "build an equation where the roots are 4 and 5"), you can instantly construct the polynomial using the template: <strong>x² - (Sum)x + (Product)</strong>.</li>
+            <li><strong>Solving Board Exam Puzzles:</strong> Exams often ask you to find values like <strong>α² + β²</strong> or <strong>1/α + 1/β</strong>. Using these relationships, you can solve these complex algebra puzzles directly from the coefficients without ever doing the messy work of finding the actual roots!</li>
+        </ul>
+    </div>
+
+    <!-- INTERACTIVE: THE ROOT-COEFFICIENT LINK -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🧮 The Root-Coefficient Link</h2>
+        <p style="text-align: center; color: #666;">Toggle between a Quadratic and Cubic polynomial. Adjust the coefficients below to instantly calculate the sum and product of the zeroes without ever finding the individual roots!</p>
+
+        <div class="interactive-container">
+            <div style="margin-bottom: 20px;">
+                <label class="math-text">Select Polynomial Type:</label>
+                <select id="poly-type" class="input-box" onchange="toggleCubicSlider()">
+                    <option value="quad" selected>Quadratic (Degree 2)</option>
+                    <option value="cubic">Cubic (Degree 3)</option>
+                </select>
+            </div>
+
+            <div class="slider-row">
+                <div class="slider-group">
+                    <label>a = <span id="lbl-a">1</span></label>
+                    <input type="range" id="coef-a" min="-10" max="10" value="1" step="1" oninput="updateVieta()">
+                    <small style="color: #888;">(Leading Coeff)</small>
+                </div>
+                <div class="slider-group">
+                    <label>b = <span id="lbl-b">-5</span></label>
+                    <input type="range" id="coef-b" min="-10" max="10" value="-5" step="1" oninput="updateVieta()">
+                </div>
+                <div class="slider-group">
+                    <label>c = <span id="lbl-c">6</span></label>
+                    <input type="range" id="coef-c" min="-10" max="10" value="6" step="1" oninput="updateVieta()">
+                </div>
+                <div class="slider-group" id="group-d" style="display: none;">
+                    <label>d = <span id="lbl-d">0</span></label>
+                    <input type="range" id="coef-d" min="-10" max="10" value="0" step="1" oninput="updateVieta()">
+                </div>
+            </div>
+
+            <div class="step-box" style="text-align: center; border-left: none; border-top: 5px solid var(--btn-main);">
+                <div style="color: #666; font-size: 1.1em; margin-bottom: 5px;">Generated Polynomial:</div>
+                <div id="live-eq" style="font-size: 2em; font-weight: bold; color: var(--text-main); font-family: 'Times New Roman', serif; font-style: italic;">
+                    x² - 5x + 6
+                </div>
+            </div>
+
+            <div class="live-dashboard" id="dashboard-quad">
+                <div class="dash-card">
+                    <span style="color: #666;">Sum of Roots (<span class="greek-letter">α + β</span>)</span>
+                    <div style="color: var(--btn-main); margin-top: 10px;">-b / a</div>
+                    <span id="out-sum-quad" class="val-num" style="color: #4caf50;">5</span>
+                </div>
+                <div class="dash-card">
+                    <span style="color: #666;">Product of Roots (<span class="greek-letter">αβ</span>)</span>
+                    <div style="color: var(--btn-main); margin-top: 10px;">c / a</div>
+                    <span id="out-prod-quad" class="val-num" style="color: #f44336;">6</span>
+                </div>
+            </div>
+
+            <div class="live-dashboard" id="dashboard-cubic" style="display: none;">
+                <div class="dash-card">
+                    <span style="color: #666;">Sum (<span class="greek-letter">α+β+γ</span>)</span>
+                    <div style="color: var(--btn-main); margin-top: 10px;">-b / a</div>
+                    <span id="out-sum-cub" class="val-num" style="color: #4caf50;">5</span>
+                </div>
+                <div class="dash-card">
+                    <span style="color: #666;">Pair Sum (<span class="greek-letter">αβ+βγ+γα</span>)</span>
+                    <div style="color: var(--btn-main); margin-top: 10px;">c / a</div>
+                    <span id="out-pair-cub" class="val-num" style="color: #ff9800;">6</span>
+                </div>
+                <div class="dash-card">
+                    <span style="color: #666;">Product (<span class="greek-letter">αβγ</span>)</span>
+                    <div style="color: var(--btn-main); margin-top: 10px;">-d / a</div>
+                    <span id="out-prod-cub" class="val-num" style="color: #f44336;">0</span>
+                </div>
+            </div>
+            
+            <div id="vieta-verdict" class="step-box" style="margin-top: 15px; border-color: #2196f3; background: #e3f2fd; color: #0d47a1;">
+                <strong>Instant Analysis:</strong> The roots add up to 5 and multiply to 6. (The actual roots are 2 and 3!)
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: Find the sum and product of the zeroes of the polynomial 3x² - 12x + 9.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Identify Coefficients:</strong> a = 3, b = -12, c = 9.<br><br>
+                <strong>Sum (α + β):</strong> -b / a = -(-12) / 3 = <strong>4</strong>.<br>
+                <strong>Product (αβ):</strong> c / a = 9 / 3 = <strong>3</strong>.
+            </div>
+        </div>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q2: A quadratic polynomial has zeroes whose sum is -2 and product is -8. What is the polynomial?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                A quadratic polynomial can be formed directly using the reverse-engineering formula: <strong>k [ x² - (Sum)x + (Product) ]</strong><br><br>
+                Plug in the values: x² - (-2)x + (-8)<br>
+                <strong>Answer:</strong> x² + 2x - 8
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="topic2_1.html" class="nav-btn chapter-btn">⬅️ Prev Topic</a>
+        <a href="../chapters/chapter2.html" class="nav-btn">📑 Chapter Index</a>
+        <a href="../minigames/m2_2.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="../chapters/chapter3.html" class="nav-btn">Next Chapter ➡️</a>
+    </div>
+
+    <script>
+        function fmtTerm(coeff, variable, isFirst) {
+            if (coeff === 0 && variable !== "") return "";
+            if (coeff === 0 && variable === "") return (isFirst ? "0" : "");
+            
+            let sign = coeff > 0 ? "+" : "-";
+            if (isFirst && coeff > 0) sign = ""; 
+            if (isFirst && coeff < 0) sign = "-";
+            
+            let val = Math.abs(coeff);
+            let displayVal = (val === 1 && variable !== "") ? "" : val;
+            
+            return `${sign ? sign + ' ' : ''}${displayVal}${variable}`;
+        }
+
+        function formatDecimal(num) {
+            return Number.isInteger(num) ? num : num.toFixed(2);
+        }
+
+        function toggleCubicSlider() {
+            let type = document.getElementById('poly-type').value;
+            let groupD = document.getElementById('group-d');
+            let dashQuad = document.getElementById('dashboard-quad');
+            let dashCub = document.getElementById('dashboard-cubic');
+
+            if (type === 'cubic') {
+                groupD.style.display = 'block';
+                dashQuad.style.display = 'none';
+                dashCub.style.display = 'flex';
+            } else {
+                groupD.style.display = 'none';
+                dashQuad.style.display = 'flex';
+                dashCub.style.display = 'none';
+            }
+            updateVieta();
+        }
+
+        function updateVieta() {
+            let type = document.getElementById('poly-type').value;
+            let a = parseFloat(document.getElementById('coef-a').value);
+            let b = parseFloat(document.getElementById('coef-b').value);
+            let c = parseFloat(document.getElementById('coef-c').value);
+            let d = parseFloat(document.getElementById('coef-d').value);
+
+            if (a === 0) {
+                a = 1;
+                document.getElementById('coef-a').value = 1;
+            }
+
+            document.getElementById('lbl-a').textContent = a;
+            document.getElementById('lbl-b').textContent = b;
+            document.getElementById('lbl-c').textContent = c;
+            document.getElementById('lbl-d').textContent = d;
+
+            let eqStr = "";
+            let sum = formatDecimal(-b / a);
+            let verdictStr = "";
+
+            if (type === 'quad') {
+                let term1 = fmtTerm(a, "x²", true);
+                let term2 = fmtTerm(b, "x", term1 === "");
+                let term3 = fmtTerm(c, "", term1 === "" && term2 === "");
+                eqStr = `${term1} ${term2} ${term3}`.trim();
+                
+                let prod = formatDecimal(c / a);
+                
+                document.getElementById('out-sum-quad').textContent = sum;
+                document.getElementById('out-prod-quad').textContent = prod;
+                
+                verdictStr = `<strong>Instant Analysis:</strong> By strictly dividing the coefficients, we know definitively that the 2 roots add up to ${sum} and multiply to ${prod}.`;
+
+            } else if (type === 'cubic') {
+                let term1 = fmtTerm(a, "x³", true);
+                let term2 = fmtTerm(b, "x²", term1 === "");
+                let term3 = fmtTerm(c, "x", term1 === "" && term2 === "");
+                let term4 = fmtTerm(d, "", term1 === "" && term2 === "" && term3 === "");
+                eqStr = `${term1} ${term2} ${term3} ${term4}`.trim();
+                
+                let pair = formatDecimal(c / a);
+                let prod = formatDecimal(-d / a);
+                
+                document.getElementById('out-sum-cub').textContent = sum;
+                document.getElementById('out-pair-cub').textContent = pair;
+                document.getElementById('out-prod-cub').textContent = prod;
+
+                verdictStr = `<strong>Instant Analysis:</strong> The 3 roots add up to ${sum}, their pair-wise products add up to ${pair}, and all three multiplied together equal ${prod}.`;
+            }
+
+            if (eqStr === "") eqStr = "0";
+            document.getElementById('live-eq').textContent = eqStr;
+            document.getElementById('vieta-verdict').innerHTML = verdictStr;
+        }
+
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        window.onload = updateVieta;
+    </script>
+</body>
+</html>

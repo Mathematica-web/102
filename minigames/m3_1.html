@@ -1,0 +1,823 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Line Radar - Minigame 3.1</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .eq-banner {
+            background: #141b26;
+            color: #fff;
+            padding: 10px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .eq-pill-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        .eq-pill {
+            background: #1e2838;
+            border: 2px solid #455a64;
+            border-radius: 10px;
+            padding: 5px 12px;
+            font-family: monospace;
+            font-size: 1.05em;
+            font-weight: 900;
+            color: #fff;
+        }
+        .eq-pill.line1 { border-color: #29b6f6; color: #81d4fa; }
+        .eq-pill.line2 { border-color: #ffd54f; color: #ffe082; }
+        .mission-prompt {
+            font-size: 0.95em;
+            font-weight: 800;
+            color: #a5d6a7;
+        }
+        .radar-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 330px;
+            background: #0b1017;
+            overflow: hidden;
+            cursor: crosshair;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.92em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .radar-controls {
+            background: #141b26;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .ratio-btn-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .ratio-btn {
+            flex: 1;
+            min-width: 145px;
+            padding: 11px 8px;
+            border: none;
+            border-radius: 12px;
+            background: var(--btn-main);
+            color: #fff;
+            font-size: 0.98em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--btn-hover);
+            line-height: 1.25;
+        }
+        .ratio-btn:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0 var(--btn-hover);
+        }
+        .ratio-btn span {
+            display: block;
+            font-size: 0.72em;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+        .plot-status-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #cfd8dc;
+            font-size: 0.95em;
+            font-weight: 700;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .pt-badge {
+            background: #1e2838;
+            border: 1px solid #ffd54f;
+            color: #ffd54f;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-family: monospace;
+        }
+        @media (max-width: 600px) {
+            .eq-pill { font-size: 0.9em; padding: 4px 8px; }
+            .ratio-btn { min-width: 95px; font-size: 0.85em; padding: 9px 5px; }
+            .ratio-btn span { font-size: 0.68em; }
+        }
+    </style>
+</head>
+<body class="theme-ch3">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter3.html" class="nav-btn">⬅️ Chapter 3</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">📡 Line Radar</h1>
+    <p class="subtitle" style="text-align: center;">Plot two <strong>(x, y)</strong> solutions to intersect lines, and scan <strong>a₁/a₂, b₁/b₂, c₁/c₂</strong> ratios!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 620px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">LINE RADAR</div>
+            <p style="font-size: 1.05em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Two Class 10 radar missions alternate on the grid:<br><br>
+                • <strong>PLOT &amp; INTERSECT:</strong> Line 1 is already drawn. Tap any <strong>2 integer points (x, y)</strong> that satisfy Equation 2 to fire your beam and reveal the unique solution!<br>
+                • <strong>RATIO SCANNER:</strong> Compare <strong>a₁/a₂</strong>, <strong>b₁/b₂</strong>, and <strong>c₁/c₂</strong> to classify the pair as <strong>Intersecting</strong>, <strong>Parallel</strong>, or <strong>Coincident</strong>!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ ACTIVATE RADAR</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">RADAR JAMMED</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Missions Cleared: <strong id="final-waves">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REBOOT</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Wave: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- EQUATION BANNER -->
+        <div class="eq-banner">
+            <div class="eq-pill-group">
+                <div class="eq-pill line1" id="eq1-pill">L1: x + y = 5</div>
+                <div class="eq-pill line2" id="eq2-pill">L2: x − y = 1</div>
+            </div>
+            <div class="mission-prompt" id="mission-prompt">Tap 2 points for L2!</div>
+        </div>
+
+        <!-- CANVAS RADAR -->
+        <div class="radar-arena">
+            <canvas id="game-canvas" width="800" height="360"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTEXTUAL CONTROLS -->
+        <div class="radar-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+
+            <!-- Shown during Plot & Intersect waves -->
+            <div class="plot-status-row" id="plot-controls">
+                <span>Tap any 2 grid points (x, y) that solve <strong style="color:#ffe082;">L2</strong>:</span>
+                <span class="pt-badge" id="pts-locked">Points Locked: 0 / 2</span>
+            </div>
+
+            <!-- Shown during Ratio Scanner waves -->
+            <div class="ratio-btn-row" id="ratio-controls" style="display: none;">
+                <button class="ratio-btn" onclick="submitRatio('intersecting')">
+                    ⚔️ INTERSECTING
+                    <span>Unique Solution (a₁/a₂ ≠ b₁/b₂)</span>
+                </button>
+                <button class="ratio-btn" onclick="submitRatio('parallel')">
+                    ═ PARALLEL
+                    <span>No Solution (a₁/a₂ = b₁/b₂ ≠ c₁/c₂)</span>
+                </button>
+                <button class="ratio-btn" onclick="submitRatio('coincident')">
+                    ≡ COINCIDENT
+                    <span>Infinite (a₁/a₂ = b₁/b₂ = c₁/c₂)</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const CX = canvas.width / 2;
+        const CY = canvas.height / 2;
+        const UNIT = 38; // Clean integer grid: X in [-10, 10], Y in [-4, 4]
+        const MAX_GRID_X = 6;
+        const MAX_GRID_Y = 4;
+
+        let isPlaying = false;
+        let waveTransition = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+
+        let mission = null;
+        let lockedPoints = [];
+        let hoverPoint = null;
+        let revealLines = false;
+        let roundTime = 20;
+        let maxRoundTime = 20;
+        let lastTime = 0;
+        let animId = null;
+        let particles = [];
+        let toastTimer = null;
+
+        let highScore = parseInt(localStorage.getItem('math102_m3_1_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function getX(mx) { return CX + mx * UNIT; }
+        function getY(my) { return CY - my * UNIT; }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function formatLinear(a, b, c) {
+            let parts = [];
+            if (a !== 0) {
+                if (a === 1) parts.push("x");
+                else if (a === -1) parts.push("−x");
+                else parts.push(`${a}x`);
+            }
+            if (b !== 0) {
+                if (parts.length === 0) {
+                    if (b === 1) parts.push("y");
+                    else if (b === -1) parts.push("−y");
+                    else parts.push(`${b}y`);
+                } else {
+                    const sign = b > 0 ? "+ " : "− ";
+                    const mag = Math.abs(b) === 1 ? "" : Math.abs(b);
+                    parts.push(`${sign}${mag}y`);
+                }
+            }
+            return `${parts.join(" ")} = ${c}`;
+        }
+
+        function countGridSolutions(a, b, c) {
+            let count = 0;
+            for (let x = -MAX_GRID_X; x <= MAX_GRID_X; x++) {
+                for (let y = -MAX_GRID_Y; y <= MAX_GRID_Y; y++) {
+                    if (a * x + b * y === c) count++;
+                }
+            }
+            return count;
+        }
+
+        // Generates a clean Class 10 Plot & Intersect wave (guaranteed >= 4 integer solutions on grid)
+        function generatePlotMission() {
+            const coeffPool = [
+                [1, 1], [1, -1], [2, 1], [1, 2], [2, -1], [1, -2], [1, 0], [0, 1]
+            ];
+
+            for (let attempt = 0; attempt < 60; attempt++) {
+                const ix = randInt(-3, 3);
+                const iy = randInt(-2, 2);
+                const [a1, b1] = coeffPool[Math.floor(Math.random() * coeffPool.length)];
+                const [a2, b2] = coeffPool[Math.floor(Math.random() * coeffPool.length)];
+
+                // Ensure unique intersection
+                if (a1 * b2 - a2 * b1 === 0) continue;
+
+                const c1 = a1 * ix + b1 * iy;
+                const c2 = a2 * ix + b2 * iy;
+
+                // Ensure L2 is not trivial single-variable on wave 1 and has plenty of visible integer points
+                if (wave === 1 && (a2 === 0 || b2 === 0)) continue;
+                if (countGridSolutions(a2, b2, c2) < 4) continue;
+
+                return {
+                    type: 'plot',
+                    eq1: { a: a1, b: b1, c: c1 },
+                    eq2: { a: a2, b: b2, c: c2 },
+                    ix, iy
+                };
+            }
+            // Safe fallback
+            return {
+                type: 'plot',
+                eq1: { a: 1, b: 1, c: 5 },
+                eq2: { a: 1, b: -1, c: 1 },
+                ix: 3, iy: 2
+            };
+        }
+
+        // Generates a Class 10 Ratio Test wave (a1/a2, b1/b2, c1/c2)
+        function generateRatioMission() {
+            const kinds = ['intersecting', 'parallel', 'coincident'];
+            const kind = kinds[Math.floor(Math.random() * kinds.length)];
+
+            let a1 = randInt(1, 3);
+            let b1 = (Math.random() > 0.5 ? 1 : -1) * randInt(1, 3);
+            let c1 = randInt(1, 5) * (Math.random() > 0.3 ? 1 : -1);
+
+            let a2, b2, c2;
+            const k = [2, 3, -2][Math.floor(Math.random() * 3)];
+
+            if (kind === 'coincident') {
+                a2 = a1 * k;
+                b2 = b1 * k;
+                c2 = c1 * k;
+            } else if (kind === 'parallel') {
+                a2 = a1 * k;
+                b2 = b1 * k;
+                const shift = [-3, -2, 2, 3][Math.floor(Math.random() * 4)];
+                c2 = c1 * k + shift;
+                if (c2 === 0) c2 = 2;
+            } else {
+                // Include classic sign trap (a1/a2 = -b1/b2) 50% of the time!
+                if (Math.random() < 0.5) {
+                    a2 = a1 * k;
+                    b2 = -b1 * k;
+                    c2 = c1 * k;
+                } else {
+                    a2 = randInt(1, 4);
+                    b2 = (Math.random() > 0.5 ? 1 : -1) * randInt(1, 4);
+                    if (a1 * b2 === a2 * b1) b2 = -b2;
+                    c2 = randInt(-6, 6);
+                    if (c2 === 0) c2 = 3;
+                }
+            }
+
+            // Compute exact intersection if intersecting (for visual drawing)
+            let ix = null, iy = null;
+            const det = a1 * b2 - a2 * b1;
+            if (det !== 0) {
+                ix = (c1 * b2 - c2 * b1) / det;
+                iy = (a1 * c2 - a2 * c1) / det;
+            }
+
+            const rA = `${a1}/${a2}`;
+            const rB = `${b1}/${b2}`;
+            const rC = `${c1}/${c2}`;
+            let proof = "";
+            if (kind === 'intersecting') proof = `${rA} ≠ ${rB} → Intersecting (1 Solution)`;
+            else if (kind === 'parallel') proof = `${rA} = ${rB} ≠ ${rC} → Parallel (No Solution)`;
+            else proof = `${rA} = ${rB} = ${rC} → Coincident (Infinite Solutions)`;
+
+            return {
+                type: 'ratio',
+                kind,
+                eq1: { a: a1, b: b1, c: c1 },
+                eq2: { a: a2, b: b2, c: c2 },
+                ix, iy,
+                proof
+            };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            particles = [];
+            isPlaying = true;
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            waveTransition = false;
+            lockedPoints = [];
+            hoverPoint = null;
+            revealLines = false;
+
+            // Wave 1 = Plot, Wave 2 = Ratio, then alternate
+            mission = (wave % 2 === 1) ? generatePlotMission() : generateRatioMission();
+
+            document.getElementById('eq1-pill').textContent = `L1: ${formatLinear(mission.eq1.a, mission.eq1.b, mission.eq1.c)}`;
+            document.getElementById('eq2-pill').textContent = `L2: ${formatLinear(mission.eq2.a, mission.eq2.b, mission.eq2.c)}`;
+
+            if (mission.type === 'plot') {
+                maxRoundTime = Math.max(14, 24 - wave * 0.6);
+                document.getElementById('mission-prompt').textContent = "Tap 2 integer solutions for L2!";
+                document.getElementById('plot-controls').style.display = 'flex';
+                document.getElementById('ratio-controls').style.display = 'none';
+                document.getElementById('pts-locked').textContent = "Points Locked: 0 / 2";
+            } else {
+                maxRoundTime = Math.max(9, 16 - wave * 0.4);
+                document.getElementById('mission-prompt').textContent = "Compare ratios a₁/a₂, b₁/b₂, c₁/c₂!";
+                document.getElementById('plot-controls').style.display = 'none';
+                document.getElementById('ratio-controls').style.display = 'flex';
+            }
+
+            roundTime = maxRoundTime;
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function loseLife(reason) {
+            lives--;
+            combo = 1;
+            updateHUD();
+            showToast(reason, "#f44336");
+
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+
+            if (lives <= 0) {
+                isPlaying = false;
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('math102_m3_1_highscore', highScore);
+                    document.getElementById('high-score-disp').textContent = highScore;
+                }
+                document.getElementById('final-score').textContent = score;
+                document.getElementById('final-waves').textContent = wave - 1;
+                document.getElementById('game-over-screen').style.display = 'flex';
+            }
+        }
+
+        function clearWave(toastText, burstX, burstY) {
+            waveTransition = true;
+            revealLines = true;
+            const timeBonus = Math.round(roundTime * 8);
+            const gained = (100 + timeBonus) * combo;
+            score += gained;
+            combo = Math.min(8, combo + 1);
+            wave++;
+            updateHUD();
+
+            spawnParticles(burstX, burstY, "#4caf50", 28);
+            spawnParticles(burstX, burstY, "#ffd54f", 16);
+            showToast(`${toastText} (+${gained})`, "#4caf50");
+
+            setTimeout(() => {
+                if (isPlaying) loadWave();
+            }, 1400);
+        }
+
+        function submitRatio(choice) {
+            if (!isPlaying || waveTransition || !mission || mission.type !== 'ratio') return;
+            revealLines = true;
+
+            if (choice === mission.kind) {
+                clearWave(`✓ ${mission.proof}`, CX, CY);
+            } else {
+                loseLife(`✗ Wrong! ${mission.proof}`);
+                if (isPlaying) {
+                    waveTransition = true;
+                    setTimeout(() => { if (isPlaying) loadWave(); }, 1650);
+                }
+            }
+        }
+
+        function getNearestGridPoint(e) {
+            const rect = canvas.getBoundingClientRect();
+            const px = (e.clientX - rect.left) * (canvas.width / rect.width);
+            const py = (e.clientY - rect.top) * (canvas.height / rect.height);
+            const gx = Math.round((px - CX) / UNIT);
+            const gy = Math.round((CY - py) / UNIT);
+            if (gx < -MAX_GRID_X || gx > MAX_GRID_X || gy < -MAX_GRID_Y || gy > MAX_GRID_Y) return null;
+            if (Math.hypot(px - getX(gx), py - getY(gy)) > 24) return null;
+            return { x: gx, y: gy };
+        }
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!isPlaying || waveTransition || !mission || mission.type !== 'plot') {
+                hoverPoint = null;
+                return;
+            }
+            hoverPoint = getNearestGridPoint(e);
+        });
+
+        canvas.addEventListener('pointerleave', () => { hoverPoint = null; });
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (!isPlaying || waveTransition || !mission || mission.type !== 'plot') return;
+            const pt = getNearestGridPoint(e);
+            if (!pt) return;
+
+            // Ignore duplicate click on already-locked point
+            if (lockedPoints.some(p => p.x === pt.x && p.y === pt.y)) return;
+
+            const { a, b, c } = mission.eq2;
+            const lhs = a * pt.x + b * pt.y;
+
+            if (lhs === c) {
+                lockedPoints.push(pt);
+                spawnParticles(getX(pt.x), getY(pt.y), "#ffd54f", 16);
+                document.getElementById('pts-locked').textContent = `Points Locked: ${lockedPoints.length} / 2`;
+
+                if (lockedPoints.length === 1) {
+                    showToast(`✓ (${pt.x}, ${pt.y}) solves L2! Pick 1 more point to fire the line!`, "#ffd54f");
+                } else if (lockedPoints.length === 2) {
+                    clearWave(
+                        `✓ Beam Locked! Unique Solution: (${mission.ix}, ${mission.iy})`,
+                        getX(mission.ix),
+                        getY(mission.iy)
+                    );
+                }
+            } else {
+                spawnParticles(getX(pt.x), getY(pt.y), "#f44336", 14);
+                loseLife(`✗ (${pt.x}, ${pt.y}) gives ${lhs}, not ${c}! Try another point for L2.`);
+            }
+        });
+
+        function drawLineEquation(eq, color, lineWidth, dashed) {
+            const { a, b, c } = eq;
+            ctx.strokeStyle = color;
+            ctx.lineWidth = lineWidth;
+            ctx.shadowBlur = dashed ? 0 : 10;
+            ctx.shadowColor = color;
+            if (dashed) ctx.setLineDash([8, 6]);
+
+            ctx.beginPath();
+            if (b === 0) {
+                const xVal = c / a;
+                ctx.moveTo(getX(xVal), 0);
+                ctx.lineTo(getX(xVal), canvas.height);
+            } else {
+                const xMin = -12, xMax = 12;
+                const y1 = (c - a * xMin) / b;
+                const y2 = (c - a * xMax) / b;
+                ctx.moveTo(getX(xMin), getY(y1));
+                ctx.lineTo(getX(xMax), getY(y2));
+            }
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.shadowBlur = 0;
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (isPlaying && !waveTransition) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+
+                if (roundTime <= 0) {
+                    const tip = mission.type === 'ratio'
+                        ? `⏱️ Time's up! ${mission.proof}`
+                        : `⏱️ Time's up! Solution was (${mission.ix}, ${mission.iy})`;
+                    revealLines = true;
+                    loseLife(tip);
+                    if (isPlaying) {
+                        waveTransition = true;
+                        setTimeout(() => { if (isPlaying) loadWave(); }, 1400);
+                    }
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Grid lines
+            ctx.strokeStyle = "rgba(255,255,255,0.08)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = -10; x <= 10; x++) {
+                ctx.moveTo(getX(x), 0); ctx.lineTo(getX(x), canvas.height);
+            }
+            for (let y = -5; y <= 5; y++) {
+                ctx.moveTo(0, getY(y)); ctx.lineTo(canvas.width, getY(y));
+            }
+            ctx.stroke();
+
+            // Axes
+            ctx.strokeStyle = "rgba(255,255,255,0.6)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, CY); ctx.lineTo(canvas.width, CY);
+            ctx.moveTo(CX, 0); ctx.lineTo(CX, canvas.height);
+            ctx.stroke();
+
+            // Axis numbers
+            ctx.fillStyle = "rgba(255,255,255,0.55)";
+            ctx.font = "11px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            for (let x = -MAX_GRID_X; x <= MAX_GRID_X; x++) {
+                if (x !== 0) ctx.fillText(x, getX(x), CY + 15);
+            }
+            ctx.textAlign = "right";
+            for (let y = -MAX_GRID_Y; y <= MAX_GRID_Y; y++) {
+                if (y !== 0) ctx.fillText(y, CX - 6, getY(y) + 4);
+            }
+
+            // Tappable grid dots during Plot mode
+            if (mission && mission.type === 'plot' && !revealLines) {
+                ctx.fillStyle = "rgba(255,255,255,0.22)";
+                for (let x = -MAX_GRID_X; x <= MAX_GRID_X; x++) {
+                    for (let y = -MAX_GRID_Y; y <= MAX_GRID_Y; y++) {
+                        ctx.beginPath();
+                        ctx.arc(getX(x), getY(y), 2.5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+            }
+
+            if (mission) {
+                if (mission.type === 'plot') {
+                    // Always draw L1 in cyan
+                    drawLineEquation(mission.eq1, "#29b6f6", 3.5, false);
+
+                    // Draw L2 once 2 points are locked or wave ends
+                    if (revealLines) {
+                        drawLineEquation(mission.eq2, "#ffd54f", 3.5, false);
+                        // Highlight intersection solution!
+                        const ix = getX(mission.ix);
+                        const iy = getY(mission.iy);
+                        ctx.fillStyle = "#4caf50";
+                        ctx.shadowBlur = 16;
+                        ctx.shadowColor = "#4caf50";
+                        ctx.beginPath();
+                        ctx.arc(ix, iy, 10, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.shadowBlur = 0;
+                        ctx.strokeStyle = "#ffffff";
+                        ctx.lineWidth = 2.5;
+                        ctx.stroke();
+
+                        ctx.fillStyle = "#a5d6a7";
+                        ctx.font = "bold 14px monospace";
+                        ctx.textAlign = "center";
+                        ctx.fillText(`(${mission.ix}, ${mission.iy})`, ix, iy - 16);
+                    }
+
+                    // Hover reticle
+                    if (hoverPoint && !revealLines) {
+                        const hx = getX(hoverPoint.x);
+                        const hy = getY(hoverPoint.y);
+                        ctx.strokeStyle = "rgba(255, 213, 79, 0.85)";
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(hx, hy, 12, 0, Math.PI * 2);
+                        ctx.stroke();
+
+                        ctx.fillStyle = "#ffd54f";
+                        ctx.font = "bold 12px monospace";
+                        ctx.textAlign = "center";
+                        ctx.fillText(`(${hoverPoint.x}, ${hoverPoint.y})`, hx, hy - 16);
+                    }
+
+                    // Locked points
+                    lockedPoints.forEach(p => {
+                        ctx.fillStyle = "#ffd54f";
+                        ctx.beginPath();
+                        ctx.arc(getX(p.x), getY(p.y), 7, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = "#fff";
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+                    });
+                } else {
+                    // RATIO SCANNER MODE
+                    if (revealLines) {
+                        // Draw both lines so student sees the visual geometry of the ratio test!
+                        drawLineEquation(mission.eq1, "#29b6f6", 5, false);
+                        drawLineEquation(mission.eq2, "#ffd54f", 3, mission.kind === 'coincident');
+
+                        if (mission.kind === 'intersecting' && mission.ix !== null) {
+                            const ix = getX(mission.ix);
+                            const iy = getY(mission.iy);
+                            if (ix > 10 && ix < canvas.width - 10 && iy > 10 && iy < canvas.height - 10) {
+                                ctx.fillStyle = "#4caf50";
+                                ctx.beginPath();
+                                ctx.arc(ix, iy, 8, 0, Math.PI * 2);
+                                ctx.fill();
+                                ctx.strokeStyle = "#fff";
+                                ctx.lineWidth = 2;
+                                ctx.stroke();
+                            }
+                        }
+                    } else {
+                        // Sleek Ratio Comparison HUD card right on the radar screen
+                        ctx.fillStyle = "rgba(18, 25, 38, 0.92)";
+                        ctx.strokeStyle = "#ffd54f";
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.roundRect(CX - 230, CY - 85, 460, 170, 16);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = "#90caf9";
+                        ctx.font = "bold 13px monospace";
+                        ctx.textAlign = "center";
+                        ctx.fillText("RATIO SCANNER — CLASSIFY BEFORE TIME RUNS OUT", CX, CY - 54);
+
+                        ctx.fillStyle = "#81d4fa";
+                        ctx.font = "900 24px monospace";
+                        ctx.fillText(formatLinear(mission.eq1.a, mission.eq1.b, mission.eq1.c), CX, CY - 12);
+
+                        ctx.fillStyle = "#ffe082";
+                        ctx.fillText(formatLinear(mission.eq2.a, mission.eq2.b, mission.eq2.c), CX, CY + 28);
+
+                        ctx.fillStyle = "#cfd8dc";
+                        ctx.font = "bold 13px monospace";
+                        ctx.fillText(`a₁/a₂ = ${mission.eq1.a}/${mission.eq2.a}   |   b₁/b₂ = ${mission.eq1.b}/${mission.eq2.b}   |   c₁/c₂ = ${mission.eq1.c}/${mission.eq2.c}`, CX, CY + 64);
+                    }
+                }
+            }
+
+            // Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        render(0);
+    </script>
+</body>
+</html>

@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Median Ladder - Minigame 13.3</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .med-banner {
+            background: #141a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .rule-hint {
+            font-family: monospace;
+            font-size: 0.92em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .med-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 335px;
+            background: #0a1018;
+            overflow: hidden;
+            cursor: pointer;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.9em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .med-controls {
+            background: #141a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .opt-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .med-btn {
+            flex: 1;
+            min-width: 112px;
+            padding: 13px 8px;
+            border: 2px solid var(--border-main);
+            border-radius: 12px;
+            background: #1d2738;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.12em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0d131c;
+            line-height: 1.25;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .med-btn:hover { background: var(--btn-main); }
+        .med-btn:active { transform: translateY(3px); box-shadow: none; }
+        .med-btn span {
+            display: block;
+            font-family: inherit;
+            font-size: 0.6em;
+            font-weight: 600;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .med-btn { min-width: 86px; font-size: 0.92em; padding: 10px 5px; }
+            .rule-hint { font-size: 0.8em; }
+        }
+    </style>
+</head>
+<body class="theme-ch13">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter13.html" class="nav-btn">⬅️ Chapter 13</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">🪜 Median Ladder</h1>
+    <p class="subtitle" style="text-align: center;">Spot where the <strong>Cumulative Frequency (CF)</strong> crosses <strong>N/2</strong>, lock clean Medians, and balance <strong>3 Median = Mode + 2 Mean</strong>!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 625px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">MEDIAN LADDER</div>
+            <p style="font-size: 1.04em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Master <strong>Median of Grouped Data</strong> visually with zero tedious tables:<br><br>
+                • <strong>🪜 CF LADDER TAP:</strong> Tap the FIRST rung where <strong>CF ≥ N/2</strong> to lock the <strong>Median Class</strong> (and spot the preceding <strong>cf</strong>!).<br>
+                • <strong>🎯 CLEAN MEDIAN LOCK:</strong> Use <strong>Median = l + [(N/2 − cf) / f] × h</strong> with crisp mental-math numbers.<br>
+                • <strong>🔺 EMPIRICAL TRIANGLE:</strong> Use <strong>3 Median = Mode + 2 Mean</strong> to unlock the missing central tendency!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ CLIMB LADDER</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">LADDER SLIPPED</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Medians Locked: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REPLAY</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Wave: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="med-banner">
+            <span class="mode-pill" id="mode-pill">🪜 CF LADDER TAP</span>
+            <span class="rule-hint" id="rule-hint">Tap the FIRST class where Cumulative Frequency ≥ N/2!</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="med-arena">
+            <canvas id="game-canvas" width="800" height="345"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="med-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+            <div class="opt-row" id="opt-controls"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const CLASSES = ["0–10", "10–20", "20–30", "30–40", "40–50"];
+        const BAR_W = 104;
+        const BAR_GAP = 16;
+        const START_X = 110;
+        const BASE_Y = 285;
+
+        let isPlaying = false;
+        let roundActive = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let mission = null;
+        let rungGrow = 0;
+        let hoverIdx = -1;
+        let revealProof = false;
+        let roundTime = 14;
+        let maxRoundTime = 14;
+        let lastTime = 0;
+        let animId = null;
+        let particles = [];
+        let toastTimer = null;
+
+        let highScore = parseInt(localStorage.getItem('math102_m13_3_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function shuffleArr(arr) {
+            const c = [...arr];
+            for (let i = c.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [c[i], c[j]] = [c[j], c[i]];
+            }
+            return c;
+        }
+
+        function pickFrom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function getRungRect(idx, cfVal, N) {
+            const h = (cfVal / N) * 195 * rungGrow;
+            const x = START_X + idx * (BAR_W + BAR_GAP);
+            return { x, y: BASE_Y - h, w: BAR_W, h };
+        }
+
+        // Mode 1: Tap the first rung where CF >= N/2 (Median Class!)
+        function generateLadderMission() {
+            const N = pickFrom([20, 30, 40, 50, 60]);
+            const halfN = N / 2;
+
+            // Build 5 positive integer frequencies summing to N
+            let freqs;
+            for (let tries = 0; tries < 50; tries++) {
+                const raw = [randInt(2, 12), randInt(3, 14), randInt(4, 16), randInt(3, 14), randInt(2, 12)];
+                const sum = raw.reduce((a, b) => a + b, 0);
+                const scaled = raw.map(v => Math.max(2, Math.round((v / sum) * N)));
+                let diff = N - scaled.reduce((a, b) => a + b, 0);
+                scaled[2] += diff;
+                if (scaled.every(v => v >= 2)) {
+                    freqs = scaled;
+                    break;
+                }
+            }
+            if (!freqs) freqs = [4, 8, 12, 10, 6];
+
+            const cfs = [];
+            let acc = 0;
+            let medIdx = 0;
+            let found = false;
+            freqs.forEach((f, i) => {
+                acc += f;
+                cfs.push(acc);
+                if (!found && acc >= halfN) {
+                    medIdx = i;
+                    found = true;
+                }
+            });
+
+            const prevCF = medIdx > 0 ? cfs[medIdx - 1] : 0;
+            return {
+                mode: 'ladder',
+                N: acc,
+                halfN: acc / 2,
+                freqs,
+                cfs,
+                medIdx,
+                prevCF,
+                answer: String(medIdx),
+                lesson: `N/2 = ${acc / 2} → First CF ≥ ${acc / 2} is ${cfs[medIdx]} in ${CLASSES[medIdx]} (preceding cf = ${prevCF})!`
+            };
+        }
+
+        // Mode 2: Clean Median Formula Lock (100% verified crisp integer/.5 answers!)
+        const CLEAN_MEDIANS = [
+            { N: 40, cf: 15, f: 10, offset: 5 },
+            { N: 40, cf: 14, f: 10, offset: 6 },
+            { N: 40, cf: 16, f: 10, offset: 4 },
+            { N: 50, cf: 15, f: 20, offset: 5 },
+            { N: 50, cf: 19, f: 20, offset: 3 },
+            { N: 50, cf: 11, f: 20, offset: 7 },
+            { N: 60, cf: 24, f: 10, offset: 6 },
+            { N: 60, cf: 22, f: 20, offset: 4 },
+            { N: 60, cf: 15, f: 20, offset: 7.5 },
+            { N: 40, cf: 12, f: 16, offset: 5 }
+        ];
+
+        function generateCalcMission() {
+            const pick = pickFrom(CLEAN_MEDIANS);
+            const medIdx = randInt(1, 3);
+            const l = medIdx * 10;
+            const halfN = pick.N / 2;
+            const exactMed = l + pick.offset;
+
+            // Build 5 matching frequencies so the visual CF ladder is 100% authentic!
+            const freqs = [0, 0, 0, 0, 0];
+            // Distribute pick.cf across classes before medIdx
+            let remBefore = pick.cf;
+            for (let i = 0; i < medIdx; i++) {
+                if (i === medIdx - 1) freqs[i] = remBefore;
+                else {
+                    const part = Math.max(2, Math.floor(remBefore / (medIdx - i)));
+                    freqs[i] = part;
+                    remBefore -= part;
+                }
+            }
+            freqs[medIdx] = pick.f;
+            let remAfter = pick.N - (pick.cf + pick.f);
+            for (let i = medIdx + 1; i < 5; i++) {
+                if (i === 4) freqs[i] = remAfter;
+                else {
+                    const part = Math.max(2, Math.floor(remAfter / (5 - i)));
+                    freqs[i] = part;
+                    remAfter -= part;
+                }
+            }
+
+            const cfs = [];
+            let acc = 0;
+            freqs.forEach(v => { acc += v; cfs.push(acc); });
+
+            const answer = `${exactMed}`;
+            const alt1 = `${l + (10 - pick.offset)}`;
+            const alt2 = pick.offset === 5 ? `${l + 2}` : `${l + 5}`;
+            const set = new Set([answer, alt1, alt2, `${l + 8}`]);
+            const options = shuffleArr(Array.from(set).slice(0, 3));
+
+            return {
+                mode: 'calc',
+                N: pick.N,
+                halfN,
+                cf: pick.cf,
+                f: pick.f,
+                l,
+                medIdx,
+                freqs,
+                cfs,
+                exactMed,
+                answer,
+                options,
+                lesson: `Median = ${l} + [(${halfN} − ${pick.cf}) / ${pick.f}] × 10 = ${l} + ${pick.offset} = ${exactMed}!`
+            };
+        }
+
+        // Mode 3: Empirical Relationship Triangle (3 Median = Mode + 2 Mean)
+        const EMPIRICAL_TRIPLES = [
+            { mean: 20, median: 22, mode: 26 },
+            { mean: 25, median: 24, mode: 22 },
+            { mean: 15, median: 18, mode: 24 },
+            { mean: 30, median: 28, mode: 24 },
+            { mean: 12, median: 14, mode: 18 },
+            { mean: 40, median: 42, mode: 46 },
+            { mean: 18, median: 20, mode: 24 },
+            { mean: 24, median: 24, mode: 24 }
+        ];
+
+        function generateEmpiricalMission() {
+            const t = pickFrom(EMPIRICAL_TRIPLES);
+            const ask = pickFrom(['mode', 'median', 'mean']);
+            const ansVal = t[ask];
+            const answer = `${ansVal}`;
+
+            const set = new Set([answer, `${ansVal + 2}`, `${Math.max(2, ansVal - 2)}`, `${ansVal + 4}`]);
+            const options = shuffleArr(Array.from(set).slice(0, 3));
+
+            let lesson;
+            if (ask === 'mode') {
+                lesson = `Mode = 3(${t.median}) − 2(${t.mean}) = ${3 * t.median} − ${2 * t.mean} = ${t.mode}!`;
+            } else if (ask === 'median') {
+                lesson = `3 Median = ${t.mode} + 2(${t.mean}) = ${t.mode + 2 * t.mean} → Median = ${t.median}!`;
+            } else {
+                lesson = `2 Mean = 3(${t.median}) − ${t.mode} = ${3 * t.median - t.mode} → Mean = ${t.mean}!`;
+            }
+
+            return {
+                mode: 'empirical',
+                ...t,
+                ask,
+                answer,
+                options,
+                lesson
+            };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            particles = [];
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            roundActive = true;
+            rungGrow = 0;
+            hoverIdx = -1;
+            revealProof = false;
+
+            const mod = wave % 3;
+            if (mod === 1) mission = generateLadderMission();
+            else if (mod === 2) mission = generateCalcMission();
+            else mission = generateEmpiricalMission();
+
+            const box = document.getElementById('opt-controls');
+            box.innerHTML = '';
+
+            if (mission.mode === 'ladder') {
+                maxRoundTime = Math.max(7, 12.5 - wave * 0.25);
+                document.getElementById('mode-pill').textContent = `🪜 CF LADDER (N = ${mission.N})`;
+                document.getElementById('rule-hint').textContent = `N/2 = ${mission.halfN} → Tap the FIRST class where CF ≥ ${mission.halfN}!`;
+                CLASSES.forEach((cls, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'med-btn';
+                    btn.innerHTML = `${cls}<span>Key ${i + 1}</span>`;
+                    btn.onclick = () => submitAnswer(String(i));
+                    box.appendChild(btn);
+                });
+            } else if (mission.mode === 'calc') {
+                maxRoundTime = Math.max(10, 17 - wave * 0.35);
+                document.getElementById('mode-pill').textContent = "🎯 CLEAN MEDIAN LOCK";
+                document.getElementById('rule-hint').textContent = `l=${mission.l}, N/2=${mission.halfN}, cf=${mission.cf}, f=${mission.f}, h=10 → Median = ?`;
+                mission.options.forEach((opt, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'med-btn';
+                    btn.innerHTML = `Median = ${opt}<span>Key ${i + 1}</span>`;
+                    btn.onclick = () => submitAnswer(opt);
+                    box.appendChild(btn);
+                });
+            } else {
+                maxRoundTime = Math.max(9, 15 - wave * 0.3);
+                const askName = mission.ask.toUpperCase();
+                document.getElementById('mode-pill').textContent = "🔺 EMPIRICAL FORMULA";
+                document.getElementById('rule-hint').textContent = `3 Median = Mode + 2 Mean → Unlock ${askName}!`;
+                mission.options.forEach((opt, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'med-btn';
+                    btn.innerHTML = `${askName} = ${opt}<span>Key ${i + 1}</span>`;
+                    btn.onclick = () => submitAnswer(opt);
+                    box.appendChild(btn);
+                });
+            }
+
+            roundTime = maxRoundTime;
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function submitAnswer(choice) {
+            if (!isPlaying || !roundActive || !mission) return;
+            roundActive = false;
+            revealProof = true;
+
+            const hit = choice === mission.answer;
+            let bx = 400, by = 175;
+            if (mission.mode !== 'empirical') {
+                const r = getRungRect(mission.medIdx, mission.cfs[mission.medIdx], mission.N);
+                bx = r.x + r.w / 2;
+                by = r.y;
+            }
+
+            if (hit) {
+                const timeBonus = Math.round((roundTime / maxRoundTime) * 65);
+                const pts = (100 + timeBonus) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(bx, by, "#4caf50", 28);
+                spawnParticles(bx, by, "#ffd54f", 16);
+                showToast(`✓ ${mission.lesson} (+${pts})`, "#4caf50");
+                setTimeout(() => { if (isPlaying) loadWave(); }, 1350);
+            } else {
+                lives--;
+                combo = 1;
+                updateHUD();
+                triggerShake();
+                spawnParticles(bx, by, "#f44336", 24);
+                showToast(`✗ ${mission.lesson}`, "#f44336");
+
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m13_3_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    }, 1050);
+                } else {
+                    setTimeout(() => { if (isPlaying) loadWave(); }, 1700);
+                }
+            }
+        }
+
+        // Direct canvas tapping on CF Ladder rungs!
+        function getCanvasPoint(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (e.clientX - rect.left) * (canvas.width / rect.width),
+                y: (e.clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        function hitTestRung(pt) {
+            if (!mission || mission.mode !== 'ladder') return -1;
+            for (let i = 0; i < 5; i++) {
+                const r = getRungRect(i, mission.cfs[i], mission.N);
+                if (pt.x >= r.x && pt.x <= r.x + r.w && pt.y >= r.y - 26 && pt.y <= BASE_Y + 26) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'ladder') {
+                hoverIdx = -1;
+                return;
+            }
+            hoverIdx = hitTestRung(getCanvasPoint(e));
+        });
+
+        canvas.addEventListener('pointerleave', () => { hoverIdx = -1; });
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'ladder') return;
+            const idx = hitTestRung(getCanvasPoint(e));
+            if (idx !== -1) submitAnswer(String(idx));
+        });
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (rungGrow < 1) rungGrow = Math.min(1, rungGrow + dt * 4.2);
+
+            if (isPlaying && roundActive) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+                if (roundTime <= 0) {
+                    submitAnswer('__TIMEOUT__');
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function drawLadderScene() {
+            // Horizontal gridlines
+            ctx.strokeStyle = "rgba(255,255,255,0.06)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let y = BASE_Y; y >= 70; y -= 48) {
+                ctx.moveTo(75, y); ctx.lineTo(735, y);
+            }
+            ctx.stroke();
+
+            // Baseline
+            ctx.strokeStyle = "rgba(255,255,255,0.5)";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(75, BASE_Y); ctx.lineTo(735, BASE_Y);
+            ctx.stroke();
+
+            const showRoles = mission.mode === 'calc' || revealProof;
+
+            // Draw ascending CF Ladder bars
+            for (let i = 0; i < 5; i++) {
+                const cf = mission.cfs[i];
+                const f = mission.freqs[i];
+                const r = getRungRect(i, cf, mission.N);
+                const isMed = i === mission.medIdx;
+                const isPrev = i === mission.medIdx - 1;
+                const isHov = i === hoverIdx && roundActive;
+
+                let fillCol = "rgba(66, 165, 245, 0.24)";
+                let strokeCol = "#42a5f5";
+                if (showRoles && isMed) {
+                    fillCol = "rgba(76, 175, 80, 0.34)";
+                    strokeCol = "#66bb6a";
+                } else if (showRoles && isPrev) {
+                    fillCol = "rgba(171, 71, 188, 0.3)";
+                    strokeCol = "#ce93d8";
+                } else if (isHov) {
+                    fillCol = "rgba(255, 213, 79, 0.24)";
+                    strokeCol = "#ffd54f";
+                }
+
+                ctx.fillStyle = fillCol;
+                ctx.strokeStyle = strokeCol;
+                ctx.lineWidth = (showRoles && isMed) || isHov ? 3.5 : 2.5;
+                ctx.beginPath();
+                ctx.roundRect(r.x, r.y, r.w, r.h, [10, 10, 0, 0]);
+                ctx.fill();
+                ctx.stroke();
+
+                // CF label above rung & frequency f inside rung
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "900 16px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "alphabetic";
+                ctx.fillText(`CF=${cf}`, r.x + r.w / 2, r.y - 8);
+
+                if (r.h > 28) {
+                    ctx.fillStyle = "rgba(255,255,255,0.75)";
+                    ctx.font = "bold 12px monospace";
+                    ctx.fillText(`f=${f}`, r.x + r.w / 2, BASE_Y - 10);
+                }
+
+                if (showRoles) {
+                    if (isMed) {
+                        ctx.fillStyle = "#66bb6a";
+                        ctx.font = "900 12px monospace";
+                        ctx.fillText("MEDIAN CLASS", r.x + r.w / 2, r.y - 26);
+                    } else if (isPrev) {
+                        ctx.fillStyle = "#ce93d8";
+                        ctx.font = "900 12px monospace";
+                        ctx.fillText("PREV cf", r.x + r.w / 2, r.y - 26);
+                    }
+                }
+
+                ctx.fillStyle = (showRoles && isMed) ? "#66bb6a" : "#cfd8dc";
+                ctx.font = "bold 13px monospace";
+                ctx.fillText(CLASSES[i], r.x + r.w / 2, BASE_Y + 22);
+            }
+
+            // Glowing Horizontal N/2 Threshold Laser!
+            const halfY = BASE_Y - (mission.halfN / mission.N) * 195;
+            ctx.strokeStyle = "#ffd54f";
+            ctx.lineWidth = 3;
+            ctx.setLineDash([10, 6]);
+            ctx.shadowBlur = 12;
+            ctx.shadowColor = "#ffd54f";
+            ctx.beginPath();
+            ctx.moveTo(75, halfY);
+            ctx.lineTo(735, halfY);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = "#162030";
+            ctx.strokeStyle = "#ffd54f";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(12, halfY - 14, 78, 28, 8);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "900 12px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(`N/2=${mission.halfN}`, 51, halfY);
+
+            // Exact Median readout once solved in calc mode
+            if (revealProof && mission.mode === 'calc') {
+                ctx.fillStyle = "#a5d6a7";
+                ctx.font = "900 15px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "alphabetic";
+                ctx.fillText(`✓ Exact Median = ${mission.exactMed}`, 400, BASE_Y + 44);
+            }
+        }
+
+        function drawEmpiricalScene() {
+            const top = { x: 400, y: 102 };
+            const left = { x: 215, y: 248 };
+            const right = { x: 585, y: 248 };
+
+            ctx.fillStyle = "#90caf9";
+            ctx.font = "bold 14px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText("🔺 EMPIRICAL FORMULA:  3 × MEDIAN  =  MODE  +  2 × MEAN", 400, 42);
+
+            // Connecting energy triangle
+            ctx.strokeStyle = "rgba(255, 213, 79, 0.45)";
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(top.x, top.y);
+            ctx.lineTo(left.x, left.y);
+            ctx.lineTo(right.x, right.y);
+            ctx.closePath();
+            ctx.stroke();
+
+            // Center equation badge
+            ctx.fillStyle = "#162030";
+            ctx.strokeStyle = "#42a5f5";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(310, 178, 180, 34, 10);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#81d4fa";
+            ctx.font = "900 13px monospace";
+            ctx.textBaseline = "middle";
+            ctx.fillText("3 Med = Mode + 2 Mean", 400, 195);
+
+            // 3 Glowing Central Tendency Nodes
+            const nodes = [
+                { pt: top,   key: 'median', title: 'MEDIAN', val: mission.median, mult: '×3', col: '#66bb6a' },
+                { pt: left,  key: 'mode',   title: 'MODE',   val: mission.mode,   mult: '×1', col: '#ffd54f' },
+                { pt: right, key: 'mean',   title: 'MEAN',   val: mission.mean,   mult: '×2', col: '#42a5f5' }
+            ];
+
+            nodes.forEach(n => {
+                const isAsk = n.key === mission.ask;
+                const showVal = !isAsk || revealProof;
+
+                ctx.fillStyle = isAsk ? (revealProof ? "#1b4332" : "#2b2210") : "#162234";
+                ctx.strokeStyle = isAsk ? (revealProof ? "#66bb6a" : "#ffd54f") : n.col;
+                ctx.lineWidth = isAsk ? 4 : 3;
+                if (isAsk && !revealProof) {
+                    ctx.shadowBlur = 18;
+                    ctx.shadowColor = "#ffd54f";
+                }
+                ctx.beginPath();
+                ctx.roundRect(n.pt.x - 86, n.pt.y - 36, 172, 72, 16);
+                ctx.fill();
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                ctx.fillStyle = n.col;
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "alphabetic";
+                ctx.fillText(`${n.title} (${n.mult})`, n.pt.x, n.pt.y - 10);
+
+                ctx.fillStyle = isAsk && !revealProof ? "#ffd54f" : "#ffffff";
+                ctx.font = "900 26px monospace";
+                ctx.textBaseline = "middle";
+                ctx.fillText(showVal ? n.val : "?", n.pt.x, n.pt.y + 14);
+            });
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            if (mission) {
+                if (mission.mode === 'empirical') drawEmpiricalScene();
+                else drawLadderScene();
+            }
+
+            // Particles (strictly guarded against negative radius)
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || !roundActive || !mission) return;
+            if (mission.mode === 'ladder') {
+                const idx = ['1', '2', '3', '4', '5'].indexOf(e.key);
+                if (idx !== -1) submitAnswer(String(idx));
+            } else {
+                const idx = ['1', '2', '3'].indexOf(e.key);
+                if (idx !== -1 && mission.options[idx]) submitAnswer(mission.options[idx]);
+            }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

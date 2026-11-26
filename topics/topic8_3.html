@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trigonometric Identities - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; width: auto; min-width: 100px; }
+        .select-box { padding: 10px; font-size: 1.1em; border: 2px solid var(--border-main); border-radius: 10px; outline: none; background: white; color: #333; margin: 5px; font-weight: bold; cursor: pointer; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin: 5px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
+        .comparison-table th, .comparison-table td { padding: 15px; border: 2px solid var(--border-main); text-align: center; font-size: 1.1em; line-height: 1.4; }
+        .comparison-table th { background: var(--btn-main); color: white; }
+        .comparison-table td { color: #333; }
+        
+        .slider-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .slider-group { background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--border-main); flex: 1; min-width: 120px; text-align: center; }
+        .slider-group label { display: block; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        .svg-canvas { width: 100%; max-width: 600px; height: auto; background: #fff; border-radius: 10px; border: 2px solid #ddd; margin: 0 auto 20px auto; display: block; }
+        
+        .fraction { display: inline-block; vertical-align: middle; margin: 0 5px; text-align: center; font-size: 1.1em; font-weight: bold; }
+        .fraction span { display: block; padding: 2px 5px; }
+        .fraction span.fdn { border-top: 2px solid #333; }
+        
+        .ratio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin: 20px 0; }
+        .ratio-card { background: var(--bg-light); padding: 15px; border-radius: 10px; border: 2px dashed var(--btn-main); text-align: center; font-size: 1.2em; font-weight: bold; color: var(--text-main); }
+        
+        .calc-step { display: none; padding: 15px; margin-top: 10px; border-radius: 8px; border-left: 4px solid var(--btn-main); background: var(--bg-light); font-size: 1.2em; text-align: center; animation: fadeIn 0.5s ease-in; color: #333;}
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .ident-highlight { font-size: 1.4em; color: #1565c0; font-weight: bold; padding: 10px; background: #e3f2fd; border-radius: 10px; display: inline-block; border: 2px solid #2196f3; }
+        
+        .line-highlight { transition: stroke-width 0.3s ease-in-out; }
+    </style>
+</head>
+<body class="theme-ch8">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>🧬 Trigonometric Identities</h1>
+    <p class="subtitle">The unbreakable laws that bind sine, cosine, and tangent together!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>The Three Pillars of Trigonometry</h2>
+        <p>An equation is called an <strong>Identity</strong> when it is true for <em>every single value</em> of the variable involved. In trigonometry, there are three fundamental identities that form the backbone of advanced mathematics. They are known as the Pythagorean Identities because they all originate directly from Pythagoras' Theorem!</p>
+        
+        <table class="comparison-table">
+            <tr>
+                <th>Identity Name</th>
+                <th>The Formula</th>
+                <th>Valid Angle Range</th>
+            </tr>
+            <tr>
+                <td style="background: #e3f2fd; color: #1565c0; font-weight: bold;">The Sine-Cosine Identity</td>
+                <td class="math-text">sin²θ + cos²θ = 1</td>
+                <td>0° ≤ θ ≤ 90°</td>
+            </tr>
+            <tr>
+                <td style="background: #e8f5e9; color: #2e7d32; font-weight: bold;">The Secant-Tangent Identity</td>
+                <td class="math-text">sec²θ - tan²θ = 1<br><span style="font-size: 0.8em; color: #555;">(Often written: 1 + tan²θ = sec²θ)</span></td>
+                <td>0° ≤ θ < 90°<br><span style="font-size: 0.7em;">(Undefined at 90°)</span></td>
+            </tr>
+            <tr>
+                <td style="background: #fff3e0; color: #e65100; font-weight: bold;">The Cosecant-Cotangent Identity</td>
+                <td class="math-text">csc²θ - cot²θ = 1<br><span style="font-size: 0.8em; color: #555;">(Often written: 1 + cot²θ = csc²θ)</span></td>
+                <td>0° < θ ≤ 90°<br><span style="font-size: 0.7em;">(Undefined at 0°)</span></td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE UNIVERSAL IDENTITY VERIFIER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🔮 1. The Universal Identity Verifier</h2>
+        <p style="text-align: center; color: #666;">Choose an identity and warp the triangle by changing angle θ. The engine will square the ratios in real-time. Notice how they <em>always</em> cancel out to exactly 1, no matter how extreme the triangle gets!</p>
+
+        <div class="interactive-container">
+            <div style="text-align: center; margin-bottom: 20px;">
+                <select id="ident-select" class="select-box" onchange="updateVerifier()">
+                    <option value="sin_cos">Identity 1: sin²θ + cos²θ = 1</option>
+                    <option value="sec_tan">Identity 2: sec²θ - tan²θ = 1</option>
+                    <option value="csc_cot">Identity 3: csc²θ - cot²θ = 1</option>
+                </select>
+            </div>
+
+            <div class="slider-row">
+                <div class="slider-group" style="border-color: var(--btn-main);">
+                    <label>Angle θ = <span id="lbl-ang">45</span>°</label>
+                    <input type="range" id="sim1-ang" min="5" max="85" value="45" step="1" oninput="updateVerifier()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 500 350">
+                <!-- Grid Lines Context -->
+                <line x1="50" y1="300" x2="450" y2="300" stroke="#ccc" stroke-width="2" />
+                <line x1="100" y1="50" x2="100" y2="320" stroke="#ccc" stroke-width="2" />
+
+                <!-- Dynamic Triangle -->
+                <polygon id="poly-ver" points="100,300 300,300 100,100" fill="rgba(33, 150, 243, 0.15)" stroke="#2196f3" stroke-width="3"/>
+                <polyline id="poly-right" points="100,280 120,280 120,300" fill="none" stroke="#333" stroke-width="2"/>
+                
+                <!-- Angle Arc -->
+                <path id="arc-ver" d="M 270,300 A 30,30 0 0,0 275,285" fill="none" stroke="#f44336" stroke-width="3" />
+                
+                <!-- Fixed Hypotenuse Length Info -->
+                <text x="360" y="70" font-weight="bold" fill="#7b1fa2" font-size="14">Hypotenuse is</text>
+                <text x="360" y="90" font-weight="bold" fill="#7b1fa2" font-size="14">locked at 1.00!</text>
+
+                <!-- Dynamic Text -->
+                <text id="txt-ang-val" x="240" y="295" font-weight="bold" fill="#f44336" font-size="16">45°</text>
+                <text id="txt-base" x="180" y="320" font-weight="bold" fill="#2e7d32" font-size="16" text-anchor="middle">Adj = 0.707</text>
+                <text id="txt-perp" x="90" y="200" font-weight="bold" fill="#e65100" font-size="16" text-anchor="end">Opp = 0.707</text>
+                <text id="txt-hyp" x="210" y="190" font-weight="bold" fill="#7b1fa2" font-size="16">Hyp = 1.000</text>
+            </svg>
+
+            <!-- Real-time Math Dashboard -->
+            <div id="ident-board" class="ratio-card" style="margin-top: 0;">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: THE DERIVATION ENGINE -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">⚙️ 2. The Pythagoras Derivation Engine</h2>
+        <p style="text-align: center; color: #666;">Where do these identities come from? They are just the Pythagorean theorem divided by its own sides! Click the buttons below to derive each identity from scratch.</p>
+
+        <div class="interactive-container" style="text-align: center;">
+            
+            <div class="ident-highlight" style="margin-bottom: 20px;">
+                Starting Point: Opp² + Adj² = Hyp²
+            </div>
+
+            <!-- Visual Reference Triangle -->
+            <svg class="svg-canvas" viewBox="0 0 500 250" style="max-height: 220px; border: none; background: transparent; margin-bottom: 10px;">
+                <polygon points="150,200 350,200 150,50" fill="rgba(156, 39, 176, 0.05)" stroke="none" />
+                
+                <!-- Individual Sides for Highlighting -->
+                <line id="line-deriv-adj" class="line-highlight" x1="150" y1="200" x2="350" y2="200" stroke="#2e7d32" stroke-width="4" stroke-linecap="round"/>
+                <line id="line-deriv-opp" class="line-highlight" x1="150" y1="200" x2="150" y2="50" stroke="#e65100" stroke-width="4" stroke-linecap="round"/>
+                <line id="line-deriv-hyp" class="line-highlight" x1="350" y1="200" x2="150" y2="50" stroke="#1565c0" stroke-width="4" stroke-linecap="round"/>
+                
+                <!-- Right angle marker -->
+                <polyline points="150,180 170,180 170,200" fill="none" stroke="#333" stroke-width="2" />
+                
+                <!-- Theta Angle -->
+                <path d="M 310,200 A 40,40 0 0,0 318,175" fill="none" stroke="#f44336" stroke-width="3" />
+                <text x="295" y="195" font-weight="bold" fill="#f44336" font-size="18">θ</text>
+                
+                <!-- Fixed Side Labels -->
+                <text id="lbl-deriv-adj" x="250" y="225" font-weight="bold" fill="#2e7d32" font-size="16" text-anchor="middle">Adjacent (Adj)</text>
+                <text id="lbl-deriv-opp" x="135" y="135" font-weight="bold" fill="#e65100" font-size="16" text-anchor="end">Opposite (Opp)</text>
+                <text id="lbl-deriv-hyp" x="265" y="115" font-weight="bold" fill="#1565c0" font-size="16" text-anchor="start">Hypotenuse (Hyp)</text>
+            </svg>
+
+            <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+                <button class="action-btn" style="background: #1976d2;" onclick="deriveIdentity('H')">Divide everything by Hyp²</button>
+                <button class="action-btn" style="background: #388e3c;" onclick="deriveIdentity('A')">Divide everything by Adj²</button>
+                <button class="action-btn" style="background: #f57c00;" onclick="deriveIdentity('O')">Divide everything by Opp²</button>
+            </div>
+
+            <div id="deriv-steps" style="display: none; text-align: center;">
+                <div id="d-step1" class="calc-step" style="border-left-color: #555;"></div>
+                <div id="d-step2" class="calc-step" style="border-left-color: #9c27b0;"></div>
+                <div id="d-step3" class="calc-step" style="border-left-color: #2196f3; font-weight: bold; background: #e3f2fd;"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: True or False: sin²(30°) + cos²(60°) = 1.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer</button>
+            <div class="qa-answer" id="ans1">
+                <strong>False!</strong><br><br>
+                The identity states that sin²θ + cos²θ = 1. The key is that the angle <strong>θ must be exactly the same</strong> for both terms! Because 30° and 60° are different angles, the identity does not apply.
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: Express tan²θ entirely in terms of sec²θ.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans2">
+                <strong>Step 1: Write down the related identity.</strong><br>
+                1 + tan²θ = sec²θ<br><br>
+                <strong>Step 2: Isolate tan²θ.</strong><br>
+                Move the 1 to the other side of the equation:<br>
+                <strong>tan²θ = sec²θ - 1</strong>
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q3: Simplify the expression: (1 - sin²θ) &times; sec²θ</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans3')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans3">
+                <strong>Step 1: Simplify the bracket.</strong><br>
+                From sin²θ + cos²θ = 1, we know that (1 - sin²θ) is equal to <strong>cos²θ</strong>.<br>
+                The expression becomes: cos²θ &times; sec²θ<br><br>
+                <strong>Step 2: Use Reciprocal Ratios.</strong><br>
+                We know secθ is the reciprocal of cosθ (secθ = 1 / cosθ).<br>
+                Therefore, sec²θ = 1 / cos²θ.<br><br>
+                <strong>Step 3: Multiply.</strong><br>
+                cos²θ &times; (1 / cos²θ) = <strong>1</strong>.
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="topic8_2.html" class="nav-btn chapter-btn">⬅️ Prev Topic</a>
+        <a href="../chapters/chapter8.html" class="nav-btn">📑 Chapter Index</a>
+		<a href="../minigames/m8_3.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="../chapters/chapter9.html" class="nav-btn">Next Chapter ➡️</a>
+    </div>
+
+    <script>
+        // --- LOGIC 1: THE UNIVERSAL IDENTITY VERIFIER ---
+        function updateVerifier() {
+            let ident = document.getElementById('ident-select').value;
+            let ang = parseFloat(document.getElementById('sim1-ang').value);
+            
+            document.getElementById('lbl-ang').textContent = ang;
+            document.getElementById('txt-ang-val').textContent = ang + '°';
+
+            // Fixed Hypotenuse length in SVG = 200
+            let hyp_len = 200;
+            let rad = ang * Math.PI / 180;
+            
+            // Triangle legs based on H=1 scale, scaled up by 200 for drawing
+            let base_ratio = Math.cos(rad);
+            let perp_ratio = Math.sin(rad);
+
+            let draw_base = hyp_len * base_ratio;
+            let draw_perp = hyp_len * perp_ratio;
+
+            let cx = 100 + draw_base;
+            let cy = 300;
+            let px = 100;
+            let py = 300 - draw_perp;
+
+            // Update SVG Points (Origin at 100, 300)
+            document.getElementById('poly-ver').setAttribute('points', `100,300 ${cx},300 100,${py}`);
+            
+            // Reposition Labels
+            document.getElementById('txt-base').textContent = `Adj = ${base_ratio.toFixed(3)}`;
+            document.getElementById('txt-base').setAttribute('x', 100 + draw_base/2);
+            
+            document.getElementById('txt-perp').textContent = `Opp = ${perp_ratio.toFixed(3)}`;
+            document.getElementById('txt-perp').setAttribute('y', 300 - draw_perp/2);
+
+            document.getElementById('txt-hyp').setAttribute('x', 100 + draw_base/2 + 10);
+            document.getElementById('txt-hyp').setAttribute('y', 300 - draw_perp/2 - 10);
+
+            // Angle arc dynamic placement
+            let arc_start_x = cx - 30;
+            let arc_start_y = cy;
+            let arc_end_x = cx - 30 * Math.cos(rad);
+            let arc_end_y = cy - 30 * Math.sin(rad);
+            document.getElementById('arc-ver').setAttribute('d', `M ${arc_start_x},${arc_start_y} A 30,30 0 0,0 ${arc_end_x},${arc_end_y}`);
+            
+            document.getElementById('txt-ang-val').setAttribute('x', cx - 50);
+
+            // Dashboard Math
+            let board = document.getElementById('ident-board');
+            let term1, term2, val1, val2, total;
+            
+            // Formatters
+            let f3 = (v) => v.toFixed(3);
+
+            if (ident === 'sin_cos') {
+                val1 = Math.pow(Math.sin(rad), 2);
+                val2 = Math.pow(Math.cos(rad), 2);
+                total = val1 + val2; 
+                
+                board.style.borderColor = "#1976d2";
+                board.style.background = "#e3f2fd";
+                board.style.color = "#1565c0";
+                
+                board.innerHTML = `
+                    <div style="font-size: 1.2em; margin-bottom: 10px;">sin²(${ang}°) + cos²(${ang}°) = ?</div>
+                    <div>( ${f3(Math.sin(rad))} )² + ( ${f3(Math.cos(rad))} )²</div>
+                    <div>${f3(val1)} + ${f3(val2)} = <strong>${f3(total)}</strong> ✅</div>
+                `;
+            } 
+            else if (ident === 'sec_tan') {
+                let sec = 1 / Math.cos(rad);
+                let tan = Math.tan(rad);
+                val1 = Math.pow(sec, 2);
+                val2 = Math.pow(tan, 2);
+                total = val1 - val2; 
+                
+                board.style.borderColor = "#388e3c";
+                board.style.background = "#e8f5e9";
+                board.style.color = "#2e7d32";
+                
+                board.innerHTML = `
+                    <div style="font-size: 1.2em; margin-bottom: 10px;">sec²(${ang}°) - tan²(${ang}°) = ?</div>
+                    <div>( ${f3(sec)} )² - ( ${f3(tan)} )²</div>
+                    <div>${f3(val1)} - ${f3(val2)} = <strong>${f3(total)}</strong> ✅</div>
+                `;
+            }
+            else if (ident === 'csc_cot') {
+                let csc = 1 / Math.sin(rad);
+                let cot = 1 / Math.tan(rad);
+                val1 = Math.pow(csc, 2);
+                val2 = Math.pow(cot, 2);
+                total = val1 - val2; 
+                
+                board.style.borderColor = "#f57c00";
+                board.style.background = "#fff3e0";
+                board.style.color = "#e65100";
+                
+                board.innerHTML = `
+                    <div style="font-size: 1.2em; margin-bottom: 10px;">csc²(${ang}°) - cot²(${ang}°) = ?</div>
+                    <div>( ${f3(csc)} )² - ( ${f3(cot)} )²</div>
+                    <div>${f3(val1)} - ${f3(val2)} = <strong>${f3(total)}</strong> ✅</div>
+                `;
+            }
+        }
+
+        // --- LOGIC 2: DERIVATION ENGINE ---
+        function deriveIdentity(divisor) {
+            let container = document.getElementById('deriv-steps');
+            let s1 = document.getElementById('d-step1');
+            let s2 = document.getElementById('d-step2');
+            let s3 = document.getElementById('d-step3');
+
+            // Reset SVG Highlights
+            document.getElementById('line-deriv-hyp').setAttribute('stroke-width', '4');
+            document.getElementById('line-deriv-adj').setAttribute('stroke-width', '4');
+            document.getElementById('line-deriv-opp').setAttribute('stroke-width', '4');
+
+            container.style.display = 'block';
+            s1.style.display = 'none'; s2.style.display = 'none'; s3.style.display = 'none';
+
+            let divStr = divisor + '²';
+            
+            // Highlight specific side
+            if (divisor === 'H') {
+                document.getElementById('line-deriv-hyp').setAttribute('stroke-width', '10');
+            } else if (divisor === 'A') {
+                document.getElementById('line-deriv-adj').setAttribute('stroke-width', '10');
+            } else if (divisor === 'O') {
+                document.getElementById('line-deriv-opp').setAttribute('stroke-width', '10');
+            }
+
+            // Step 1
+            setTimeout(() => {
+                s1.innerHTML = `<strong>Step 1: Divide every term by ${divStr}</strong><br><br>
+                                <div class="fraction"><span>Opp²</span><span class="fdn">${divStr}</span></div> + 
+                                <div class="fraction"><span>Adj²</span><span class="fdn">${divStr}</span></div> = 
+                                <div class="fraction"><span>Hyp²</span><span class="fdn">${divStr}</span></div>`;
+                s1.style.display = 'block';
+            }, 100);
+
+            // Steps 2 & 3
+            if (divisor === 'H') {
+                setTimeout(() => {
+                    s2.innerHTML = `<strong>Step 2: Group the squares</strong><br><br>
+                                    (Opp / Hyp)² + (Adj / Hyp)² = (Hyp / Hyp)²<br>
+                                    (Opp / Hyp)² + (Adj / Hyp)² = 1²`;
+                    s2.style.display = 'block';
+                }, 800);
+
+                setTimeout(() => {
+                    s3.style.borderLeftColor = "#1976d2"; s3.style.color = "#1565c0"; s3.style.background = "#e3f2fd";
+                    s3.innerHTML = `<strong>Step 3: Substitute the Trigonometric Ratios</strong><br><br>
+                                    Since (Opp / Hyp) is Sine, and (Adj / Hyp) is Cosine:<br><br>
+                                    <span style="font-size: 1.5em;">sin²θ + cos²θ = 1</span>`;
+                    s3.style.display = 'block';
+                }, 1600);
+            } 
+            else if (divisor === 'A') {
+                setTimeout(() => {
+                    s2.innerHTML = `<strong>Step 2: Group the squares</strong><br><br>
+                                    (Opp / Adj)² + (Adj / Adj)² = (Hyp / Adj)²<br>
+                                    (Opp / Adj)² + 1² = (Hyp / Adj)²`;
+                    s2.style.display = 'block';
+                }, 800);
+
+                setTimeout(() => {
+                    s3.style.borderLeftColor = "#388e3c"; s3.style.color = "#2e7d32"; s3.style.background = "#e8f5e9";
+                    s3.innerHTML = `<strong>Step 3: Substitute the Trigonometric Ratios</strong><br><br>
+                                    Since (Opp / Adj) is Tangent, and (Hyp / Adj) is Secant:<br><br>
+                                    <span style="font-size: 1.5em;">tan²θ + 1 = sec²θ</span>`;
+                    s3.style.display = 'block';
+                }, 1600);
+            }
+            else if (divisor === 'O') {
+                setTimeout(() => {
+                    s2.innerHTML = `<strong>Step 2: Group the squares</strong><br><br>
+                                    (Opp / Opp)² + (Adj / Opp)² = (Hyp / Opp)²<br>
+                                    1² + (Adj / Opp)² = (Hyp / Opp)²`;
+                    s2.style.display = 'block';
+                }, 800);
+
+                setTimeout(() => {
+                    s3.style.borderLeftColor = "#f57c00"; s3.style.color = "#e65100"; s3.style.background = "#fff3e0";
+                    s3.innerHTML = `<strong>Step 3: Substitute the Trigonometric Ratios</strong><br><br>
+                                    Since (Adj / Opp) is Cotangent, and (Hyp / Opp) is Cosecant:<br><br>
+                                    <span style="font-size: 1.5em;">1 + cot²θ = csc²θ</span>`;
+                    s3.style.display = 'block';
+                }, 1600);
+            }
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = id === 'ans1' ? 'Show Answer' : 'Show Answer Step-by-Step';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        // Init
+        window.onload = function() {
+            updateVerifier();
+        };
+    </script>
+</body>
+</html>

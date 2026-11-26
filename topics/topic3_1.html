@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Graphical Method of Solution - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; width: 60px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .axis-line { stroke: #333; stroke-width: 2; }
+        .grid-line { stroke: #e0e0e0; stroke-width: 1; }
+        .graph-line-1 { stroke: #2196f3; stroke-width: 3; stroke-linecap: round; }
+        .graph-line-2 { stroke: #f44336; stroke-width: 3; stroke-linecap: round; }
+        .coincident-dash { stroke: #ff9800; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 8, 8; }
+        .intersect-point { fill: #4caf50; stroke: white; stroke-width: 2; r: 6; }
+        
+        .ratio-box { background: var(--bg-light); padding: 20px; border-radius: 10px; text-align: center; margin-bottom: 20px; border: 2px dashed var(--btn-main); }
+        .fraction { display: inline-block; vertical-align: middle; margin: 0 5px; text-align: center; font-size: 1.2em; font-weight: bold; }
+        .fraction span { display: block; padding: 2px; }
+        .fraction span.fdn { border-top: 2px solid var(--text-main); }
+        .ratio-sign { font-size: 1.5em; font-weight: bold; color: var(--btn-main); margin: 0 10px; }
+        
+        /* Themed Comparison Table */
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; }
+        .comparison-table th, .comparison-table td { padding: 12px; border: 2px solid var(--border-main); text-align: center; font-size: 0.95em; }
+        .comparison-table th { background: var(--btn-main); color: white; font-weight: bold; font-size: 1em; }
+
+        .eq-display-box { background: #fff; border: 2px solid var(--border-main); border-radius: 10px; padding: 15px; margin-bottom: 15px; text-align: center; flex: 1; min-width: 250px; }
+        .coeff-breakdown { color: #666; font-size: 1em; margin-top: 10px; background: var(--bg-light); padding: 8px; border-radius: 6px; }
+    </style>
+</head>
+<body class="theme-ch3">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>📉 Graphical Method of Solution</h1>
+    <p class="subtitle">Visualizing pairs of linear equations in two variables!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>What does a Pair of Linear Equations Look Like?</h2>
+        <p>A linear equation in two variables (like a<sub>1</sub>x + b<sub>1</sub>y + c<sub>1</sub> = 0) always forms a straight line on a graph. When you have a <strong>pair</strong> of these equations, you are drawing two lines on the same graph.</p>
+        <p>There are only three possible ways two straight lines can behave when drawn on a flat surface:</p>
+        
+        <table class="comparison-table">
+            <tr>
+                <th>Behavior</th>
+                <th>Graphical Meaning</th>
+                <th>Number of Solutions</th>
+                <th>Consistency</th>
+            </tr>
+            <tr>
+                <td><strong>Intersecting Lines</strong></td>
+                <td>The lines cross at exactly one point.</td>
+                <td><strong>Exactly One</strong> (Unique solution)</td>
+                <td>Consistent</td>
+            </tr>
+            <tr>
+                <td><strong>Parallel Lines</strong></td>
+                <td>The lines run side-by-side and never touch.</td>
+                <td><strong>Zero</strong> (No solution)</td>
+                <td>Inconsistent</td>
+            </tr>
+            <tr>
+                <td><strong>Coincident Lines</strong></td>
+                <td>The lines lie perfectly on top of each other.</td>
+                <td><strong>Infinitely Many</strong> solutions</td>
+                <td>Consistent (Dependent)</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE SCENARIO EXPLORER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🔭 1. The Scenario Explorer</h2>
+        <p style="text-align: center; color: #666;">Select a scenario to see how the lines look on a graph, and how their algebraic coefficients (a<sub>1</sub>, b<sub>1</sub>, c<sub>1</sub> and a<sub>2</sub>, b<sub>2</sub>, c<sub>2</sub>) dictate their behavior.</p>
+
+        <div class="interactive-container">
+            <div style="margin-bottom: 20px; text-align: center;">
+                <label class="math-text">Select Scenario:</label>
+                <select id="scenario-select" class="input-box" style="width: auto;" onchange="loadScenarioSim1()">
+                    <option value="intersect" selected>Intersecting Lines (1 Solution)</option>
+                    <option value="parallel">Parallel Lines (0 Solutions)</option>
+                    <option value="coincident">Coincident Lines (Infinite Solutions)</option>
+                </select>
+            </div>
+
+            <!-- Equations Display -->
+            <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px;">
+                <div class="eq-display-box" style="border-color: #2196f3;">
+                    <strong style="color: #2196f3;">Equation 1</strong><br>
+                    <div id="sim1-eq1" class="math-text" style="font-size: 1.5em; margin-top: 5px;"></div>
+                    <div class="coeff-breakdown">
+                        a<sub>1</sub> = <span id="sim1-a1" style="font-weight: bold;"></span>, &nbsp;
+                        b<sub>1</sub> = <span id="sim1-b1" style="font-weight: bold;"></span>, &nbsp;
+                        c<sub>1</sub> = <span id="sim1-c1" style="font-weight: bold;"></span>
+                    </div>
+                </div>
+                <div class="eq-display-box" style="border-color: #f44336;">
+                    <strong style="color: #f44336;">Equation 2</strong><br>
+                    <div id="sim1-eq2" class="math-text" style="font-size: 1.5em; margin-top: 5px;"></div>
+                    <div class="coeff-breakdown">
+                        a<sub>2</sub> = <span id="sim1-a2" style="font-weight: bold;"></span>, &nbsp;
+                        b<sub>2</sub> = <span id="sim1-b2" style="font-weight: bold;"></span>, &nbsp;
+                        c<sub>2</sub> = <span id="sim1-c2" style="font-weight: bold;"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Graph Canvas -->
+            <svg id="graph-svg-1" class="svg-canvas" viewBox="0 0 500 300" style="background: white; border-radius: 10px; margin: 0 auto; display: block; border: 2px solid var(--border-main);">
+                <line x1="50" y1="0" x2="50" y2="300" class="grid-line" /><line x1="150" y1="0" x2="150" y2="300" class="grid-line" />
+                <line x1="250" y1="0" x2="250" y2="300" class="grid-line" /><line x1="350" y1="0" x2="350" y2="300" class="grid-line" />
+                <line x1="450" y1="0" x2="450" y2="300" class="grid-line" />
+                <line x1="0" y1="50" x2="500" y2="50" class="grid-line" /><line x1="0" y1="150" x2="500" y2="150" class="grid-line" />
+                <line x1="0" y1="250" x2="500" y2="250" class="grid-line" />
+                
+                <line x1="0" y1="150" x2="500" y2="150" class="axis-line" /><line x1="250" y1="0" x2="250" y2="300" class="axis-line" />
+                <text x="480" y="140" font-weight="bold" fill="#333">X</text><text x="260" y="20" font-weight="bold" fill="#333">Y</text>
+                
+                <!-- Dynamic Lines -->
+                <line id="sim1-line1" class="graph-line-1" x1="0" y1="0" x2="0" y2="0" />
+                <line id="sim1-line2" class="graph-line-2" x1="0" y1="0" x2="0" y2="0" />
+                <line id="sim1-line3" class="coincident-dash" x1="0" y1="0" x2="0" y2="0" style="display:none;" />
+                <circle id="sim1-intersect-pt" class="intersect-point" cx="0" cy="0" style="display:none;" />
+            </svg>
+
+            <!-- Coefficient Ratio Analysis -->
+            <div class="ratio-box" style="margin-top: 20px;">
+                <h3 style="margin-top: 0; color: var(--text-main);">The Coefficient Ratios</h3>
+                <div style="display: flex; justify-content: center; align-items: center; flex-wrap: wrap;">
+                    <div class="fraction">
+                        <span id="sim1-val-a1">1</span>
+                        <span class="fdn" id="sim1-val-a2">3</span>
+                    </div>
+                    <span id="sim1-sign-ab" class="ratio-sign">≠</span>
+                    <div class="fraction">
+                        <span id="sim1-val-b1">-2</span>
+                        <span class="fdn" id="sim1-val-b2">4</span>
+                    </div>
+                    <span id="sim1-sign-bc" class="ratio-sign"></span>
+                    <div class="fraction" id="sim1-frac-c" style="display: none;">
+                        <span id="sim1-val-c1"></span>
+                        <span class="fdn" id="sim1-val-c2"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="sim1-verdict" class="step-box">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: CUSTOM EQUATION BUILDER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🛠️ 2. Custom Equation Builder</h2>
+        <p style="text-align: center; color: #666;">Set your own coefficients to build two custom equations and watch how their ratios determine their geometry!</p>
+
+        <div class="interactive-container">
+            <!-- Custom Input Area -->
+            <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 20px; margin-bottom: 20px;">
+                <div style="background: #e3f2fd; padding: 15px; border-radius: 10px; border: 2px solid #2196f3;">
+                    <strong style="color: #0d47a1;">Equation 1:</strong><br>
+                    <input type="number" id="sim2-a1" class="input-box" value="1" onchange="updateSim2()"> x + 
+                    <input type="number" id="sim2-b1" class="input-box" value="1" onchange="updateSim2()"> y + 
+                    <input type="number" id="sim2-c1" class="input-box" value="-4" onchange="updateSim2()"> = 0
+                </div>
+                <div style="background: #ffebee; padding: 15px; border-radius: 10px; border: 2px solid #f44336;">
+                    <strong style="color: #c62828;">Equation 2:</strong><br>
+                    <input type="number" id="sim2-a2" class="input-box" value="2" onchange="updateSim2()"> x + 
+                    <input type="number" id="sim2-b2" class="input-box" value="-1" onchange="updateSim2()"> y + 
+                    <input type="number" id="sim2-c2" class="input-box" value="-2" onchange="updateSim2()"> = 0
+                </div>
+            </div>
+
+            <!-- Graph Canvas -->
+            <svg id="graph-svg-2" class="svg-canvas" viewBox="0 0 500 300" style="background: white; border-radius: 10px; margin: 0 auto; display: block; border: 2px solid var(--border-main);">
+                <line x1="50" y1="0" x2="50" y2="300" class="grid-line" /><line x1="150" y1="0" x2="150" y2="300" class="grid-line" />
+                <line x1="250" y1="0" x2="250" y2="300" class="grid-line" /><line x1="350" y1="0" x2="350" y2="300" class="grid-line" />
+                <line x1="450" y1="0" x2="450" y2="300" class="grid-line" />
+                <line x1="0" y1="50" x2="500" y2="50" class="grid-line" /><line x1="0" y1="150" x2="500" y2="150" class="grid-line" />
+                <line x1="0" y1="250" x2="500" y2="250" class="grid-line" />
+                
+                <line x1="0" y1="150" x2="500" y2="150" class="axis-line" /><line x1="250" y1="0" x2="250" y2="300" class="axis-line" />
+                <text x="480" y="140" font-weight="bold" fill="#333">X</text><text x="260" y="20" font-weight="bold" fill="#333">Y</text>
+                
+                <!-- Dynamic Lines -->
+                <line id="sim2-line1" class="graph-line-1" x1="0" y1="0" x2="0" y2="0" />
+                <line id="sim2-line2" class="graph-line-2" x1="0" y1="0" x2="0" y2="0" />
+                <line id="sim2-line3" class="coincident-dash" x1="0" y1="0" x2="0" y2="0" style="display:none;" />
+                <circle id="sim2-intersect-pt" class="intersect-point" cx="0" cy="0" style="display:none;" />
+            </svg>
+
+            <!-- Coefficient Ratio Analysis -->
+            <div class="ratio-box" style="margin-top: 20px;">
+                <h3 style="margin-top: 0; color: var(--text-main);">The Coefficient Ratios</h3>
+                <div style="display: flex; justify-content: center; align-items: center; flex-wrap: wrap;">
+                    <div class="fraction">
+                        <span id="sim2-val-a1"></span>
+                        <span class="fdn" id="sim2-val-a2"></span>
+                    </div>
+                    <span id="sim2-sign-ab" class="ratio-sign"></span>
+                    <div class="fraction">
+                        <span id="sim2-val-b1"></span>
+                        <span class="fdn" id="sim2-val-b2"></span>
+                    </div>
+                    <span id="sim2-sign-bc" class="ratio-sign"></span>
+                    <div class="fraction" id="sim2-frac-c" style="display: none;">
+                        <span id="sim2-val-c1"></span>
+                        <span class="fdn" id="sim2-val-c2"></span>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="sim2-verdict" class="step-box">
+                <!-- Populated by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: Without drawing a graph, determine if the lines 5x - 4y + 8 = 0 and 7x + 6y - 9 = 0 intersect, are parallel, or are coincident.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Step 1:</strong> Find the ratios.<br>
+                a<sub>1</sub>/a<sub>2</sub> = 5/7<br>
+                b<sub>1</sub>/b<sub>2</sub> = -4/6 = -2/3<br><br>
+                <strong>Step 2:</strong> Compare.<br>
+                Since 5/7 ≠ -2/3, we know a<sub>1</sub>/a<sub>2</sub> ≠ b<sub>1</sub>/b<sub>2</sub>.<br><br>
+                <strong>Conclusion:</strong> The lines will intersect at exactly one point.
+            </div>
+        </div>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q2: What is the condition for two lines to be parallel?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                Two lines are parallel (meaning they never intersect and have NO solution) when their x and y coefficients are proportional, but their constants are not.<br><br>
+                Condition: a<sub>1</sub>/a<sub>2</sub> = b<sub>1</sub>/b<sub>2</sub> ≠ c<sub>1</sub>/c<sub>2</sub>
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="../chapters/chapter3.html" class="nav-btn chapter-btn">📑 Chapter Index</a>
+        <a href="../minigames/m3_1.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="topic3_2.html" class="nav-btn">Next Topic ➡️</a>
+    </div>
+
+    <script>
+        const scale = 25; 
+        const cx = 250;
+        const cy = 150;
+
+        const dataSim1 = {
+            'intersect': [1, -2, 0, 3, 4, -20],
+            'parallel': [1, 2, -4, 2, 4, -12],
+            'coincident': [2, 3, -9, 4, 6, -18]
+        };
+
+        function fmtEq(a, b, c) {
+            let eq = "";
+            if (a !== 0) eq += (a === 1 ? "x" : (a === -1 ? "-x" : a + "x"));
+            if (b !== 0) {
+                if (eq !== "") eq += (b > 0 ? " + " : " - ");
+                else if (b < 0) eq += "-";
+                eq += (Math.abs(b) === 1 ? "y" : Math.abs(b) + "y");
+            }
+            if (c !== 0) {
+                if (eq !== "") eq += (c > 0 ? " + " : " - ");
+                else if (c < 0) eq += "-";
+                eq += Math.abs(c);
+            }
+            if (eq === "") eq = "0";
+            return eq + " = 0";
+        }
+
+        function getPointsForLine(a, b, c) {
+            let p1, p2;
+            if (b === 0) {
+                let x = -c / a;
+                p1 = { x: x, y: -10 };
+                p2 = { x: x, y: 10 };
+            } else {
+                let yFromX = (x) => (-a * x - c) / b;
+                p1 = { x: -15, y: yFromX(-15) };
+                p2 = { x: 15, y: yFromX(15) };
+            }
+            return {
+                x1: cx + (p1.x * scale), y1: cy - (p1.y * scale),
+                x2: cx + (p2.x * scale), y2: cy - (p2.y * scale)
+            };
+        }
+
+        function getIntersection(a1, b1, c1, a2, b2, c2) {
+            let det = a1 * b2 - a2 * b1;
+            if (det === 0) return null;
+            let x = (b1 * c2 - b2 * c1) / det;
+            let y = (a2 * c1 - a1 * c2) / det;
+            return { x, y };
+        }
+
+        function processGraph(simId, a1, b1, c1, a2, b2, c2) {
+            let l1 = getPointsForLine(a1, b1, c1);
+            let l2 = getPointsForLine(a2, b2, c2);
+            
+            document.getElementById(simId + '-line1').setAttribute('x1', l1.x1);
+            document.getElementById(simId + '-line1').setAttribute('y1', l1.y1);
+            document.getElementById(simId + '-line1').setAttribute('x2', l1.x2);
+            document.getElementById(simId + '-line1').setAttribute('y2', l1.y2);
+            
+            document.getElementById(simId + '-line2').setAttribute('x1', l2.x1);
+            document.getElementById(simId + '-line2').setAttribute('y1', l2.y1);
+            document.getElementById(simId + '-line2').setAttribute('x2', l2.x2);
+            document.getElementById(simId + '-line2').setAttribute('y2', l2.y2);
+
+            let pt = getIntersection(a1, b1, c1, a2, b2, c2);
+            let intersectDot = document.getElementById(simId + '-intersect-pt');
+            let coincidentLine = document.getElementById(simId + '-line3');
+            
+            intersectDot.style.display = 'none';
+            coincidentLine.style.display = 'none';
+
+            document.getElementById(simId + '-val-a1').textContent = a1;
+            document.getElementById(simId + '-val-a2').textContent = a2;
+            document.getElementById(simId + '-val-b1').textContent = b1;
+            document.getElementById(simId + '-val-b2').textContent = b2;
+            if(document.getElementById(simId + '-val-c1')) {
+                document.getElementById(simId + '-val-c1').textContent = c1;
+                document.getElementById(simId + '-val-c2').textContent = c2;
+            }
+
+            let fracC = document.getElementById(simId + '-frac-c');
+            let signAB = document.getElementById(simId + '-sign-ab');
+            let signBC = document.getElementById(simId + '-sign-bc');
+            let verdict = document.getElementById(simId + '-verdict');
+
+            let ratioA = a1 / a2;
+            let ratioB = b1 / b2;
+            let ratioC = c1 / c2;
+
+            let epsilon = 0.0001;
+            let abEqual = Math.abs(ratioA - ratioB) < epsilon;
+            let bcEqual = Math.abs(ratioB - ratioC) < epsilon;
+
+            if (!abEqual) {
+                signAB.textContent = "≠";
+                signBC.textContent = "";
+                fracC.style.display = "none";
+                
+                if(pt) {
+                    intersectDot.setAttribute('cx', cx + pt.x * scale);
+                    intersectDot.setAttribute('cy', cy - pt.y * scale);
+                    intersectDot.style.display = 'block';
+                }
+
+                verdict.innerHTML = `<strong>Intersecting Lines:</strong> Because a<sub>1</sub>/a<sub>2</sub> ≠ b<sub>1</sub>/b<sub>2</sub>, the lines cross exactly once. <br><br>This system is <strong>Consistent</strong> and has exactly <strong>1 Unique Solution</strong> at (${pt ? pt.x.toFixed(2) : ''}, ${pt ? pt.y.toFixed(2) : ''}).`;
+                verdict.style.borderColor = "#4caf50";
+                verdict.style.background = "#e8f5e9";
+                
+            } else if (abEqual && !bcEqual) {
+                signAB.textContent = "=";
+                signBC.textContent = "≠";
+                fracC.style.display = "inline-block";
+                
+                verdict.innerHTML = `<strong>Parallel Lines:</strong> Because a<sub>1</sub>/a<sub>2</sub> = b<sub>1</sub>/b<sub>2</sub>, the lines have the exact same slope. But since they ≠ c<sub>1</sub>/c<sub>2</sub>, they are spaced apart.<br><br>This system is <strong>Inconsistent</strong> and has <strong>0 Solutions</strong> (they never touch!).`;
+                verdict.style.borderColor = "#ff9800";
+                verdict.style.background = "#fff3e0";
+                
+            } else {
+                signAB.textContent = "=";
+                signBC.textContent = "=";
+                fracC.style.display = "inline-block";
+                
+                coincidentLine.setAttribute('x1', l2.x1);
+                coincidentLine.setAttribute('y1', l2.y1);
+                coincidentLine.setAttribute('x2', l2.x2);
+                coincidentLine.setAttribute('y2', l2.y2);
+                coincidentLine.style.display = 'block';
+
+                verdict.innerHTML = `<strong>Coincident Lines:</strong> Because all ratios are perfectly equal (a<sub>1</sub>/a<sub>2</sub> = b<sub>1</sub>/b<sub>2</sub> = c<sub>1</sub>/c<sub>2</sub>), the second equation is just a scaled-up version of the first!<br><br>The lines lie perfectly on top of each other. This system is <strong>Consistent (Dependent)</strong> and has <strong>Infinitely Many Solutions</strong>.`;
+                verdict.style.borderColor = "#feca57";
+                verdict.style.background = "#fff8e1";
+            }
+        }
+
+        function loadScenarioSim1() {
+            let sel = document.getElementById('scenario-select').value;
+            let coeffs = dataSim1[sel];
+            
+            let a1 = coeffs[0], b1 = coeffs[1], c1 = coeffs[2];
+            let a2 = coeffs[3], b2 = coeffs[4], c2 = coeffs[5];
+
+            document.getElementById('sim1-eq1').textContent = fmtEq(a1, b1, c1);
+            document.getElementById('sim1-a1').textContent = a1;
+            document.getElementById('sim1-b1').textContent = b1;
+            document.getElementById('sim1-c1').textContent = c1;
+
+            document.getElementById('sim1-eq2').textContent = fmtEq(a2, b2, c2);
+            document.getElementById('sim1-a2').textContent = a2;
+            document.getElementById('sim1-b2').textContent = b2;
+            document.getElementById('sim1-c2').textContent = c2;
+
+            processGraph('sim1', a1, b1, c1, a2, b2, c2);
+        }
+
+        function updateSim2() {
+            let a1 = parseFloat(document.getElementById('sim2-a1').value);
+            let b1 = parseFloat(document.getElementById('sim2-b1').value);
+            let c1 = parseFloat(document.getElementById('sim2-c1').value);
+            let a2 = parseFloat(document.getElementById('sim2-a2').value);
+            let b2 = parseFloat(document.getElementById('sim2-b2').value);
+            let c2 = parseFloat(document.getElementById('sim2-c2').value);
+            
+            if(isNaN(a1) || isNaN(b1) || isNaN(c1) || isNaN(a2) || isNaN(b2) || isNaN(c2)) return;
+            if(a1===0 && b1===0) return;
+            if(a2===0 && b2===0) return;
+            
+            processGraph('sim2', a1, b1, c1, a2, b2, c2);
+        }
+
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer Step-by-Step';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        window.onload = function() {
+            loadScenarioSim1();
+            updateSim2();
+        };
+    </script>
+</body>
+</html>

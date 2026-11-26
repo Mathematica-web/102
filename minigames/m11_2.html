@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Segment Carve - Minigame 11.2</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .carve-banner {
+            background: #141a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .formula-hint {
+            font-family: monospace;
+            font-size: 0.92em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .carve-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 335px;
+            background: #0a1018;
+            overflow: hidden;
+            cursor: crosshair;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.9em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .carve-controls {
+            background: #141a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .slot-bar {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            background: #0e141e;
+            border: 2px dashed var(--border-main);
+            border-radius: 12px;
+            padding: 7px 14px;
+            color: #cfd8dc;
+            font-family: monospace;
+            font-size: 1em;
+            font-weight: 900;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .slot-val { color: #ffd54f; }
+        .clear-btn {
+            background: #37474f;
+            color: #fff;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.82em;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .clear-btn:hover { background: #546e7a; }
+
+        .slice-bar {
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            color: #cfd8dc;
+            font-size: 0.94em;
+            font-weight: 700;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .quick-slice-btn {
+            background: var(--btn-main);
+            color: #fff;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 12px;
+            font-size: 0.98em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 var(--btn-hover);
+        }
+        .quick-slice-btn:active { transform: translateY(3px); box-shadow: none; }
+
+        .choice-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .choice-grid.cols-3 {
+            grid-template-columns: repeat(3, 1fr);
+        }
+        .opt-btn {
+            padding: 12px 6px;
+            border: 2px solid var(--border-main);
+            border-radius: 12px;
+            background: #1d2738;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.08em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0d131c;
+            line-height: 1.25;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .opt-btn:hover { background: var(--btn-main); }
+        .opt-btn:active { transform: translateY(3px); box-shadow: none; }
+        .opt-btn.selected {
+            background: #0277bd;
+            border-color: #81d4fa;
+            box-shadow: 0 0 12px rgba(129, 212, 250, 0.5);
+        }
+        .opt-btn span {
+            display: block;
+            font-family: inherit;
+            font-size: 0.6em;
+            font-weight: 600;
+            opacity: 0.85;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .choice-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .choice-grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+            .opt-btn { font-size: 0.9em; padding: 10px 5px; }
+            .formula-hint { font-size: 0.8em; }
+            .slot-bar { font-size: 0.86em; }
+        }
+    </style>
+</head>
+<body class="theme-ch11">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter11.html" class="nav-btn">⬅️ Chapter 11</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">🌙 Segment Carve</h1>
+    <p class="subtitle" style="text-align: center;">Slice chords directly on the circle to separate <strong>ΔOAB</strong>, forge visual area formulas, and assemble exact segments!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 625px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">SEGMENT CARVE</div>
+            <p style="font-size: 1.04em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Master <strong>Areas of Segments</strong> visually with zero messy decimals:<br><br>
+                • <strong>✂️ LASER CHORD SLICE:</strong> Drag (or tap) between points <strong>A ↔ B</strong> to sever <strong>ΔOAB</strong> from the sector, then lock in the triangle's exact area!<br>
+                • <strong>🧩 FORMULA FORGE:</strong> Tap 2 shape blocks to build <strong>[Piece 1] − [Piece 2]</strong> for the highlighted region.<br>
+                • <strong>🌙 EXACT SEGMENT LOCK:</strong> Snap clean <strong>π</strong> &amp; <strong>√3</strong> answers for Minor and Major Segments!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ FIRE LASER SCALPEL</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">CARVE FAILED</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Segments Carved: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REPLAY</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Wave: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="carve-banner">
+            <span class="mode-pill" id="mode-pill">✂️ LASER CHORD SLICE</span>
+            <span class="formula-hint" id="formula-hint">Drag across A ↔ B to carve off ΔOAB!</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="carve-arena">
+            <canvas id="game-canvas" width="800" height="345"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="carve-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+
+            <!-- Laser Slice Prompt Bar -->
+            <div class="slice-bar" id="slice-bar">
+                <span>Swipe (or tap) from <strong style="color:#ffd54f;">A</strong> to <strong style="color:#ffd54f;">B</strong> on the circle to slice the chord!</span>
+                <button class="quick-slice-btn" onclick="completeChordSlice()">✂️ SLICE CHORD AB</button>
+            </div>
+
+            <!-- Formula Forge Slot Bar -->
+            <div class="slot-bar" id="slot-bar">
+                <span id="slot-readout">Target = [ <span class="slot-val">?</span> ] − [ <span class="slot-val">?</span> ]</span>
+                <button class="clear-btn" onclick="clearForgePick()">↺ Clear</button>
+            </div>
+
+            <!-- Contextual Choice Grid -->
+            <div class="choice-grid" id="choice-grid"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const CX = 285;
+        const CY = 174;
+        const DISK_R = 114;
+
+        let isPlaying = false;
+        let roundActive = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let mission = null;
+        let slicePhase = 'cut'; // 'cut' -> 'tri_area' for slice mode
+        let detachAnim = 0;     // Animates ΔOAB separating from Minor Segment!
+        let dragStartPt = null; // 'A' | 'B'
+        let dragCurrPos = null;
+        let laserCutFlash = 0;
+
+        let forgeFirst = null;
+        let roundTime = 14;
+        let maxRoundTime = 14;
+        let lastTime = 0;
+        let animId = null;
+        let particles = [];
+        let toastTimer = null;
+
+        let highScore = parseInt(localStorage.getItem('math102_m11_2_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function shuffleArr(arr) {
+            const c = [...arr];
+            for (let i = c.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [c[i], c[j]] = [c[j], c[i]];
+            }
+            return c;
+        }
+
+        function pickFrom(arr) {
+            return arr[Math.floor(Math.random() * arr.length)];
+        }
+
+        // Exact chord endpoint positions for downward-facing sector of angle deg
+        function getChordPoints(deg) {
+            const halfRad = ((deg / 2) * Math.PI) / 180;
+            const a1 = Math.PI / 2 - halfRad; // Right endpoint B
+            const a2 = Math.PI / 2 + halfRad; // Left endpoint A
+            return {
+                a1, a2,
+                A: { x: CX + Math.cos(a2) * DISK_R, y: CY + Math.sin(a2) * DISK_R },
+                B: { x: CX + Math.cos(a1) * DISK_R, y: CY + Math.sin(a1) * DISK_R }
+            };
+        }
+
+        // Mode 1: Laser Chord Slice + Exact ΔOAB Area!
+        function generateSliceMission() {
+            const deg = pickFrom([90, 60, 120]);
+            const r = pickFrom([4, 6, 8, 10, 12]);
+
+            if (deg === 90) {
+                const tri = (r * r) / 2;
+                const answer = `${tri} cm²`;
+                const options = shuffleArr([answer, `${r * r} cm²`, `${r * 2} cm²`]);
+                return {
+                    mode: 'slice',
+                    deg, r,
+                    answer, options,
+                    triFormula: "Right ΔOAB = ½ × r × r",
+                    lesson: `∠O = 90° → Right ΔOAB = ½ × ${r} × ${r} = ${answer}!`
+                };
+            }
+
+            const coef = (r * r) / 4;
+            const answer = `${coef}√3 cm²`;
+            const options = shuffleArr([answer, `${coef * 2} cm²`, `${coef * 2}√3 cm²`]);
+            const lesson = deg === 60
+                ? `60° with OA = OB = ${r} → Equilateral Δ = (√3/4)×${r}² = ${answer}!`
+                : `120° splits into height ${r / 2} & base ${r}√3 → Area(ΔOAB) = ${answer}!`;
+
+            return {
+                mode: 'slice',
+                deg, r,
+                answer, options,
+                triFormula: deg === 60 ? "Equilateral Δ = (√3/4)r²" : "120° Δ = (√3/4)r²",
+                lesson
+            };
+        }
+
+        // Mode 2: Visual Formula Forge ([Piece 1] − [Piece 2]) — zero calculation, pure geometric intuition!
+        const FORGE_BANK = [
+            {
+                region: 'minor_segment',
+                title: 'MINOR SEGMENT',
+                deg: 90,
+                valid: ['Minor Sector', 'ΔOAB'],
+                blocks: ['Minor Sector', 'ΔOAB', 'Full Circle', 'Major Sector'],
+                lesson: 'Minor Segment = Minor Sector − ΔOAB!'
+            },
+            {
+                region: 'major_segment',
+                title: 'MAJOR SEGMENT',
+                deg: 100,
+                valid: ['Full Circle', 'Minor Segment'],
+                blocks: ['Full Circle', 'Minor Segment', 'Minor Sector', 'ΔOAB'],
+                lesson: 'Major Segment = Full Circle − Minor Segment!'
+            },
+            {
+                region: 'major_sector',
+                title: 'MAJOR SECTOR',
+                deg: 80,
+                valid: ['Full Circle', 'Minor Sector'],
+                blocks: ['Full Circle', 'Minor Sector', 'Minor Segment', 'ΔOAB'],
+                lesson: 'Major Sector = Full Circle − Minor Sector!'
+            },
+            {
+                region: 'triangle',
+                title: 'TRIANGLE ΔOAB',
+                deg: 110,
+                valid: ['Minor Sector', 'Minor Segment'],
+                blocks: ['Minor Sector', 'Minor Segment', 'Full Circle', 'Major Sector'],
+                lesson: 'Rearranging: ΔOAB = Minor Sector − Minor Segment!'
+            }
+        ];
+
+        function generateForgeMission() {
+            const base = pickFrom(FORGE_BANK);
+            return {
+                mode: 'forge',
+                ...base,
+                shuffledBlocks: shuffleArr(base.blocks)
+            };
+        }
+
+        // Mode 3: Exact Segment Lock (Verified clean π & √3 expressions, Minor & Major!)
+        const EXACT_BANK = [
+            {
+                isMajor: false, r: 6, deg: 90,
+                sectorTxt: '9π', triTxt: '18',
+                answer: '9π − 18',
+                options: ['9π − 18', '9π + 18', '18π − 18'],
+                lesson: 'Minor Segment = Sector(9π) − ΔOAB(18) = 9π − 18 cm²!'
+            },
+            {
+                isMajor: false, r: 4, deg: 90,
+                sectorTxt: '4π', triTxt: '8',
+                answer: '4π − 8',
+                options: ['4π − 8', '4π + 8', '8π − 8'],
+                lesson: 'Minor Segment = Sector(4π) − ΔOAB(8) = 4π − 8 cm²!'
+            },
+            {
+                isMajor: false, r: 8, deg: 90,
+                sectorTxt: '16π', triTxt: '32',
+                answer: '16π − 32',
+                options: ['16π − 32', '16π + 32', '32π − 16'],
+                lesson: 'Minor Segment = Sector(16π) − ΔOAB(32) = 16π − 32 cm²!'
+            },
+            {
+                isMajor: false, r: 6, deg: 60,
+                sectorTxt: '6π', triTxt: '9√3',
+                answer: '6π − 9√3',
+                options: ['6π − 9√3', '6π + 9√3', '12π − 9√3'],
+                lesson: 'Minor Segment = Sector(6π) − Equilateral Δ(9√3) = 6π − 9√3 cm²!'
+            },
+            {
+                isMajor: false, r: 6, deg: 120,
+                sectorTxt: '12π', triTxt: '9√3',
+                answer: '12π − 9√3',
+                options: ['12π − 9√3', '12π − 18', '6π − 9√3'],
+                lesson: 'Minor Segment = Sector(12π) − ΔOAB(9√3) = 12π − 9√3 cm²!'
+            },
+            {
+                isMajor: false, r: 12, deg: 60,
+                sectorTxt: '24π', triTxt: '36√3',
+                answer: '24π − 36√3',
+                options: ['24π − 36√3', '24π − 72', '12π − 36√3'],
+                lesson: 'Minor Segment = Sector(24π) − Equilateral Δ(36√3) = 24π − 36√3 cm²!'
+            },
+            {
+                isMajor: true, r: 6, deg: 90,
+                circleTxt: '36π', minorTxt: '9π − 18',
+                answer: '27π + 18',
+                options: ['27π + 18', '27π − 18', '9π + 18'],
+                lesson: 'Major = 36π − (9π − 18) = 27π + 18 cm² (minus-minus becomes +18)!'
+            },
+            {
+                isMajor: true, r: 4, deg: 90,
+                circleTxt: '16π', minorTxt: '4π − 8',
+                answer: '12π + 8',
+                options: ['12π + 8', '12π − 8', '4π + 8'],
+                lesson: 'Major = 16π − (4π − 8) = 12π + 8 cm²!'
+            },
+            {
+                isMajor: true, r: 6, deg: 60,
+                circleTxt: '36π', minorTxt: '6π − 9√3',
+                answer: '30π + 9√3',
+                options: ['30π + 9√3', '30π − 9√3', '6π + 9√3'],
+                lesson: 'Major = 36π − (6π − 9√3) = 30π + 9√3 cm²!'
+            },
+            {
+                isMajor: true, r: 6, deg: 120,
+                circleTxt: '36π', minorTxt: '12π − 9√3',
+                answer: '24π + 9√3',
+                options: ['24π + 9√3', '24π − 9√3', '12π + 9√3'],
+                lesson: 'Major = 36π − (12π − 9√3) = 24π + 9√3 cm²!'
+            }
+        ];
+
+        function generateExactMission() {
+            const base = pickFrom(EXACT_BANK);
+            return {
+                mode: 'exact',
+                ...base,
+                shuffledOptions: shuffleArr(base.options)
+            };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            particles = [];
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            roundActive = true;
+            slicePhase = 'cut';
+            detachAnim = 0;
+            dragStartPt = null;
+            dragCurrPos = null;
+            laserCutFlash = 0;
+            forgeFirst = null;
+
+            const mod = wave % 3;
+            if (mod === 1) mission = generateSliceMission();
+            else if (mod === 2) mission = generateForgeMission();
+            else mission = generateExactMission();
+
+            const sliceBar = document.getElementById('slice-bar');
+            const slotBar = document.getElementById('slot-bar');
+            const grid = document.getElementById('choice-grid');
+
+            sliceBar.style.display = 'none';
+            slotBar.style.display = 'none';
+            grid.innerHTML = '';
+
+            if (mission.mode === 'slice') {
+                maxRoundTime = Math.max(11, 18 - wave * 0.35);
+                document.getElementById('mode-pill').textContent = "✂️ STEP 1: SLICE CHORD AB";
+                document.getElementById('formula-hint').textContent = "Swipe between A and B on the circle to sever ΔOAB!";
+                sliceBar.style.display = 'flex';
+                grid.style.display = 'none';
+            } else if (mission.mode === 'forge') {
+                maxRoundTime = Math.max(9.5, 16 - wave * 0.35);
+                document.getElementById('mode-pill').textContent = "🧩 FORMULA FORGE";
+                document.getElementById('formula-hint').textContent = `Forge the subtraction formula for ${mission.title}!`;
+                slotBar.style.display = 'flex';
+                grid.style.display = 'grid';
+                grid.className = 'choice-grid';
+
+                mission.shuffledBlocks.forEach((blk, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'opt-btn';
+                    btn.id = `forge-btn-${idx}`;
+                    btn.innerHTML = `${blk}<span>Key ${idx + 1}</span>`;
+                    btn.onclick = () => selectForgeBlock(idx);
+                    grid.appendChild(btn);
+                });
+                updateForgeBar();
+            } else {
+                maxRoundTime = Math.max(9.5, 16 - wave * 0.35);
+                document.getElementById('mode-pill').textContent = mission.isMajor ? "🌕 MAJOR SEGMENT" : "🌙 MINOR SEGMENT";
+                document.getElementById('formula-hint').textContent = mission.isMajor
+                    ? `Major Segment = Circle (${mission.circleTxt}) − Minor (${mission.minorTxt})`
+                    : `Minor Segment = Sector (${mission.sectorTxt}) − ΔOAB (${mission.triTxt})`;
+                grid.style.display = 'grid';
+                grid.className = 'choice-grid cols-3';
+
+                mission.shuffledOptions.forEach((opt, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'opt-btn';
+                    btn.innerHTML = `${opt}<span>Key ${idx + 1}</span>`;
+                    btn.onclick = () => submitExact(opt);
+                    grid.appendChild(btn);
+                });
+            }
+
+            roundTime = maxRoundTime;
+            updateHUD();
+        }
+
+        function completeChordSlice() {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'slice' || slicePhase !== 'cut') return;
+            slicePhase = 'tri_area';
+            laserCutFlash = 1.0;
+            dragStartPt = null;
+            dragCurrPos = null;
+
+            const { A, B } = getChordPoints(mission.deg);
+            spawnParticles((A.x + B.x) / 2, (A.y + B.y) / 2, "#ffd54f", 22);
+            score += 30 * combo;
+            updateHUD();
+
+            document.getElementById('mode-pill').textContent = "✂️ STEP 2: AREA OF ΔOAB";
+            document.getElementById('formula-hint').textContent = `Chord sliced! Now lock Area(ΔOAB) for r = ${mission.r} cm, θ = ${mission.deg}°!`;
+            document.getElementById('slice-bar').style.display = 'none';
+
+            const grid = document.getElementById('choice-grid');
+            grid.style.display = 'grid';
+            grid.className = 'choice-grid cols-3';
+            grid.innerHTML = '';
+
+            mission.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = 'opt-btn';
+                btn.innerHTML = `${opt}<span>Key ${idx + 1}</span>`;
+                btn.onclick = () => submitTriArea(opt);
+                grid.appendChild(btn);
+            });
+            showToast("✂️ Chord AB severed! Lock the detached ΔOAB area!", "#ffd54f");
+        }
+
+        function updateForgeBar() {
+            if (!mission || mission.mode !== 'forge') return;
+            const firstTxt = forgeFirst !== null ? mission.shuffledBlocks[forgeFirst] : '?';
+            document.getElementById('slot-readout').innerHTML =
+                `${mission.title} = [ <span class="slot-val">${firstTxt}</span> ] − [ <span class="slot-val">?</span> ]`;
+
+            mission.shuffledBlocks.forEach((_, i) => {
+                const b = document.getElementById(`forge-btn-${i}`);
+                if (b) b.classList.toggle('selected', i === forgeFirst);
+            });
+        }
+
+        function clearForgePick() {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'forge') return;
+            forgeFirst = null;
+            updateForgeBar();
+        }
+
+        function selectForgeBlock(idx) {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'forge') return;
+            if (forgeFirst === null) {
+                forgeFirst = idx;
+                updateForgeBar();
+                return;
+            }
+            if (forgeFirst === idx) {
+                clearForgePick();
+                return;
+            }
+
+            const firstName = mission.shuffledBlocks[forgeFirst];
+            const secondName = mission.shuffledBlocks[idx];
+            const [v1, v2] = mission.valid;
+            const hit = firstName === v1 && secondName === v2;
+
+            let msg = mission.lesson;
+            if (!hit) {
+                if (firstName === v2 && secondName === v1) {
+                    msg = `Reversed order! Subtract the SMALLER piece from the LARGER piece: ${mission.lesson}`;
+                } else {
+                    msg = `Wrong blocks (${firstName} − ${secondName})! ${mission.lesson}`;
+                }
+            }
+            resolveRound(hit, msg);
+        }
+
+        function submitTriArea(opt) {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'slice' || slicePhase !== 'tri_area') return;
+            const hit = opt === mission.answer;
+            resolveRound(hit, hit ? mission.lesson : `Not ${opt}! ${mission.lesson}`);
+        }
+
+        function submitExact(opt) {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'exact') return;
+            const hit = opt === mission.answer;
+            resolveRound(hit, hit ? mission.lesson : `Not ${opt}! ${mission.lesson}`);
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2700);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function resolveRound(hit, msg) {
+            roundActive = false;
+
+            if (hit) {
+                const timeBonus = Math.round((roundTime / maxRoundTime) * 65);
+                const pts = (100 + timeBonus) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(CX, CY, "#4caf50", 30);
+                spawnParticles(CX, CY, "#ffd54f", 18);
+                showToast(`✓ ${msg} (+${pts})`, "#4caf50");
+                setTimeout(() => { if (isPlaying) loadWave(); }, 1300);
+            } else {
+                lives--;
+                combo = 1;
+                updateHUD();
+                triggerShake();
+                spawnParticles(CX, CY, "#f44336", 24);
+                showToast(`✗ ${msg}`, "#f44336");
+
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m11_2_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    }, 1050);
+                } else {
+                    setTimeout(() => { if (isPlaying) loadWave(); }, 1700);
+                }
+            }
+        }
+
+        // Tactile Canvas Pointer Drag / Tap between A and B to slice the chord!
+        function getCanvasPoint(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (e.clientX - rect.left) * (canvas.width / rect.width),
+                y: (e.clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'slice' || slicePhase !== 'cut') return;
+            const pt = getCanvasPoint(e);
+            const { A, B } = getChordPoints(mission.deg);
+            const nearA = Math.hypot(pt.x - A.x, pt.y - A.y) <= 34;
+            const nearB = Math.hypot(pt.x - B.x, pt.y - B.y) <= 34;
+
+            if (dragStartPt === 'A' && nearB) { completeChordSlice(); return; }
+            if (dragStartPt === 'B' && nearA) { completeChordSlice(); return; }
+
+            if (nearA) {
+                dragStartPt = 'A';
+                dragCurrPos = pt;
+                canvas.setPointerCapture(e.pointerId);
+            } else if (nearB) {
+                dragStartPt = 'B';
+                dragCurrPos = pt;
+                canvas.setPointerCapture(e.pointerId);
+            }
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!dragStartPt || !isPlaying || !roundActive || slicePhase !== 'cut') return;
+            const pt = getCanvasPoint(e);
+            dragCurrPos = pt;
+            const { A, B } = getChordPoints(mission.deg);
+            const target = dragStartPt === 'A' ? B : A;
+            if (Math.hypot(pt.x - target.x, pt.y - target.y) <= 30) {
+                completeChordSlice();
+            }
+        });
+
+        canvas.addEventListener('pointerup', () => { dragCurrPos = null; });
+        canvas.addEventListener('pointercancel', () => { dragCurrPos = null; });
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (laserCutFlash > 0) laserCutFlash = Math.max(0, laserCutFlash - dt * 2.5);
+
+            const shouldDetach = (mission && mission.mode === 'slice' && slicePhase === 'tri_area')
+                || (!roundActive && mission && mission.mode === 'exact');
+            if (shouldDetach && detachAnim < 1) {
+                detachAnim = Math.min(1, detachAnim + dt * 3.4);
+            }
+
+            if (isPlaying && roundActive) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+                if (roundTime <= 0) {
+                    resolveRound(false, `⏱️ Time's up! ${mission.lesson}`);
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0 || laserCutFlash > 0 || (shouldDetach && detachAnim < 1)) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function drawInfoCard(title, mainTxt, line1, line2) {
+            const x = 468, y = 76, w = 294, h = 192;
+            ctx.fillStyle = "#162030";
+            ctx.strokeStyle = "#ffd54f";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 16);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.fillStyle = "#90caf9";
+            ctx.font = "bold 12px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText(title, x + w / 2, y + 34);
+
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "900 23px monospace";
+            ctx.fillText(mainTxt, x + w / 2, y + 84);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 14px monospace";
+            ctx.fillText(line1, x + w / 2, y + 126);
+
+            ctx.fillStyle = "#a5d6a7";
+            ctx.font = "bold 13px monospace";
+            ctx.fillText(line2, x + w / 2, y + 162);
+        }
+
+        function drawSliceScene() {
+            const { a1, a2, A, B } = getChordPoints(mission.deg);
+            const triLift = -detachAnim * 20;
+            const segDrop = detachAnim * 12;
+
+            // Base circle outline
+            ctx.fillStyle = "#131d2b";
+            ctx.strokeStyle = "#546e7a";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(CX, CY, DISK_R, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Minor Segment moon cap (drops slightly once chord is sliced!)
+            ctx.fillStyle = slicePhase === 'tri_area' ? "rgba(76, 175, 80, 0.48)" : "rgba(66, 165, 245, 0.25)";
+            ctx.strokeStyle = slicePhase === 'tri_area' ? "#66bb6a" : "#42a5f5";
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(CX, CY + segDrop, DISK_R, a1, a2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Triangle ΔOAB (lifts upward once chord is sliced!)
+            ctx.fillStyle = slicePhase === 'tri_area' ? "rgba(255, 213, 79, 0.34)" : "rgba(66, 165, 245, 0.25)";
+            ctx.strokeStyle = slicePhase === 'tri_area' ? "#ffd54f" : "#42a5f5";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(CX, CY + triLift);
+            ctx.lineTo(A.x, A.y + triLift);
+            ctx.lineTo(B.x, B.y + triLift);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Dashed cut guide along chord AB during cut phase
+            if (slicePhase === 'cut') {
+                ctx.strokeStyle = "rgba(255, 213, 79, 0.65)";
+                ctx.lineWidth = 3;
+                ctx.setLineDash([8, 6]);
+                ctx.beginPath();
+                ctx.moveTo(A.x, A.y); ctx.lineTo(B.x, B.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Active player drag laser
+                if (dragStartPt && dragCurrPos) {
+                    const st = dragStartPt === 'A' ? A : B;
+                    ctx.strokeStyle = "#ffd54f";
+                    ctx.lineWidth = 5;
+                    ctx.shadowBlur = 14;
+                    ctx.shadowColor = "#ffd54f";
+                    ctx.beginPath();
+                    ctx.moveTo(st.x, st.y); ctx.lineTo(dragCurrPos.x, dragCurrPos.y);
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                }
+            }
+
+            // Laser Cut Flash!
+            if (laserCutFlash > 0) {
+                ctx.strokeStyle = "#ffffff";
+                ctx.globalAlpha = laserCutFlash;
+                ctx.lineWidth = 10 * laserCutFlash;
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = "#ffd54f";
+                ctx.beginPath();
+                ctx.moveTo(A.x - 20, A.y); ctx.lineTo(B.x + 20, B.y);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.globalAlpha = 1;
+            }
+
+            // Angle θ and radius labels
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "900 15px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(`${mission.deg}°`, CX, CY + 34 + triLift);
+
+            ctx.fillStyle = "#81d4fa";
+            ctx.font = "bold 13px monospace";
+            ctx.textAlign = "right";
+            ctx.fillText(`r=${mission.r}`, (CX + A.x) / 2 - 10, (CY + A.y) / 2 + triLift);
+
+            // Interactive pulsing handles on A and B during cut phase
+            [
+                { pt: A, lbl: 'A', dx: -18, dy: 12 },
+                { pt: B, lbl: 'B', dx: 18, dy: 12 }
+            ].forEach(h => {
+                const rad = slicePhase === 'cut' ? 11 : 5;
+                ctx.fillStyle = slicePhase === 'cut' ? "#ffd54f" : "#ffffff";
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(h.pt.x, h.pt.y, rad, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "900 15px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(h.lbl, h.pt.x + h.dx, h.pt.y + h.dy);
+            });
+
+            // Center O
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(CX, CY + triLift, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.font = "900 14px monospace";
+            ctx.fillText("O", CX, CY - 16 + triLift);
+
+            drawInfoCard(
+                slicePhase === 'cut' ? "✂️ STEP 1: CARVE CHORD" : "✂️ STEP 2: AREA(ΔOAB)",
+                `r = ${mission.r} cm,  θ = ${mission.deg}°`,
+                slicePhase === 'cut' ? "Drag A ↔ B to sever ΔOAB!" : mission.triFormula,
+                slicePhase === 'cut' ? "Separates Δ from Segment!" : "Lock exact triangle area!"
+            );
+        }
+
+        function drawForgeScene() {
+            const { a1, a2, A, B } = getChordPoints(mission.deg);
+
+            // Base circle
+            ctx.fillStyle = (mission.region === 'major_segment' || mission.region === 'major_sector')
+                ? "rgba(255, 193, 7, 0.34)"
+                : "#131d2b";
+            ctx.strokeStyle = "#546e7a";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(CX, CY, DISK_R, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            if (mission.region === 'minor_segment') {
+                // Outline sector, highlight Minor Segment in green!
+                ctx.strokeStyle = "#64b5f6";
+                ctx.lineWidth = 2;
+                ctx.setLineDash([5, 4]);
+                ctx.beginPath();
+                ctx.moveTo(CX, CY); ctx.lineTo(A.x, A.y);
+                ctx.moveTo(CX, CY); ctx.lineTo(B.x, B.y);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = "rgba(76, 175, 80, 0.5)";
+                ctx.strokeStyle = "#66bb6a";
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.arc(CX, CY, DISK_R, a1, a2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else if (mission.region === 'major_segment') {
+                // Cut out Minor Segment in dark!
+                ctx.fillStyle = "#101824";
+                ctx.strokeStyle = "#ef5350";
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.arc(CX, CY, DISK_R, a1, a2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else if (mission.region === 'major_sector') {
+                // Cut out Minor Sector in dark!
+                ctx.fillStyle = "#101824";
+                ctx.strokeStyle = "#ef5350";
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(CX, CY);
+                ctx.arc(CX, CY, DISK_R, a1, a2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            } else {
+                // Highlight ΔOAB!
+                ctx.fillStyle = "rgba(41, 182, 246, 0.45)";
+                ctx.strokeStyle = "#29b6f6";
+                ctx.lineWidth = 3.5;
+                ctx.beginPath();
+                ctx.moveTo(CX, CY);
+                ctx.lineTo(A.x, A.y);
+                ctx.lineTo(B.x, B.y);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // Center O and endpoints A, B
+            [[CX, CY, 'O', 0, -16], [A.x, A.y, 'A', -16, 12], [B.x, B.y, 'B', 16, 12]].forEach(([x, y, l, dx, dy]) => {
+                ctx.fillStyle = "#ffffff";
+                ctx.beginPath();
+                ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = "900 14px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(l, x + dx, y + dy);
+            });
+
+            drawInfoCard(
+                "🧩 FORGE VISUAL FORMULA",
+                mission.title,
+                "Shaded Area = [Big] − [Cutout]",
+                "Tap 2 blocks in exact order!"
+            );
+        }
+
+        function drawExactScene() {
+            const { a1, a2, A, B } = getChordPoints(mission.deg);
+            const segShift = !mission.isMajor ? detachAnim * 12 : 0;
+
+            // Base circle
+            ctx.fillStyle = mission.isMajor ? "rgba(255, 193, 7, 0.28)" : "#131d2b";
+            ctx.strokeStyle = mission.isMajor ? "#ffd54f" : "#546e7a";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(CX, CY, DISK_R, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // Minor Segment
+            ctx.fillStyle = mission.isMajor ? "#101824" : "rgba(76, 175, 80, 0.48)";
+            ctx.strokeStyle = mission.isMajor ? "#ef5350" : "#66bb6a";
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.arc(CX, CY + segShift, DISK_R, a1, a2);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            if (!mission.isMajor) {
+                ctx.fillStyle = "rgba(66, 165, 245, 0.24)";
+                ctx.strokeStyle = "#42a5f5";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(CX, CY);
+                ctx.lineTo(A.x, A.y);
+                ctx.lineTo(B.x, B.y);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = "#ffd54f";
+                ctx.font = "900 15px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(`${mission.deg}°`, CX, CY + 34);
+
+                ctx.fillStyle = "#81d4fa";
+                ctx.font = "bold 13px monospace";
+                ctx.textAlign = "right";
+                ctx.fillText(`r=${mission.r}`, (CX + A.x) / 2 - 10, (CY + A.y) / 2);
+
+                drawInfoCard(
+                    "🌙 EXACT MINOR SEGMENT",
+                    `r = ${mission.r} cm,  θ = ${mission.deg}°`,
+                    `Sector = ${mission.sectorTxt}  |  ΔOAB = ${mission.triTxt}`,
+                    "Minor = Sector − ΔOAB"
+                );
+            } else {
+                ctx.fillStyle = "#ef9a9a";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("Minor Cutout", CX, CY + DISK_R - 22);
+
+                ctx.fillStyle = "#ffd54f";
+                ctx.font = "900 16px monospace";
+                ctx.fillText("MAJOR SEGMENT", CX, CY - 24);
+
+                drawInfoCard(
+                    "🌕 EXACT MAJOR SEGMENT",
+                    `Circle = ${mission.circleTxt}`,
+                    `Minor Segment = ${mission.minorTxt}`,
+                    "Major = Circle − (Minor)"
+                );
+            }
+
+            // Points O, A, B
+            [[CX, CY, 'O', 0, -16], [A.x, A.y, 'A', -16, 12], [B.x, B.y, 'B', 16, 12]].forEach(([x, y, l, dx, dy]) => {
+                ctx.fillStyle = "#ffffff";
+                ctx.beginPath();
+                ctx.arc(x, y, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.font = "900 14px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(l, x + dx, y + dy);
+            });
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Blueprint grid
+            ctx.strokeStyle = "rgba(255,255,255,0.04)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x += 36) { ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); }
+            for (let y = 0; y < canvas.height; y += 36) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+            ctx.stroke();
+
+            if (mission) {
+                if (mission.mode === 'slice') drawSliceScene();
+                else if (mission.mode === 'forge') drawForgeScene();
+                else drawExactScene();
+            }
+
+            // Particles (strictly guarded against negative radius)
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || !roundActive || !mission) return;
+            if (mission.mode === 'slice') {
+                if (slicePhase === 'cut' && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    completeChordSlice();
+                } else if (slicePhase === 'tri_area') {
+                    const idx = ['1', '2', '3'].indexOf(e.key);
+                    if (idx !== -1 && mission.options[idx]) submitTriArea(mission.options[idx]);
+                }
+            } else if (mission.mode === 'forge') {
+                const idx = ['1', '2', '3', '4'].indexOf(e.key);
+                if (idx !== -1 && mission.shuffledBlocks[idx]) selectForgeBlock(idx);
+                else if (e.key === 'Escape' || e.key === 'Backspace') clearForgePick();
+            } else {
+                const idx = ['1', '2', '3'].indexOf(e.key);
+                if (idx !== -1 && mission.shuffledOptions[idx]) submitExact(mission.shuffledOptions[idx]);
+            }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

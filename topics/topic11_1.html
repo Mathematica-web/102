@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Areas of Sectors and Segments - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+</head>
+<body class="theme-ch11">
+
+    <div class="top-nav">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>🍕 Areas of Sectors and Segments</h1>
+    <p class="subtitle">Slicing the pie and measuring the crust!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>Slices of a Circle</h2>
+        <p>A circle isn't just a boundary; it encloses an area. Often, we don't need the whole circle—we just need a specific slice. Depending on how you cut the circle, you get either a <strong>Sector</strong> or a <strong>Segment</strong>.</p>
+        
+        <table class="formula-table">
+            <tr>
+                <th style="width: 25%;">Term</th>
+                <th>Definition</th>
+                <th>Area Formula</th>
+            </tr>
+            <tr>
+                <td class="text-center txt-blue"><strong>Sector</strong></td>
+                <td>The portion of the circular region enclosed by two radii and the corresponding arc (like a slice of pizza).</td>
+                <td class="math-text text-center">(θ / 360) × πr²</td>
+            </tr>
+            <tr>
+                <td class="text-center txt-green"><strong>Length of Arc</strong></td>
+                <td>The exact length of the curved boundary (the crust) of the sector.</td>
+                <td class="math-text text-center">(θ / 360) × 2πr</td>
+            </tr>
+            <tr>
+                <td class="text-center txt-red"><strong>Segment</strong></td>
+                <td>The region bounded by a chord and the corresponding arc (like a bite taken off the edge).</td>
+                <td class="math-text text-center">Area of Sector − Area of Triangle</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE SECTOR (PIZZA) SIMULATOR -->
+    <div class="section-box">
+        <h2 class="text-center" style="color: var(--text-main); margin-top: 0;">📐 1. The Sector Visualizer</h2>
+        <p class="text-center" style="color: #666;">Adjust the radius of the circle and the angle of the slice (θ) to see how the Arc Length and Sector Area change dynamically.</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group bg-cyan">
+                    <label style="color: var(--text-main);">Angle (θ) = <span id="lbl-sec-ang">60</span>°</label>
+                    <input type="range" id="sim1-ang" min="10" max="359" value="60" step="1" oninput="updateSector()">
+                </div>
+                <div class="slider-group bg-blue">
+                    <label class="txt-blue">Radius (r) = <span id="lbl-sec-rad">7</span> cm</label>
+                    <input type="range" id="sim1-rad" min="3" max="14" value="7" step="1" oninput="updateSector()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 600 350">
+                <!-- Background Circle -->
+                <circle cx="300" cy="175" r="140" fill="rgba(0,0,0,0.05)" stroke="#ccc" stroke-width="2" stroke-dasharray="4,4" />
+                
+                <!-- The Sector (Dynamic) -->
+                <path id="svg-sector" class="scene-element" d="" fill="var(--bg-dark)" stroke="var(--btn-main)" stroke-width="3" />
+                
+                <!-- Angle Arc -->
+                <path id="svg-sec-arc" class="scene-element" d="" fill="none" stroke="var(--text-main)" stroke-width="2" />
+                <text id="txt-sec-ang" class="math-text" x="330" y="170" fill="var(--text-main)" font-size="18">60°</text>
+
+                <!-- Center Point -->
+                <circle cx="300" cy="175" r="4" fill="var(--text-main)" />
+                <text x="285" y="195" font-weight="bold" fill="var(--text-main)">O</text>
+                
+                <!-- Radius Label -->
+                <text id="txt-sec-rad" x="220" y="165" font-weight="bold" fill="var(--text-main)">r = 7 cm</text>
+            </svg>
+
+            <div class="live-dashboard">
+                <div class="dash-card">
+                    Total Circle Area (πr²)
+                    <span id="val-tot-area" class="val-num txt-blue">153.94 cm²</span>
+                </div>
+                <div class="dash-card">
+                    Length of Arc
+                    <span id="val-arc-len" class="val-num txt-green">7.33 cm</span>
+                </div>
+                <div class="dash-card bg-cyan">
+                    Area of Sector
+                    <span id="val-sec-area" class="val-num txt-blue">25.66 cm²</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: THE FORMULA EXPLAINER -->
+    <div class="section-box">
+        <h2 class="text-center" style="color: var(--text-main); margin-top: 0;">🧩 2. Understanding the Formula</h2>
+        <p class="text-center" style="color: #666;">Why do we multiply by <strong>(θ / 360)</strong>? The unitary method explains it beautifully! Click the buttons below to divide the circle into perfect, equal slices.</p>
+
+        <div class="interactive-container">
+            <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;">
+                <button id="btn-ang-180" class="action-btn" onclick="updateFormulaExplainer(180)">180° Angle</button>
+                <button id="btn-ang-120" class="action-btn" onclick="updateFormulaExplainer(120)">120° Angle</button>
+                <button id="btn-ang-90" class="action-btn" onclick="updateFormulaExplainer(90)">90° Angle</button>
+                <button id="btn-ang-60" class="action-btn" onclick="updateFormulaExplainer(60)">60° Angle</button>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 500 300" style="max-height: 250px;">
+                <g id="formula-slices"></g>
+                <circle cx="250" cy="150" r="3" fill="#333" />
+            </svg>
+
+            <div class="step-box bg-cyan text-center">
+                <strong style="font-size: 1.2em; color: var(--text-main);">The Unitary Method:</strong><br><br>
+                A full circle is exactly 360°. Therefore, an angle of <strong id="explainer-ang">90</strong>° takes up exactly:<br><br>
+                <div class="fraction" id="explainer-frac"><span>90</span><span class="fdn">360</span></div> = 
+                <div class="fraction" id="explainer-simp"><span>1</span><span class="fdn">4</span></div> of the total circle!<br><br>
+                This means the Area of the Sector is simply that fraction multiplied by the total area: <strong>(<span id="explainer-ang2">90</span> / 360) × πr²</strong>.
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: Find the area of a sector of a circle with radius 6 cm if the angle of the sector is 60°. (Use π = 22/7)</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Formula:</strong> Area = (θ / 360) × πr²<br><br>
+                Area = (60 / 360) × (22 / 7) × (6 × 6)<br>
+                Area = (1 / 6) × (22 / 7) × 36<br>
+                Area = (22 / 7) × 6<br>
+                Area = 132 / 7 ≈ <strong>18.86 cm²</strong>
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: The minute hand of a clock is 14 cm long. Find the area swept by the minute hand in 5 minutes.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer</button>
+            <div class="qa-answer" id="ans2">
+                <strong>Step 1: Find the angle (θ).</strong><br>
+                The minute hand sweeps 360° in 60 minutes.<br>
+                In 1 minute, it sweeps 360° / 60 = 6°.<br>
+                In 5 minutes, it sweeps 6° × 5 = <strong>30°</strong>.<br><br>
+                <strong>Step 2: Apply the Sector formula.</strong><br>
+                Radius (r) = 14 cm, θ = 30°.<br>
+                Area = (30 / 360) × (22 / 7) × 14 × 14<br>
+                Area = (1 / 12) × 22 × 2 × 14<br>
+                Area = <strong>154 / 3 cm²</strong> (or approx 51.33 cm²).
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q3: If the angle of a sector is exactly 180°, what is the special name for this sector?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans3')">Show Answer</button>
+            <div class="qa-answer" id="ans3">
+                When the angle is exactly 180°, the sector perfectly cuts the circle in half. This shape is called a <strong>Semicircle</strong>. 
+                Its area formula naturally simplifies to (180/360) × πr² = <strong>(1/2)πr²</strong>.
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="../chapters/chapter11.html" class="nav-btn">📑 Chapter Index</a>
+		<a href="../minigames/m11_1.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="topic11_2.html" class="nav-btn">Next Topic ➡️</a>
+    </div>
+
+    <script>
+        // --- UTILITY LOGIC FOR SVG ARCS ---
+        function polarToCartesian(centerX, centerY, radius, angleInDegrees) {
+            // Subtract 90 to make 0 degrees start at the top (12 o'clock)
+            var angleInRadians = (angleInDegrees - 90) * Math.PI / 180.0;
+            return {
+                x: centerX + (radius * Math.cos(angleInRadians)),
+                y: centerY + (radius * Math.sin(angleInRadians))
+            };
+        }
+
+        // --- LOGIC 1: SECTOR VISUALIZER ---
+        function updateSector() {
+            let ang = parseInt(document.getElementById('sim1-ang').value);
+            let r_cm = parseInt(document.getElementById('sim1-rad').value);
+            
+            document.getElementById('lbl-sec-ang').textContent = ang;
+            document.getElementById('lbl-sec-rad').textContent = r_cm;
+
+            // Math
+            let pi = Math.PI;
+            let totArea = pi * r_cm * r_cm;
+            let arcLen = (ang / 360) * 2 * pi * r_cm;
+            let secArea = (ang / 360) * pi * r_cm * r_cm;
+
+            document.getElementById('val-tot-area').textContent = totArea.toFixed(2) + " cm²";
+            document.getElementById('val-arc-len').textContent = arcLen.toFixed(2) + " cm";
+            document.getElementById('val-sec-area').textContent = secArea.toFixed(2) + " cm²";
+
+            // Visual Mapping
+            let cx = 300, cy = 175;
+            let svgRadius = r_cm * 10; 
+            
+            let start = polarToCartesian(cx, cy, svgRadius, 0);
+            let end = polarToCartesian(cx, cy, svgRadius, ang);
+            
+            let largeArcFlag = ang > 180 ? "1" : "0";
+            
+            let d = [
+                "M", cx, cy, 
+                "L", start.x, start.y, 
+                "A", svgRadius, svgRadius, 0, largeArcFlag, 1, end.x, end.y, 
+                "Z"
+            ].join(" ");
+            
+            document.getElementById('svg-sector').setAttribute('d', d);
+
+            // Angle arc label
+            let arcRad = 30;
+            let aStart = polarToCartesian(cx, cy, arcRad, 0);
+            let aEnd = polarToCartesian(cx, cy, arcRad, ang);
+            let aFlag = ang > 180 ? "1" : "0";
+            
+            document.getElementById('svg-sec-arc').setAttribute('d', ["M", aStart.x, aStart.y, "A", arcRad, arcRad, 0, aFlag, 1, aEnd.x, aEnd.y].join(" "));
+
+            // Position Angle Text (bisect the angle)
+            let txtPos = polarToCartesian(cx, cy, 45, ang / 2);
+            document.getElementById('txt-sec-ang').textContent = ang + "°";
+            document.getElementById('txt-sec-ang').setAttribute('x', txtPos.x - 12);
+            document.getElementById('txt-sec-ang').setAttribute('y', txtPos.y + 5);
+
+            // Radius Text
+            document.getElementById('txt-sec-rad').textContent = "r = " + r_cm + " cm";
+            document.getElementById('txt-sec-rad').setAttribute('y', cy - (svgRadius/2));
+        }
+
+        // --- LOGIC 2: FORMULA EXPLAINER ---
+        function updateFormulaExplainer(ang) {
+            // Update button styles
+            let buttons = [60, 90, 120, 180];
+            buttons.forEach(val => {
+                let btn = document.getElementById(`btn-ang-${val}`);
+                if (btn) {
+                    btn.style.background = val === ang ? "var(--text-main)" : "var(--btn-main)";
+                }
+            });
+
+            // Draw SVG Slices
+            let cx = 250, cy = 150, r = 110;
+            let slicesGroup = document.getElementById('formula-slices');
+            slicesGroup.innerHTML = '';
+            
+            let slicesCount = Math.round(360 / ang);
+
+            for (let i = 0; i < slicesCount; i++) {
+                let startAng = i * ang;
+                let endAng = (i + 1) * ang;
+                
+                let start = polarToCartesian(cx, cy, r, startAng);
+                let end = polarToCartesian(cx, cy, r, endAng);
+                
+                let largeArcFlag = ang > 180 ? "1" : "0";
+                
+                let d = [
+                    "M", cx, cy,
+                    "L", start.x, start.y,
+                    "A", r, r, 0, largeArcFlag, 1, end.x, end.y,
+                    "Z"
+                ].join(" ");
+
+                // First slice gets the highlight color
+                let fillClass = (i === 0) ? "var(--btn-main)" : "var(--bg-light)";
+                
+                // Add path element as a string to inject
+                slicesGroup.innerHTML += `<path d="${d}" fill="${fillClass}" stroke="var(--text-main)" stroke-width="2" class="scene-element"/>`;
+            }
+
+            // Update text logic
+            document.getElementById('explainer-ang').textContent = ang;
+            document.getElementById('explainer-ang2').textContent = ang;
+            document.getElementById('explainer-frac').innerHTML = `<span>${ang}</span><span class="fdn">360</span>`;
+            document.getElementById('explainer-simp').innerHTML = `<span>1</span><span class="fdn">${slicesCount}</span>`;
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        // Init
+        window.onload = function() {
+            updateSector();
+            updateFormulaExplainer(90); // Initialize explainer
+        };
+    </script>
+</body>
+</html>

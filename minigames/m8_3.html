@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Identity Reactor - Minigame 8.3</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .reactor-banner {
+            background: #141a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .target-hint {
+            font-family: monospace;
+            font-size: 0.96em;
+            font-weight: 900;
+            color: #ffd54f;
+        }
+        .reactor-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 330px;
+            background: #0b1018;
+            overflow: hidden;
+            cursor: pointer;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.9em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .reactor-controls {
+            background: #141a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .slot-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0e141e;
+            border: 2px dashed var(--border-main);
+            border-radius: 12px;
+            padding: 7px 14px;
+            color: #cfd8dc;
+            font-family: monospace;
+            font-size: 1.05em;
+            font-weight: 900;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .slot-val { color: #ffd54f; }
+        .clear-btn {
+            background: #37474f;
+            color: #fff;
+            border: none;
+            padding: 5px 12px;
+            border-radius: 8px;
+            font-size: 0.82em;
+            font-weight: 800;
+            cursor: pointer;
+        }
+        .clear-btn:hover { background: #546e7a; }
+        .node-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+        }
+        .node-btn {
+            padding: 12px 6px;
+            border: 2px solid var(--border-main);
+            border-radius: 12px;
+            background: #1d2738;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.15em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0d131c;
+            line-height: 1.2;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .node-btn:hover { background: var(--btn-main); }
+        .node-btn:active { transform: translateY(3px); box-shadow: none; }
+        .node-btn.selected {
+            background: #0277bd;
+            border-color: #81d4fa;
+            box-shadow: 0 0 12px rgba(129, 212, 250, 0.5);
+        }
+        .node-btn span {
+            display: block;
+            font-family: inherit;
+            font-size: 0.58em;
+            font-weight: 600;
+            opacity: 0.8;
+            margin-top: 2px;
+        }
+
+        @media (max-width: 600px) {
+            .node-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .node-btn { font-size: 0.98em; padding: 10px 6px; }
+            .slot-bar { font-size: 0.9em; }
+            .target-hint { font-size: 0.82em; }
+        }
+    </style>
+</head>
+<body class="theme-ch8">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter8.html" class="nav-btn">⬅️ Chapter 8</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">⚛️ Identity Reactor</h1>
+    <p class="subtitle" style="text-align: center;">Fuse trig plasma cores using the 3 fundamental identities and collapse NCERT expressions before meltdown!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 625px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">IDENTITY REACTOR</div>
+            <p style="font-size: 1.04em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Power the reactor using the 3 Class 10 Trig Identities:<br>
+                <strong>sin²θ + cos²θ = 1</strong> &nbsp;|&nbsp; <strong>1 + tan²θ = sec²θ</strong> &nbsp;|&nbsp; <strong>1 + cot²θ = cosec²θ</strong><br><br>
+                • <strong>⚛️ PAIR FUSION:</strong> Tap 2 orbiting nodes on the reactor (or keys <strong>1–4</strong>) to complete the equation! Watch the order on subtraction (<strong>−</strong>)!<br>
+                • <strong>⚡ QUICK COLLAPSE:</strong> Every 3rd wave, simplify a classic NCERT expression in one flash!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ IGNITE REACTOR</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">REACTOR MELTDOWN</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Identities Forged: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 RESTART CORE</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Wave: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="reactor-banner">
+            <span class="mode-pill" id="mode-pill">⚛️ PAIR FUSION</span>
+            <span class="target-hint" id="target-hint">Tap 2 orbiting cores to forge the target!</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="reactor-arena">
+            <canvas id="game-canvas" width="800" height="340"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="reactor-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+
+            <div class="slot-bar" id="slot-bar">
+                <span id="slot-readout">[ ? ] + [ ? ] = 1</span>
+                <button class="clear-btn" onclick="clearPick()">↺ Clear</button>
+            </div>
+
+            <div class="node-grid" id="btn-grid"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+        const CX = 400;
+        const CY = 175;
+        const ORBIT_RX = 265;
+        const ORBIT_RY = 112;
+
+        // 100% verified NCERT Class 10 Ex 8.3 Pair Fusion Bank (each has a strictly unique valid pair!)
+        const FUSION_BANK = [
+            { op: '+', target: '1',       ordered: false, valid: ['sin²θ', 'cos²θ'],    nodes: ['sin²θ', 'cos²θ', 'tan²θ', 'sec²θ'],    lesson: 'sin²θ + cos²θ = 1' },
+            { op: '+', target: 'sec²θ',   ordered: false, valid: ['1', 'tan²θ'],        nodes: ['1', 'tan²θ', 'cot²θ', 'sin²θ'],        lesson: '1 + tan²θ = sec²θ' },
+            { op: '+', target: 'cosec²θ', ordered: false, valid: ['1', 'cot²θ'],        nodes: ['1', 'cot²θ', 'tan²θ', 'cos²θ'],        lesson: '1 + cot²θ = cosec²θ' },
+            { op: '−', target: '1',       ordered: true,  valid: ['sec²θ', 'tan²θ'],    nodes: ['sec²θ', 'tan²θ', 'sin²θ', 'cos²θ'],    lesson: 'sec²θ − tan²θ = 1' },
+            { op: '−', target: '1',       ordered: true,  valid: ['cosec²θ', 'cot²θ'],  nodes: ['cosec²θ', 'cot²θ', 'tan²θ', 'sin²θ'],  lesson: 'cosec²θ − cot²θ = 1' },
+            { op: '−', target: 'cos²θ',   ordered: true,  valid: ['1', 'sin²θ'],        nodes: ['1', 'sin²θ', 'tan²θ', 'sec²θ'],        lesson: '1 − sin²θ = cos²θ' },
+            { op: '−', target: 'sin²θ',   ordered: true,  valid: ['1', 'cos²θ'],        nodes: ['1', 'cos²θ', 'cot²θ', 'cosec²θ'],      lesson: '1 − cos²θ = sin²θ' },
+            { op: '−', target: 'tan²θ',   ordered: true,  valid: ['sec²θ', '1'],        nodes: ['sec²θ', '1', 'cosec²θ', 'cos²θ'],      lesson: 'sec²θ − 1 = tan²θ' },
+            { op: '−', target: 'cot²θ',   ordered: true,  valid: ['cosec²θ', '1'],      nodes: ['cosec²θ', '1', 'sec²θ', 'sin²θ'],      lesson: 'cosec²θ − 1 = cot²θ' },
+            { op: '×', target: '1',       ordered: false, valid: ['sin θ', 'cosec θ'],  nodes: ['sin θ', 'cosec θ', 'cos θ', 'tan θ'],  lesson: 'sin θ × cosec θ = 1' },
+            { op: '×', target: '1',       ordered: false, valid: ['cos θ', 'sec θ'],    nodes: ['cos θ', 'sec θ', 'sin θ', 'cot θ'],    lesson: 'cos θ × sec θ = 1' },
+            { op: '×', target: '1',       ordered: false, valid: ['tan θ', 'cot θ'],    nodes: ['tan θ', 'cot θ', 'sin θ', 'sec θ'],    lesson: 'tan θ × cot θ = 1' },
+            { op: '×', target: 'sin θ',   ordered: false, valid: ['tan θ', 'cos θ'],    nodes: ['tan θ', 'cos θ', 'sec θ', 'cot θ'],    lesson: 'tan θ × cos θ = (sin θ/cos θ) × cos θ = sin θ' },
+            { op: '×', target: 'cos θ',   ordered: false, valid: ['cot θ', 'sin θ'],    nodes: ['cot θ', 'sin θ', 'cosec θ', 'tan θ'],  lesson: 'cot θ × sin θ = (cos θ/sin θ) × sin θ = cos θ' }
+        ];
+
+        // 100% verified NCERT Ex 8.3 Quick Collapse Bank
+        const COLLAPSE_BANK = [
+            { expr: '9sec²A − 9tan²A',              answer: '9',     options: ['1', '9', '0', '8'],                lesson: '9(sec²A − tan²A) = 9(1) = 9' },
+            { expr: '5sin²θ + 5cos²θ',              answer: '5',     options: ['1', '5', '10', '0'],               lesson: '5(sin²θ + cos²θ) = 5(1) = 5' },
+            { expr: '7cosec²A − 7cot²A',            answer: '7',     options: ['1', '7', '0', '−7'],               lesson: '7(cosec²A − cot²A) = 7(1) = 7' },
+            { expr: '4tan²θ − 4sec²θ',              answer: '−4',    options: ['4', '−4', '1', '0'],               lesson: '−4(sec²θ − tan²θ) = −4(1) = −4' },
+            { expr: '(1 − sin²θ) · sec²θ',          answer: '1',     options: ['1', 'sin²θ', 'tan²θ', '0'],        lesson: 'cos²θ · sec²θ = 1' },
+            { expr: '(1 − cos²θ) · cosec²θ',        answer: '1',     options: ['1', 'cos²θ', 'cot²θ', '0'],        lesson: 'sin²θ · cosec²θ = 1' },
+            { expr: '(1 + tan²θ) · cos²θ',          answer: '1',     options: ['1', 'sin²θ', 'sec²θ', 'tan²θ'],    lesson: 'sec²θ · cos²θ = 1' },
+            { expr: '(1 + cot²θ) · sin²θ',          answer: '1',     options: ['1', 'cos²θ', 'cosec²θ', 'cot²θ'],  lesson: 'cosec²θ · sin²θ = 1' },
+            { expr: '(sec θ + tan θ)(sec θ − tan θ)', answer: '1',   options: ['1', '0', '2tan²θ', 'sec²θ'],       lesson: 'sec²θ − tan²θ = 1' },
+            { expr: '(cosec θ + cot θ)(cosec θ − cot θ)', answer: '1', options: ['1', '0', '2cot²θ', '−1'],        lesson: 'cosec²θ − cot²θ = 1' },
+            { expr: 'sin²θ / (1 − cos²θ)',          answer: '1',     options: ['1', 'tan²θ', 'sin²θ', 'cos²θ'],    lesson: 'sin²θ / sin²θ = 1' },
+            { expr: '(1 + tan²A) / (1 + cot²A)',    answer: 'tan²A', options: ['tan²A', 'cot²A', 'sec²A', '1'],    lesson: 'sec²A / cosec²A = sin²A / cos²A = tan²A' }
+        ];
+
+        const NODE_COLORS = ['#29b6f6', '#ab47bc', '#ff9800', '#26a69a'];
+
+        let isPlaying = false;
+        let roundActive = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let mission = null;
+        let shuffledNodes = [];
+        let firstIdx = null;
+        let hoverNodeIdx = -1;
+        let orbitPhase = 0;
+        let ringSpin = 0;
+        let fusionAnim = null; // { idxA, idxB, t, hit, startA, startB }
+        let coreFlash = null;  // { color, life }
+        let roundTime = 14;
+        let maxRoundTime = 14;
+        let lastTime = 0;
+        let animId = null;
+        let particles = [];
+        let toastTimer = null;
+        let lastFusionIdx = -1;
+        let lastCollapseIdx = -1;
+
+        let highScore = parseInt(localStorage.getItem('math102_m8_3_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function shuffleArr(arr) {
+            const copy = [...arr];
+            for (let i = copy.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [copy[i], copy[j]] = [copy[j], copy[i]];
+            }
+            return copy;
+        }
+
+        function getNodePos(idx) {
+            // 4 nodes orbiting evenly around the central reactor
+            const angle = orbitPhase + (idx * Math.PI) / 2 + Math.PI / 4;
+            return {
+                x: CX + Math.cos(angle) * ORBIT_RX,
+                y: CY + Math.sin(angle) * ORBIT_RY
+            };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            lastFusionIdx = -1;
+            lastCollapseIdx = -1;
+            particles = [];
+            fusionAnim = null;
+            coreFlash = null;
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            roundActive = true;
+            firstIdx = null;
+            hoverNodeIdx = -1;
+            fusionAnim = null;
+            coreFlash = null;
+
+            const isCollapse = wave % 3 === 0;
+            const slotBar = document.getElementById('slot-bar');
+            const btnGrid = document.getElementById('btn-grid');
+            btnGrid.innerHTML = '';
+
+            if (!isCollapse) {
+                // Waves 1–2 start with core '+' / '−' identities before mixing '×'
+                let idx;
+                do {
+                    idx = wave <= 2
+                        ? Math.floor(Math.random() * 6)
+                        : Math.floor(Math.random() * FUSION_BANK.length);
+                } while (idx === lastFusionIdx);
+                lastFusionIdx = idx;
+
+                mission = { mode: 'fusion', ...FUSION_BANK[idx] };
+                shuffledNodes = shuffleArr(mission.nodes);
+                maxRoundTime = Math.max(9.5, 16.5 - wave * 0.35);
+
+                document.getElementById('mode-pill').textContent = "⚛️ PAIR FUSION";
+                document.getElementById('target-hint').textContent = mission.ordered
+                    ? `ORDER MATTERS: [1st] ${mission.op} [2nd] = ${mission.target}`
+                    : `FUSE ANY 2 NODES: [ ? ] ${mission.op} [ ? ] = ${mission.target}`;
+
+                slotBar.style.display = 'flex';
+                updateSlotBar();
+
+                shuffledNodes.forEach((lbl, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'node-btn';
+                    btn.id = `node-btn-${i}`;
+                    btn.innerHTML = `${lbl}<span>Key ${i + 1}</span>`;
+                    btn.onclick = () => selectNode(i);
+                    btnGrid.appendChild(btn);
+                });
+            } else {
+                let idx;
+                do {
+                    idx = Math.floor(Math.random() * COLLAPSE_BANK.length);
+                } while (idx === lastCollapseIdx);
+                lastCollapseIdx = idx;
+
+                const base = COLLAPSE_BANK[idx];
+                mission = { mode: 'collapse', ...base, shuffledOptions: shuffleArr(base.options) };
+                maxRoundTime = Math.max(8, 14 - wave * 0.3);
+
+                document.getElementById('mode-pill').textContent = "⚡ QUICK COLLAPSE";
+                document.getElementById('target-hint').textContent = "Simplify the glowing NCERT expression in one shot!";
+                slotBar.style.display = 'none';
+
+                mission.shuffledOptions.forEach((opt, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'node-btn';
+                    btn.innerHTML = `${opt}<span>Key ${i + 1}</span>`;
+                    btn.onclick = () => pickCollapse(opt);
+                    btnGrid.appendChild(btn);
+                });
+            }
+
+            roundTime = maxRoundTime;
+            updateHUD();
+        }
+
+        function updateSlotBar() {
+            if (!mission || mission.mode !== 'fusion') return;
+            const firstTxt = firstIdx !== null ? shuffledNodes[firstIdx] : '?';
+            document.getElementById('slot-readout').innerHTML =
+                `[ <span class="slot-val">${firstTxt}</span> ] ${mission.op} [ <span class="slot-val">?</span> ] = ${mission.target}`;
+
+            shuffledNodes.forEach((_, i) => {
+                const b = document.getElementById(`node-btn-${i}`);
+                if (b) b.classList.toggle('selected', i === firstIdx);
+            });
+        }
+
+        function clearPick() {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'fusion') return;
+            firstIdx = null;
+            updateSlotBar();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6.5 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function resolveRound(isCorrect, basePts, msg) {
+            roundActive = false;
+            coreFlash = { color: isCorrect ? "#4caf50" : "#ef5350", life: 1.0 };
+
+            if (isCorrect) {
+                const timeBonus = Math.round((roundTime / maxRoundTime) * 70);
+                const pts = (basePts + timeBonus) * combo;
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(CX, CY, "#4caf50", 30);
+                spawnParticles(CX, CY, "#ffd54f", 18);
+                showToast(`✓ ${msg} (+${pts})`, "#4caf50");
+                setTimeout(() => { if (isPlaying) loadWave(); }, 1250);
+            } else {
+                lives--;
+                combo = 1;
+                updateHUD();
+                triggerShake();
+                spawnParticles(CX, CY, "#ef5350", 24);
+                showToast(`✗ ${msg}`, "#f44336");
+
+                if (lives <= 0) {
+                    setTimeout(() => {
+                        isPlaying = false;
+                        if (score > highScore) {
+                            highScore = score;
+                            localStorage.setItem('math102_m8_3_highscore', highScore);
+                            document.getElementById('high-score-disp').textContent = highScore;
+                        }
+                        document.getElementById('final-score').textContent = score;
+                        document.getElementById('final-clears').textContent = clears;
+                        document.getElementById('game-over-screen').style.display = 'flex';
+                    }, 1050);
+                } else {
+                    setTimeout(() => { if (isPlaying) loadWave(); }, 1600);
+                }
+            }
+        }
+
+        function selectNode(idx) {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'fusion') return;
+
+            if (firstIdx === null) {
+                firstIdx = idx;
+                updateSlotBar();
+                return;
+            }
+            if (firstIdx === idx) {
+                clearPick();
+                return;
+            }
+
+            const a = shuffledNodes[firstIdx];
+            const b = shuffledNodes[idx];
+            const [v1, v2] = mission.valid;
+
+            const exactMatch = (a === v1 && b === v2);
+            const swappedMatch = (a === v2 && b === v1);
+            const hit = mission.ordered ? exactMatch : (exactMatch || swappedMatch);
+
+            fusionAnim = {
+                idxA: firstIdx,
+                idxB: idx,
+                startA: getNodePos(firstIdx),
+                startB: getNodePos(idx),
+                t: 0,
+                hit
+            };
+
+            let msg = mission.lesson;
+            if (!hit) {
+                if (mission.ordered && swappedMatch) {
+                    msg = `Reversed order! ${a} − ${b} gives the NEGATIVE! Use ${mission.lesson}`;
+                } else {
+                    msg = `Unstable pair (${a} ${mission.op} ${b})! True identity: ${mission.lesson}`;
+                }
+            }
+            resolveRound(hit, 100, msg);
+        }
+
+        function pickCollapse(opt) {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'collapse') return;
+            const hit = opt === mission.answer;
+            resolveRound(hit, 150, hit ? mission.lesson : `Not ${opt}! ${mission.lesson}`);
+        }
+
+        // Direct canvas node tapping for tactile fusion gameplay
+        function getCanvasPoint(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (e.clientX - rect.left) * (canvas.width / rect.width),
+                y: (e.clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        function hitTestNode(pt) {
+            if (!mission || mission.mode !== 'fusion') return -1;
+            for (let i = 0; i < 4; i++) {
+                const pos = getNodePos(i);
+                if (Math.hypot(pt.x - pos.x, pt.y - pos.y) <= 44) return i;
+            }
+            return -1;
+        }
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'fusion') {
+                hoverNodeIdx = -1;
+                return;
+            }
+            hoverNodeIdx = hitTestNode(getCanvasPoint(e));
+        });
+
+        canvas.addEventListener('pointerleave', () => { hoverNodeIdx = -1; });
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'fusion') return;
+            const hit = hitTestNode(getCanvasPoint(e));
+            if (hit !== -1) selectNode(hit);
+        });
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            // Gentle orbit so tapping stays comfortable & crisp
+            if (roundActive) orbitPhase += dt * 0.32;
+            ringSpin += dt * 1.1;
+
+            if (fusionAnim && fusionAnim.t < 1) {
+                fusionAnim.t = Math.min(1, fusionAnim.t + dt * 3.8);
+            }
+            if (coreFlash) {
+                coreFlash.life -= dt * 2.2;
+                if (coreFlash.life <= 0) coreFlash = null;
+            }
+
+            if (isPlaying && roundActive) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+                if (roundTime <= 0) {
+                    resolveRound(false, 0, `⏱️ Meltdown! ${mission.lesson}`);
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0 || coreFlash || (fusionAnim && fusionAnim.t < 1)) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function drawFusionScene() {
+            // Orbital ellipse guide track
+            ctx.strokeStyle = "rgba(144, 202, 249, 0.18)";
+            ctx.lineWidth = 2;
+            ctx.setLineDash([8, 6]);
+            ctx.beginPath();
+            ctx.ellipse(CX, CY, ORBIT_RX, ORBIT_RY, 0, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Rotating inner reactor ring
+            ctx.save();
+            ctx.translate(CX, CY);
+            ctx.rotate(ringSpin);
+            ctx.strokeStyle = coreFlash ? coreFlash.color : "rgba(255, 213, 79, 0.45)";
+            ctx.lineWidth = 3.5;
+            ctx.setLineDash([24, 14]);
+            ctx.beginPath();
+            ctx.arc(0, 0, 76, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+            ctx.setLineDash([]);
+
+            // Energy tether from 1st picked node into center core
+            if (firstIdx !== null && roundActive) {
+                const p = getNodePos(firstIdx);
+                ctx.strokeStyle = "#81d4fa";
+                ctx.lineWidth = 4;
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = "#29b6f6";
+                ctx.beginPath();
+                ctx.moveTo(p.x, p.y);
+                ctx.lineTo(CX, CY);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+            }
+
+            // Central Target Reactor Core
+            const coreGrad = ctx.createRadialGradient(CX, CY, 8, CX, CY, 66);
+            coreGrad.addColorStop(0, coreFlash ? coreFlash.color : "#223247");
+            coreGrad.addColorStop(1, "#0f1722");
+            ctx.fillStyle = coreGrad;
+            ctx.strokeStyle = coreFlash ? coreFlash.color : "#ffd54f";
+            ctx.lineWidth = 3.5;
+            ctx.shadowBlur = 18;
+            ctx.shadowColor = coreFlash ? coreFlash.color : "#ff9800";
+            ctx.beginPath();
+            ctx.arc(CX, CY, 66, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = "#90caf9";
+            ctx.font = "bold 12px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText(`OP: ( ${mission.op} )`, CX, CY - 22);
+
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "900 24px monospace";
+            ctx.textBaseline = "middle";
+            ctx.fillText(`= ${mission.target}`, CX, CY + 8);
+
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "bold 11px monospace";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText(mission.ordered ? "ORDERED" : "FUSE 2", CX, CY + 42);
+
+            // Draw the 4 orbiting plasma nodes
+            for (let i = 0; i < 4; i++) {
+                let pos = getNodePos(i);
+                const isFusing = fusionAnim && (i === fusionAnim.idxA || i === fusionAnim.idxB);
+                if (isFusing) {
+                    const start = i === fusionAnim.idxA ? fusionAnim.startA : fusionAnim.startB;
+                    pos = {
+                        x: start.x + (CX - start.x) * fusionAnim.t,
+                        y: start.y + (CY - start.y) * fusionAnim.t
+                    };
+                }
+
+                const isSel = i === firstIdx && roundActive;
+                const isHov = i === hoverNodeIdx && roundActive;
+                const col = isSel ? "#ffd54f" : NODE_COLORS[i];
+
+                ctx.fillStyle = isSel ? "#2a2414" : "#162130";
+                ctx.strokeStyle = isHov ? "#ffffff" : col;
+                ctx.lineWidth = (isSel || isHov) ? 4 : 3;
+                ctx.shadowBlur = (isSel || isHov || isFusing) ? 16 : 6;
+                ctx.shadowColor = col;
+
+                ctx.beginPath();
+                ctx.roundRect(pos.x - 52, pos.y - 24, 104, 48, 22);
+                ctx.fill();
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "900 17px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText(shuffledNodes[i], pos.x, pos.y);
+
+                // Key badge
+                ctx.fillStyle = col;
+                ctx.font = "bold 11px monospace";
+                ctx.fillText(`[${i + 1}]`, pos.x, pos.y - 34);
+            }
+        }
+
+        function drawCollapseScene() {
+            const urgency = 1 - Math.max(0, roundTime / maxRoundTime);
+
+            // Rotating reactor containment rings
+            [125, 98].forEach((r, idx) => {
+                ctx.save();
+                ctx.translate(CX, CY);
+                ctx.rotate(ringSpin * (idx === 0 ? 1 : -1.4));
+                ctx.strokeStyle = coreFlash
+                    ? coreFlash.color
+                    : (urgency > 0.7 ? "rgba(239, 83, 80, 0.55)" : "rgba(66, 165, 245, 0.35)");
+                ctx.lineWidth = 3.5;
+                ctx.setLineDash([30, 16]);
+                ctx.beginPath();
+                ctx.arc(0, 0, r, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.restore();
+            });
+            ctx.setLineDash([]);
+
+            // Energized Expression Card
+            ctx.fillStyle = "rgba(18, 26, 38, 0.94)";
+            ctx.strokeStyle = coreFlash ? coreFlash.color : (urgency > 0.7 ? "#ef5350" : "#ffd54f");
+            ctx.lineWidth = 3.5;
+            ctx.shadowBlur = 20;
+            ctx.shadowColor = coreFlash ? coreFlash.color : "#ff9800";
+            ctx.beginPath();
+            ctx.roundRect(CX - 285, CY - 74, 570, 148, 18);
+            ctx.fill();
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = "#90caf9";
+            ctx.font = "bold 13px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText("⚡ QUICK COLLAPSE — SIMPLIFY THIS EXPRESSION", CX, CY - 34);
+
+            const fontSize = mission.expr.length > 26 ? 24 : 30;
+            ctx.fillStyle = "#ffffff";
+            ctx.font = `900 ${fontSize}px monospace`;
+            ctx.textBaseline = "middle";
+            ctx.fillText(mission.expr, CX, CY + 12);
+
+            ctx.fillStyle = "#ffd54f";
+            ctx.font = "bold 13px monospace";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText("Tap the simplified value below (Keys 1–4)!", CX, CY + 56);
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Blueprint Grid
+            ctx.strokeStyle = "rgba(255,255,255,0.04)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x += 38) { ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); }
+            for (let y = 0; y < canvas.height; y += 38) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+            ctx.stroke();
+
+            if (mission) {
+                if (mission.mode === 'fusion') drawFusionScene();
+                else drawCollapseScene();
+            }
+
+            // Particles (strictly guarded against negative radius)
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || !roundActive || !mission) return;
+            const idx = ['1', '2', '3', '4'].indexOf(e.key);
+            if (idx !== -1) {
+                if (mission.mode === 'fusion') selectNode(idx);
+                else if (mission.shuffledOptions[idx] !== undefined) pickCollapse(mission.shuffledOptions[idx]);
+            } else if ((e.key === 'Escape' || e.key === 'Backspace') && mission.mode === 'fusion') {
+                clearPick();
+            }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Split the Core - Minigame 4.1</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .stage-banner {
+            background: #141923;
+            color: #fff;
+            padding: 10px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .stage-badge {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .stage-hint {
+            font-family: monospace;
+            font-size: 0.94em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .reactor-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 250px;
+            background: #0c1017;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.92em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .core-controls {
+            background: #141923;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .check-strip {
+            display: flex;
+            justify-content: space-around;
+            gap: 10px;
+            background: #0c1119;
+            border: 2px dashed var(--border-main);
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-family: monospace;
+            font-size: 1.08em;
+            font-weight: 900;
+            color: #cfd8dc;
+            flex-wrap: wrap;
+        }
+        .check-ok { color: #66bb6a; }
+        .check-no { color: #ef5350; }
+        .dials-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .dial-card {
+            flex: 1;
+            min-width: 220px;
+            background: #1c2433;
+            border: 2px solid #324256;
+            border-radius: 12px;
+            padding: 9px 12px;
+            color: #fff;
+        }
+        .dial-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-weight: 800;
+            font-size: 0.95em;
+            color: #e0e0e0;
+        }
+        .dial-num {
+            font-family: monospace;
+            font-size: 1.35em;
+            color: #ffd54f;
+        }
+        .dial-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .step-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 8px;
+            background: var(--btn-main);
+            color: #fff;
+            font-size: 1.25em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--btn-hover);
+            flex-shrink: 0;
+        }
+        .step-btn:active { transform: translateY(3px); box-shadow: none; }
+        .dial-controls input[type="range"] {
+            flex: 1;
+            margin: 0;
+            cursor: pointer;
+            accent-color: var(--btn-main);
+        }
+        .split-submit-btn {
+            width: 100%;
+            padding: 13px;
+            font-size: 1.18em;
+            font-weight: 900;
+            border: none;
+            border-radius: 14px;
+            background: var(--btn-main);
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--btn-hover);
+            letter-spacing: 0.8px;
+        }
+        .split-submit-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 var(--btn-hover);
+        }
+        .roots-row {
+            display: none;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .root-btn {
+            flex: 1;
+            min-width: 165px;
+            padding: 15px 10px;
+            border: 2px solid var(--border-main);
+            border-radius: 12px;
+            background: #1c2433;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.2em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0b1017;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .root-btn:hover { background: var(--btn-main); }
+        .root-btn:active { transform: translateY(3px); box-shadow: none; }
+        @media (max-width: 600px) {
+            .dial-card { min-width: 100%; }
+            .root-btn { min-width: 100%; font-size: 1.05em; padding: 12px 8px; }
+            .check-strip { font-size: 0.92em; }
+        }
+    </style>
+</head>
+<body class="theme-ch4">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter4.html" class="nav-btn">⬅️ Chapter 4</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">☢️ Split the Core</h1>
+    <p class="subtitle" style="text-align: center;">Split the middle term (<strong>p + q = b</strong>, <strong>p × q = a × c</strong>), then extract the roots before core meltdown!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 640px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">SPLIT THE CORE</div>
+            <p style="font-size: 1.05em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Unstable quadratic cores are overheating! Neutralize each one in two steps:<br><br>
+                • <strong>STEP 1 — SPLIT:</strong> Dial in two integers <strong>p</strong> and <strong>q</strong> so that <strong>p + q = b</strong> and <strong>p × q = a × c</strong>.<br>
+                • <strong>STEP 2 — EXTRACT ROOTS:</strong> From the factored halves, pick the true roots of the equation (watch the sign flips!).<br><br>
+                Starts with <strong>x² + bx + c = 0</strong> and ramps up to <strong>ax² + bx + c = 0</strong>!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ STABILIZE REACTOR</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">CORE MELTDOWN</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Cores Stabilized: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REBOOT REACTOR</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Core: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- STAGE BANNER -->
+        <div class="stage-banner">
+            <span class="stage-badge" id="stage-badge">STEP 1: SPLIT MIDDLE TERM</span>
+            <span class="stage-hint" id="stage-hint">Find p + q = b and p × q = a × c</span>
+        </div>
+
+        <!-- CANVAS REACTOR ARENA -->
+        <div class="reactor-arena">
+            <canvas id="game-canvas" width="800" height="270"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="core-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+
+            <!-- STAGE 1: SPLIT DIALS -->
+            <div id="split-panel" style="display: flex; flex-direction: column; gap: 10px;">
+                <div class="check-strip">
+                    <span>p + q = <span id="cur-sum" class="check-no">0</span> (need <span id="need-b">0</span>)</span>
+                    <span>p × q = <span id="cur-prod" class="check-no">0</span> (need <span id="need-ac">0</span>)</span>
+                </div>
+                <div class="dials-row">
+                    <div class="dial-card">
+                        <div class="dial-header">
+                            <span>Factor p</span>
+                            <span class="dial-num" id="lbl-p">0</span>
+                        </div>
+                        <div class="dial-controls">
+                            <button class="step-btn" onclick="stepVal('p', -1)">−</button>
+                            <input type="range" id="dial-p" min="-15" max="15" step="1" value="0" oninput="onDialChange()">
+                            <button class="step-btn" onclick="stepVal('p', 1)">+</button>
+                        </div>
+                    </div>
+                    <div class="dial-card">
+                        <div class="dial-header">
+                            <span>Factor q</span>
+                            <span class="dial-num" id="lbl-q">0</span>
+                        </div>
+                        <div class="dial-controls">
+                            <button class="step-btn" onclick="stepVal('q', -1)">−</button>
+                            <input type="range" id="dial-q" min="-15" max="15" step="1" value="0" oninput="onDialChange()">
+                            <button class="step-btn" onclick="stepVal('q', 1)">+</button>
+                        </div>
+                    </div>
+                </div>
+                <button class="split-submit-btn" onclick="submitSplit()">☢️ SPLIT MIDDLE TERM</button>
+            </div>
+
+            <!-- STAGE 2: ROOT EXTRACTION BUTTONS -->
+            <div class="roots-row" id="roots-panel"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let isPlaying = false;
+        let coreTransition = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let puzzle = null;
+        let stage = 1; // 1 = Split middle term, 2 = Extract roots
+        let splitGap = 0; // Animates core splitting into 2 halves
+        let ringAngle = 0;
+        let roundTime = 30;
+        let maxRoundTime = 30;
+        let lastTime = 0;
+        let animId = null;
+        let particles = [];
+        let toastTimer = null;
+
+        let highScore = parseInt(localStorage.getItem('math102_m4_1_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function gcd(a, b) {
+            a = Math.abs(a); b = Math.abs(b);
+            while (b) { [a, b] = [b, a % b]; }
+            return a;
+        }
+
+        function fmtSigned(n) {
+            return n < 0 ? `−${Math.abs(n)}` : `${n}`;
+        }
+
+        function fmtQuadEq(a, b, c) {
+            let s = a === 1 ? "x²" : `${a}x²`;
+            if (b !== 0) {
+                const sign = b > 0 ? " + " : " − ";
+                const mag = Math.abs(b) === 1 ? "" : Math.abs(b);
+                s += `${sign}${mag}x`;
+            }
+            if (c !== 0) {
+                const sign = c > 0 ? " + " : " − ";
+                s += `${sign}${Math.abs(c)}`;
+            }
+            return `${s} = 0`;
+        }
+
+        function fmtFactor(coeffX, constVal) {
+            const xPart = coeffX === 1 ? "x" : `${coeffX}x`;
+            const sign = constVal >= 0 ? " + " : " − ";
+            return `(${xPart}${sign}${Math.abs(constVal)})`;
+        }
+
+        function fmtFraction(num, den) {
+            const g = gcd(num, den);
+            num /= g; den /= g;
+            if (den === 1) return fmtSigned(num);
+            return num < 0 ? `−${Math.abs(num)}/${den}` : `${num}/${den}`;
+        }
+
+        // Generates NCERT Class 10 Ex 4.2 quadratics (a = 1 early, then a ∈ {2, 3})
+        function generatePuzzle(waveNum) {
+            const useLeadingA = waveNum >= 4 && Math.random() < 0.65;
+
+            for (let attempt = 0; attempt < 80; attempt++) {
+                const a = useLeadingA ? (Math.random() < 0.65 ? 2 : 3) : 1;
+                const m = randInt(-5, 5);
+                const n = randInt(-5, 5);
+                if (m === 0 || n === 0) continue;
+                if (a > 1 && gcd(a, Math.abs(m)) !== 1) continue;
+
+                // Factors: (ax + m)(x + n) = ax² + (an + m)x + mn = 0
+                const pTrue = a * n;
+                const qTrue = m;
+                const b = pTrue + qTrue;
+                const c = m * n;
+                const ac = a * c;
+
+                if (b === 0) continue; // Ensure a genuine middle term to split
+                if (Math.abs(pTrue) > 14 || Math.abs(qTrue) > 14) continue;
+
+                const factor1 = fmtFactor(a, m);
+                const factor2 = fmtFactor(1, n);
+
+                // True roots: x = -m/a and x = -n
+                const r1 = fmtFraction(-m, a);
+                const r2 = fmtFraction(-n, 1);
+                const correctLabel = r1 === r2 ? `x = ${r1}, ${r2}` : `x = ${r1}, ${r2}`;
+
+                // Build 2 sharp NCERT sign-trap distractors
+                const choices = [{ text: correctLabel, isCorrect: true }];
+                const used = new Set([correctLabel]);
+
+                // Trap 1: forgot to flip both signs!
+                const trap1 = `x = ${fmtFraction(m, a)}, ${fmtFraction(n, 1)}`;
+                if (!used.has(trap1)) { choices.push({ text: trap1, isCorrect: false }); used.add(trap1); }
+
+                // Trap 2: flipped only one sign (or inverted fraction for a > 1)
+                const trap2 = a > 1
+                    ? `x = ${fmtFraction(-a, Math.abs(m)) * (m < 0 ? 1 : -1) || fmtFraction(-m, 1)}, ${fmtFraction(n, 1)}`
+                    : `x = ${fmtFraction(-m, a)}, ${fmtFraction(n, 1)}`;
+                // Clean safe Trap 2
+                const cleanTrap2 = `x = ${fmtFraction(m, a)}, ${fmtFraction(-n, 1)}`;
+                if (!used.has(cleanTrap2)) { choices.push({ text: cleanTrap2, isCorrect: false }); used.add(cleanTrap2); }
+
+                // Fallback Trap 3 if needed (e.g., when m === -n)
+                if (choices.length < 3) {
+                    const cleanTrap3 = `x = ${fmtFraction(-m, a)}, ${fmtFraction(-n + (n > 0 ? 1 : -1), 1)}`;
+                    if (!used.has(cleanTrap3)) { choices.push({ text: cleanTrap3, isCorrect: false }); used.add(cleanTrap3); }
+                }
+                if (choices.length < 3) {
+                    choices.push({ text: `x = ${fmtFraction(-m + 1, a)}, ${fmtFraction(-n - 1, 1)}`, isCorrect: false });
+                }
+
+                // Shuffle choices
+                for (let i = choices.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [choices[i], choices[j]] = [choices[j], choices[i]];
+                }
+
+                return {
+                    a, b, c, ac,
+                    pTrue, qTrue,
+                    factor1, factor2,
+                    eqText: fmtQuadEq(a, b, c),
+                    correctLabel,
+                    choices
+                };
+            }
+
+            // Guaranteed clean fallback
+            return {
+                a: 1, b: 5, c: 6, ac: 6, pTrue: 2, qTrue: 3,
+                factor1: "(x + 2)", factor2: "(x + 3)",
+                eqText: "x² + 5x + 6 = 0",
+                correctLabel: "x = −2, −3",
+                choices: [
+                    { text: "x = −2, −3", isCorrect: true },
+                    { text: "x = 2, 3", isCorrect: false },
+                    { text: "x = −2, 3", isCorrect: false }
+                ]
+            };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            particles = [];
+            isPlaying = true;
+
+            loadCore();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadCore() {
+            coreTransition = false;
+            puzzle = generatePuzzle(wave);
+            stage = 1;
+            splitGap = 0;
+            maxRoundTime = Math.max(20, 36 - wave * 1.1);
+            roundTime = maxRoundTime;
+
+            document.getElementById('dial-p').value = 0;
+            document.getElementById('dial-q').value = 0;
+            document.getElementById('need-b').textContent = fmtSigned(puzzle.b);
+            document.getElementById('need-ac').textContent = fmtSigned(puzzle.ac);
+
+            renderStageUI();
+            onDialChange();
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function renderStageUI() {
+            const splitPanel = document.getElementById('split-panel');
+            const rootsPanel = document.getElementById('roots-panel');
+
+            if (stage === 1) {
+                document.getElementById('stage-badge').textContent = "STEP 1: SPLIT MIDDLE TERM";
+                document.getElementById('stage-hint').textContent = puzzle.a === 1
+                    ? "Find p + q = b and p × q = c"
+                    : `a = ${puzzle.a}! Find p + q = b and p × q = a × c`;
+                splitPanel.style.display = 'flex';
+                rootsPanel.style.display = 'none';
+            } else {
+                document.getElementById('stage-badge').textContent = "STEP 2: EXTRACT ROOTS";
+                document.getElementById('stage-hint').textContent = "Set each factor = 0 to find x!";
+                splitPanel.style.display = 'none';
+                rootsPanel.style.display = 'flex';
+                rootsPanel.innerHTML = '';
+
+                puzzle.choices.forEach(ch => {
+                    const btn = document.createElement('button');
+                    btn.className = 'root-btn';
+                    btn.textContent = ch.text;
+                    btn.onclick = () => pickRoots(ch.isCorrect);
+                    rootsPanel.appendChild(btn);
+                });
+            }
+        }
+
+        function stepVal(which, delta) {
+            if (!isPlaying || coreTransition || stage !== 1) return;
+            const el = document.getElementById(`dial-${which}`);
+            const next = Math.max(Number(el.min), Math.min(Number(el.max), Number(el.value) + delta));
+            el.value = next;
+            onDialChange();
+        }
+
+        function onDialChange() {
+            const p = parseInt(document.getElementById('dial-p').value, 10);
+            const q = parseInt(document.getElementById('dial-q').value, 10);
+            document.getElementById('lbl-p').textContent = fmtSigned(p);
+            document.getElementById('lbl-q').textContent = fmtSigned(q);
+
+            if (!puzzle) return;
+            const sum = p + q;
+            const prod = p * q;
+            const sumEl = document.getElementById('cur-sum');
+            const prodEl = document.getElementById('cur-prod');
+
+            sumEl.textContent = fmtSigned(sum);
+            prodEl.textContent = fmtSigned(prod);
+            sumEl.className = sum === puzzle.b ? "check-ok" : "check-no";
+            prodEl.className = prod === puzzle.ac ? "check-ok" : "check-no";
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6.5 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function loseLife(msg) {
+            lives--;
+            combo = 1;
+            updateHUD();
+            triggerShake();
+            showToast(msg, "#f44336");
+
+            if (lives <= 0) {
+                isPlaying = false;
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('math102_m4_1_highscore', highScore);
+                    document.getElementById('high-score-disp').textContent = highScore;
+                }
+                document.getElementById('final-score').textContent = score;
+                document.getElementById('final-clears').textContent = clears;
+                document.getElementById('game-over-screen').style.display = 'flex';
+            }
+        }
+
+        function submitSplit() {
+            if (!isPlaying || coreTransition || stage !== 1 || !puzzle) return;
+            const p = parseInt(document.getElementById('dial-p').value, 10);
+            const q = parseInt(document.getElementById('dial-q').value, 10);
+
+            if (p + q === puzzle.b && p * q === puzzle.ac) {
+                score += 70 * combo;
+                stage = 2;
+                spawnParticles(400, 135, "#ffd54f", 26);
+                spawnParticles(400, 135, "#4caf50", 18);
+                showToast(`☢️ Core Split! ${puzzle.factor1}${puzzle.factor2} = 0 — now extract the roots!`, "#4caf50");
+                renderStageUI();
+                updateHUD();
+            } else {
+                spawnParticles(400, 135, "#ef5350", 14);
+                loseLife(`✗ Not quite! Need p + q = ${fmtSigned(puzzle.b)} AND p × q = ${fmtSigned(puzzle.ac)}.`);
+            }
+        }
+
+        function pickRoots(isCorrect) {
+            if (!isPlaying || coreTransition || stage !== 2 || !puzzle) return;
+
+            if (isCorrect) {
+                coreTransition = true;
+                const timeBonus = Math.round(roundTime * 6);
+                const gained = (110 + timeBonus) * combo;
+                score += gained;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(275, 135, "#4caf50", 24);
+                spawnParticles(525, 135, "#ffd54f", 24);
+                showToast(`✓ Core Neutralized! Roots: ${puzzle.correctLabel} (+${gained})`, "#4caf50");
+
+                setTimeout(() => {
+                    if (isPlaying) loadCore();
+                }, 1150);
+            } else {
+                spawnParticles(400, 135, "#ef5350", 16);
+                loseLife(`✗ Sign check! Set ${puzzle.factor1} = 0 and ${puzzle.factor2} = 0!`);
+            }
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            const urgency = 1 - Math.max(0, roundTime / maxRoundTime);
+            ringAngle += dt * (1.2 + urgency * 3.0);
+
+            if (stage === 2 && splitGap < 115) {
+                splitGap = Math.min(115, splitGap + dt * 420);
+            }
+
+            if (isPlaying && !coreTransition) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+
+                if (roundTime <= 0) {
+                    spawnParticles(400, 135, "#f44336", 30);
+                    loseLife(`💥 Meltdown! Factors: ${puzzle.factor1}${puzzle.factor2} = 0 → ${puzzle.correctLabel}`);
+                    if (isPlaying) {
+                        coreTransition = true;
+                        setTimeout(() => { if (isPlaying) loadCore(); }, 1400);
+                    }
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Subtle blueprint grid
+            ctx.strokeStyle = "rgba(255,255,255,0.04)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x += 40) { ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); }
+            for (let y = 0; y < canvas.height; y += 40) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+            ctx.stroke();
+
+            if (puzzle) {
+                const cx = 400, cy = 135;
+                const urgency = 1 - Math.max(0, roundTime / maxRoundTime);
+
+                if (stage === 1) {
+                    // Rotating plasma rings around unstable core
+                    ctx.save();
+                    ctx.translate(cx, cy);
+                    ctx.rotate(ringAngle);
+                    ctx.strokeStyle = urgency > 0.7 ? "rgba(244, 67, 54, 0.75)" : "rgba(255, 193, 7, 0.55)";
+                    ctx.lineWidth = 4;
+                    ctx.setLineDash([36, 18]);
+                    ctx.beginPath();
+                    ctx.arc(0, 0, 108, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.restore();
+                    ctx.setLineDash([]);
+
+                    // Core sphere
+                    const grad = ctx.createRadialGradient(cx, cy, 12, cx, cy, 94);
+                    grad.addColorStop(0, urgency > 0.7 ? "#d32f2f" : "#37474f");
+                    grad.addColorStop(1, "#121822");
+                    ctx.fillStyle = grad;
+                    ctx.shadowBlur = 22;
+                    ctx.shadowColor = urgency > 0.7 ? "#f44336" : "#ff9800";
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 94, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.shadowBlur = 0;
+                    ctx.strokeStyle = urgency > 0.7 ? "#ef5350" : "#ffd54f";
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+
+                    // Equation pill across core
+                    ctx.fillStyle = "rgba(12, 16, 23, 0.9)";
+                    ctx.strokeStyle = "#ffd54f";
+                    ctx.lineWidth = 2.5;
+                    ctx.beginPath();
+                    ctx.roundRect(cx - 190, cy - 34, 380, 68, 14);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#ffffff";
+                    ctx.font = "900 28px monospace";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(puzzle.eqText, cx, cy);
+
+                    // Coefficient callouts along bottom
+                    ctx.fillStyle = "#90caf9";
+                    ctx.font = "bold 13px monospace";
+                    ctx.textBaseline = "alphabetic";
+                    ctx.fillText(`a = ${puzzle.a}    |    b = ${fmtSigned(puzzle.b)}    |    c = ${fmtSigned(puzzle.c)}`, cx, 250);
+                } else {
+                    // Stage 2: Two separated factor half-cores!
+                    const leftX = cx - splitGap;
+                    const rightX = cx + splitGap;
+
+                    // Energy tether between halves
+                    ctx.strokeStyle = coreTransition ? "#4caf50" : "#ffd54f";
+                    ctx.lineWidth = 3;
+                    ctx.setLineDash([8, 6]);
+                    ctx.beginPath();
+                    ctx.moveTo(leftX + 75, cy);
+                    ctx.lineTo(rightX - 75, cy);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    [
+                        { x: leftX, txt: `${puzzle.factor1} = 0` },
+                        { x: rightX, txt: `${puzzle.factor2} = 0` }
+                    ].forEach(h => {
+                        ctx.fillStyle = "#162130";
+                        ctx.strokeStyle = coreTransition ? "#66bb6a" : "#42a5f5";
+                        ctx.lineWidth = 3;
+                        ctx.shadowBlur = 16;
+                        ctx.shadowColor = coreTransition ? "#4caf50" : "#42a5f5";
+                        ctx.beginPath();
+                        ctx.roundRect(h.x - 95, cy - 42, 190, 84, 16);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.shadowBlur = 0;
+
+                        ctx.fillStyle = "#ffffff";
+                        ctx.font = "900 24px monospace";
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText(h.txt, h.x, cy);
+                    });
+
+                    ctx.fillStyle = "#a5d6a7";
+                    ctx.font = "bold 14px monospace";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "alphabetic";
+                    ctx.fillText(
+                        coreTransition
+                            ? `✓ NEUTRALIZED: ${puzzle.correctLabel}`
+                            : `${puzzle.eqText}  →  ${puzzle.factor1}${puzzle.factor2} = 0`,
+                        cx, 44
+                    );
+                }
+            }
+
+            // Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || coreTransition || stage !== 1) return;
+            if (e.key === 'Enter') { e.preventDefault(); submitSplit(); }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

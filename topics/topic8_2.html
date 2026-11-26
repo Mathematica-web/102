@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ratios of Specific Angles - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; width: auto; min-width: 150px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .action-btn:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
+        .comparison-table th, .comparison-table td { padding: 15px; border: 2px solid var(--border-main); text-align: center; font-size: 1.1em; line-height: 1.4; }
+        .comparison-table th { background: var(--btn-main); color: white; }
+        .comparison-table td { font-weight: bold; color: #333; }
+        .comparison-table td.highlight { background: #e3f2fd; color: #1565c0; }
+
+        .svg-canvas { width: 100%; max-width: 600px; height: auto; background: #fff; border-radius: 10px; border: 2px solid #ddd; margin: 0 auto 20px auto; display: block; }
+        
+        .fraction { display: inline-block; vertical-align: middle; margin: 0 5px; text-align: center; font-size: 1.1em; font-weight: bold; }
+        .fraction span { display: block; padding: 2px 5px; }
+        .fraction span.fdn { border-top: 2px solid #333; }
+        
+        .ratio-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 15px; margin: 20px 0; }
+        .ratio-card { background: var(--bg-light); padding: 15px; border-radius: 10px; border: 2px dashed var(--btn-main); text-align: center; font-size: 1.2em; font-weight: bold; color: var(--text-main); }
+        
+        .toggle-container { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .toggle-btn { padding: 12px 25px; border: 2px solid var(--btn-main); background: white; font-size: 1.1em; font-weight: bold; cursor: pointer; border-radius: 25px; transition: all 0.2s; color: var(--btn-main); }
+        .toggle-btn.active { background: var(--btn-main); color: white; box-shadow: 0 4px 6px rgba(0,0,0,0.2); }
+
+        .trick-table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 1.1em; text-align: center; }
+        .trick-table th, .trick-table td { padding: 15px 5px; border: 1px solid #ddd; }
+        .trick-table th { background: #f5f5f5; color: #555; }
+        .trick-row { display: none; animation: fadeIn 0.5s ease-in; }
+        .trick-row.visible { display: table-row; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="theme-ch8">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>🎯 Ratios of Specific Angles</h1>
+    <p class="subtitle">Discovering the magic values of 0&deg;, 30&deg;, 45&deg;, 60&deg;, and 90&deg;!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>The Standard Trigonometric Table</h2>
+        <p>In geometry and physics, certain angles appear over and over again. Instead of calculating them from scratch every time, mathematicians memorized their exact trigonometric ratios. These specific angles are <strong>0&deg;, 30&deg;, 45&deg;, 60&deg;, and 90&deg;</strong>.</p>
+        
+        <table class="comparison-table">
+            <tr>
+                <th>Angle (&theta;)</th>
+                <th>0&deg;</th>
+                <th>30&deg;</th>
+                <th>45&deg;</th>
+                <th>60&deg;</th>
+                <th>90&deg;</th>
+            </tr>
+            <tr>
+                <td style="background: #e3f2fd; color: #1565c0;"><strong>sin &theta;</strong></td>
+                <td>0</td>
+                <td><div class="fraction"><span>1</span><span class="fdn">2</span></div></td>
+                <td><div class="fraction"><span>1</span><span class="fdn">√2</span></div></td>
+                <td><div class="fraction"><span>√3</span><span class="fdn">2</span></div></td>
+                <td>1</td>
+            </tr>
+            <tr>
+                <td style="background: #e8f5e9; color: #2e7d32;"><strong>cos &theta;</strong></td>
+                <td>1</td>
+                <td><div class="fraction"><span>√3</span><span class="fdn">2</span></div></td>
+                <td><div class="fraction"><span>1</span><span class="fdn">√2</span></div></td>
+                <td><div class="fraction"><span>1</span><span class="fdn">2</span></div></td>
+                <td>0</td>
+            </tr>
+            <tr>
+                <td style="background: #fff3e0; color: #e65100;"><strong>tan &theta;</strong></td>
+                <td>0</td>
+                <td><div class="fraction"><span>1</span><span class="fdn">√3</span></div></td>
+                <td>1</td>
+                <td>√3</td>
+                <td>Not Defined</td>
+            </tr>
+        </table>
+        <p style="color: #666; font-size: 0.9em; text-align: center;"><em>Note: The reciprocal ratios (csc, sec, cot) are simply these fractions flipped upside down!</em></p>
+    </div>
+
+    <!-- INTERACTIVE 1: THE GEOMETRIC ORIGINS -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">📐 1. The Geometric Origins Visualizer</h2>
+        <p style="text-align: center; color: #666;">These values aren't magic—they come directly from two special geometric shapes: the Isosceles Right Triangle (for 45&deg;) and the Equilateral Triangle sliced in half (for 30&deg; and 60&deg;). Select an angle to see its origin!</p>
+
+        <div class="interactive-container">
+            <div class="toggle-container">
+                <button id="btn-30" class="toggle-btn" onclick="showTriangle(30)">View 30&deg;</button>
+                <button id="btn-45" class="toggle-btn active" onclick="showTriangle(45)">View 45&deg;</button>
+                <button id="btn-60" class="toggle-btn" onclick="showTriangle(60)">View 60&deg;</button>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 600 350">
+                <!-- Dynamic Triangle -->
+                <polygon id="geo-poly" points="200,280 350,280 200,130" fill="rgba(33, 150, 243, 0.1)" stroke="#2196f3" stroke-width="3"/>
+                
+                <!-- Right Angle Marker -->
+                <polyline id="geo-right" points="200,260 220,260 220,280" fill="none" stroke="#333" stroke-width="2"/>
+                
+                <!-- Angle Arc -->
+                <path id="geo-arc" d="M 320,280 A 30,30 0 0,0 328,258" fill="none" stroke="#f44336" stroke-width="3" />
+                <text id="txt-angle" x="290" y="270" font-weight="bold" fill="#f44336" font-size="18">45°</text>
+
+                <!-- Side Values -->
+                <text id="txt-base" x="275" y="305" font-weight="bold" fill="#2e7d32" font-size="16" text-anchor="middle">Base (Adj) = 1</text>
+                <text id="txt-perp" x="185" y="205" font-weight="bold" fill="#e65100" font-size="16" text-anchor="end">Perp (Opp) = 1</text>
+                <text id="txt-hyp" x="295" y="195" font-weight="bold" fill="#1565c0" font-size="16" text-anchor="start">Hyp = √2</text>
+            </svg>
+
+            <div class="ratio-grid">
+                <div class="ratio-card" style="border-color: #1976d2; background: #e3f2fd;">
+                    <span style="color: #1565c0; font-size: 0.9em; display: block; margin-bottom: 5px;">Sine (Opp / Hyp)</span>
+                    sin(<span class="dyn-ang">45</span>&deg;) = <div class="fraction" id="val-geo-sin"><span>1</span><span class="fdn">√2</span></div>
+                </div>
+                <div class="ratio-card" style="border-color: #388e3c; background: #e8f5e9;">
+                    <span style="color: #2e7d32; font-size: 0.9em; display: block; margin-bottom: 5px;">Cosine (Adj / Hyp)</span>
+                    cos(<span class="dyn-ang">45</span>&deg;) = <div class="fraction" id="val-geo-cos"><span>1</span><span class="fdn">√2</span></div>
+                </div>
+                <div class="ratio-card" style="border-color: #f57c00; background: #fff3e0;">
+                    <span style="color: #e65100; font-size: 0.9em; display: block; margin-bottom: 5px;">Tangent (Opp / Adj)</span>
+                    tan(<span class="dyn-ang">45</span>&deg;) = <span id="val-geo-tan">1</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: THE MEMORY TRICK -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🧠 2. The Table Builder Trick</h2>
+        <p style="text-align: center; color: #666;">Can't remember the table during an exam? You can build the entire Sine row from scratch using just the numbers 0, 1, 2, 3, 4! Click "Next Step" to see how.</p>
+
+        <div class="interactive-container" style="text-align: center;">
+            <button id="btn-trick" class="action-btn" onclick="nextTrickStep()">Start the Trick!</button>
+
+            <table class="trick-table" id="trick-table">
+                <thead>
+                    <tr>
+                        <th style="background: var(--btn-main); color: white;">Angle</th>
+                        <th style="background: var(--btn-main); color: white;">0&deg;</th>
+                        <th style="background: var(--btn-main); color: white;">30&deg;</th>
+                        <th style="background: var(--btn-main); color: white;">45&deg;</th>
+                        <th style="background: var(--btn-main); color: white;">60&deg;</th>
+                        <th style="background: var(--btn-main); color: white;">90&deg;</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr id="t-step1" class="trick-row">
+                        <td><strong>1. Count 0 to 4</strong></td>
+                        <td>0</td><td>1</td><td>2</td><td>3</td><td>4</td>
+                    </tr>
+                    <tr id="t-step2" class="trick-row">
+                        <td><strong>2. Divide by 4</strong></td>
+                        <td><div class="fraction"><span>0</span><span class="fdn">4</span></div></td>
+                        <td><div class="fraction"><span>1</span><span class="fdn">4</span></div></td>
+                        <td><div class="fraction"><span>2</span><span class="fdn">4</span></div></td>
+                        <td><div class="fraction"><span>3</span><span class="fdn">4</span></div></td>
+                        <td><div class="fraction"><span>4</span><span class="fdn">4</span></div></td>
+                    </tr>
+                    <tr id="t-step3" class="trick-row">
+                        <td><strong>3. Take Square Root</strong></td>
+                        <td>&radic;<div class="fraction"><span>0</span><span class="fdn">4</span></div></td>
+                        <td>&radic;<div class="fraction"><span>1</span><span class="fdn">4</span></div></td>
+                        <td>&radic;<div class="fraction"><span>2</span><span class="fdn">4</span></div></td>
+                        <td>&radic;<div class="fraction"><span>3</span><span class="fdn">4</span></div></td>
+                        <td>&radic;<div class="fraction"><span>4</span><span class="fdn">4</span></div></td>
+                    </tr>
+                    <tr id="t-step4" class="trick-row" style="background: #e3f2fd; font-weight: bold; color: #1565c0;">
+                        <td><strong>4. Simplify (This is sin!)</strong></td>
+                        <td>0</td>
+                        <td><div class="fraction"><span style="border:none;">1</span><span class="fdn">2</span></div></td>
+                        <td><div class="fraction"><span style="border:none;">1</span><span class="fdn">√2</span></div></td>
+                        <td><div class="fraction"><span style="border:none;">√3</span><span class="fdn">2</span></div></td>
+                        <td>1</td>
+                    </tr>
+                    <tr id="t-step5" class="trick-row" style="background: #e8f5e9; font-weight: bold; color: #2e7d32;">
+                        <td><strong>5. Reverse for cos</strong></td>
+                        <td>1</td>
+                        <td><div class="fraction"><span style="border:none;">√3</span><span class="fdn">2</span></div></td>
+                        <td><div class="fraction"><span style="border:none;">1</span><span class="fdn">√2</span></div></td>
+                        <td><div class="fraction"><span style="border:none;">1</span><span class="fdn">2</span></div></td>
+                        <td>0</td>
+                    </tr>
+                </tbody>
+            </table>
+            
+            <div id="trick-verdict" class="step-box" style="display: none; border-color: #ff9800; background: #fff3e0; color: #e65100; margin-top: 20px;">
+                <strong>Pro Tip:</strong> To find <strong>tan &theta;</strong>, just divide the Sine value by the Cosine value! (Since tan = sin/cos).
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: Evaluate the expression: sin(30&deg;) + cos(60&deg;).</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Step 1: Look up the values.</strong><br>
+                sin(30&deg;) = 1/2<br>
+                cos(60&deg;) = 1/2<br><br>
+                <strong>Step 2: Add them together.</strong><br>
+                1/2 + 1/2 = <strong>1</strong>
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: Evaluate: 2 tan²(45&deg;) + cos²(30&deg;) - sin²(60&deg;).</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans2">
+                <strong>Step 1: Look up the standard values.</strong><br>
+                tan(45&deg;) = 1<br>
+                cos(30&deg;) = √3 / 2<br>
+                sin(60&deg;) = √3 / 2<br><br>
+                <strong>Step 2: Substitute and square them.</strong><br>
+                2(1)² + (√3 / 2)² - (√3 / 2)²<br><br>
+                <strong>Step 3: Simplify.</strong><br>
+                Notice that (√3 / 2)² - (√3 / 2)² perfectly cancels out to 0!<br>
+                So, 2(1) + 0 = <strong>2</strong>.
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q3: Why is tan(90&deg;) listed as "Not Defined"?</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans3')">Show Answer</button>
+            <div class="qa-answer" id="ans3">
+                Remember that tan(&theta;) = sin(&theta;) / cos(&theta;). <br><br>
+                If we look at 90&deg;, sin(90&deg;) = 1 and cos(90&deg;) = 0. <br>
+                Therefore, tan(90&deg;) = 1 / 0. In mathematics, division by zero is impossible, so the value is <strong>Not Defined</strong> (or approaches infinity).
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="topic8_1.html" class="nav-btn chapter-btn">⬅️ Prev Topic</a>
+        <a href="../chapters/chapter8.html" class="nav-btn">📑 Chapter Index</a>
+		<a href="../minigames/m8_2.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="topic8_3.html" class="nav-btn">Next Topic ➡️</a>
+    </div>
+
+    <script>
+        // --- LOGIC 1: THE GEOMETRIC ORIGINS ---
+        function showTriangle(angle) {
+            // Update buttons
+            document.getElementById('btn-30').classList.remove('active');
+            document.getElementById('btn-45').classList.remove('active');
+            document.getElementById('btn-60').classList.remove('active');
+            document.getElementById(`btn-${angle}`).classList.add('active');
+
+            // Update all dynamic angle text spans
+            let angElements = document.getElementsByClassName('dyn-ang');
+            for(let i=0; i<angElements.length; i++) {
+                angElements[i].textContent = angle;
+            }
+
+            // Elements to modify
+            let poly = document.getElementById('geo-poly');
+            let rightMarker = document.getElementById('geo-right');
+            let arc = document.getElementById('geo-arc');
+            let txtAngle = document.getElementById('txt-angle');
+            let txtBase = document.getElementById('txt-base');
+            let txtPerp = document.getElementById('txt-perp');
+            let txtHyp = document.getElementById('txt-hyp');
+            
+            let valSin = document.getElementById('val-geo-sin');
+            let valCos = document.getElementById('val-geo-cos');
+            let valTan = document.getElementById('val-geo-tan');
+
+            if (angle === 45) {
+                // Isosceles Right Triangle (Base 1, Perp 1, Hyp √2)
+                // Draw scale: 1 unit = 150px
+                poly.setAttribute('points', '200,280 350,280 200,130');
+                rightMarker.setAttribute('points', '200,260 220,260 220,280');
+                arc.setAttribute('d', 'M 320,280 A 30,30 0 0,0 328,258');
+                
+                txtAngle.textContent = '45°';
+                txtAngle.setAttribute('x', 290);
+                txtAngle.setAttribute('y', 270);
+
+                txtBase.textContent = 'Base (Adj) = 1';
+                txtBase.setAttribute('x', 275);
+                
+                txtPerp.textContent = 'Perp (Opp) = 1';
+                txtPerp.setAttribute('y', 205);
+
+                txtHyp.textContent = 'Hyp = √2';
+                txtHyp.setAttribute('x', 290);
+                txtHyp.setAttribute('y', 195);
+
+                valSin.innerHTML = '<span>1</span><span class="fdn">√2</span>';
+                valCos.innerHTML = '<span>1</span><span class="fdn">√2</span>';
+                valTan.innerHTML = '1';
+                
+            } else if (angle === 60) {
+                // Half-Equilateral Triangle (Base 1, Perp √3, Hyp 2)
+                // Draw scale: 1 unit = 120px. Base=120, Perp=208, Hyp=240
+                poly.setAttribute('points', '200,280 320,280 200,72');
+                rightMarker.setAttribute('points', '200,260 220,260 220,280');
+                arc.setAttribute('d', 'M 295,280 A 25,25 0 0,0 307,258');
+                
+                txtAngle.textContent = '60°';
+                txtAngle.setAttribute('x', 265);
+                txtAngle.setAttribute('y', 265);
+
+                txtBase.textContent = 'Base (Adj) = 1';
+                txtBase.setAttribute('x', 260);
+                
+                txtPerp.textContent = 'Perp (Opp) = √3';
+                txtPerp.setAttribute('y', 176);
+
+                txtHyp.textContent = 'Hyp = 2';
+                txtHyp.setAttribute('x', 275);
+                txtHyp.setAttribute('y', 165);
+
+                valSin.innerHTML = '<span>√3</span><span class="fdn">2</span>';
+                valCos.innerHTML = '<span>1</span><span class="fdn">2</span>';
+                valTan.innerHTML = '√3';
+
+            } else if (angle === 30) {
+                // Half-Equilateral flipped (Base √3, Perp 1, Hyp 2)
+                // Draw scale: 1 unit = 120px. Base=208, Perp=120, Hyp=240
+                poly.setAttribute('points', '150,280 358,280 150,160');
+                rightMarker.setAttribute('points', '150,260 170,260 170,280');
+                arc.setAttribute('d', 'M 318,280 A 40,40 0 0,0 324,260');
+                
+                txtAngle.textContent = '30°';
+                txtAngle.setAttribute('x', 280);
+                txtAngle.setAttribute('y', 270);
+
+                txtBase.textContent = 'Base (Adj) = √3';
+                txtBase.setAttribute('x', 254);
+                
+                txtPerp.textContent = 'Perp (Opp) = 1';
+                txtPerp.setAttribute('y', 220);
+
+                txtHyp.textContent = 'Hyp = 2';
+                txtHyp.setAttribute('x', 265);
+                txtHyp.setAttribute('y', 205);
+
+                valSin.innerHTML = '<span>1</span><span class="fdn">2</span>';
+                valCos.innerHTML = '<span>√3</span><span class="fdn">2</span>';
+                valTan.innerHTML = '<span>1</span><span class="fdn">√3</span>';
+            }
+        }
+
+        // --- LOGIC 2: THE MEMORY TRICK ---
+        let trickStep = 0;
+        function nextTrickStep() {
+            trickStep++;
+            let btn = document.getElementById('btn-trick');
+
+            if (trickStep === 1) {
+                document.getElementById('t-step1').classList.add('visible');
+                btn.textContent = 'Next Step: Divide by 4';
+            } else if (trickStep === 2) {
+                document.getElementById('t-step2').classList.add('visible');
+                btn.textContent = 'Next Step: Take Square Root';
+            } else if (trickStep === 3) {
+                document.getElementById('t-step3').classList.add('visible');
+                btn.textContent = 'Next Step: Simplify for Sine!';
+            } else if (trickStep === 4) {
+                document.getElementById('t-step4').classList.add('visible');
+                btn.textContent = 'Final Step: Reverse for Cosine';
+            } else if (trickStep === 5) {
+                document.getElementById('t-step5').classList.add('visible');
+                document.getElementById('trick-verdict').style.display = 'block';
+                btn.textContent = 'Trick Complete!';
+                btn.disabled = true;
+            }
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = id === 'ans1' || id === 'ans2' ? 'Show Answer Step-by-Step' : 'Show Answer';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        window.onload = function() {
+            showTriangle(45);
+        };
+    </script>
+</body>
+</html>

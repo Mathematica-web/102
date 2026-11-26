@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cancel Cannon - Minigame 3.3</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .phase-banner {
+            background: #141b26;
+            color: #fff;
+            padding: 10px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .phase-badge {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .phase-hint {
+            font-size: 0.94em;
+            font-weight: 800;
+            color: #ffd54f;
+        }
+        .cannon-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 255px;
+            background: #0b1017;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.92em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .cannon-controls {
+            background: #141b26;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .mult-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .mult-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            background: #1c2635;
+            padding: 7px 12px;
+            border-radius: 10px;
+            border: 1px solid #324256;
+            flex-wrap: wrap;
+        }
+        .mult-lbl {
+            font-weight: 900;
+            font-family: monospace;
+            font-size: 0.95em;
+            min-width: 90px;
+        }
+        .mult-btns {
+            display: flex;
+            gap: 6px;
+            flex: 1;
+            justify-content: flex-end;
+        }
+        .m-pill {
+            padding: 6px 12px;
+            border: 2px solid #455a64;
+            border-radius: 8px;
+            background: #263238;
+            color: #cfd8dc;
+            font-family: monospace;
+            font-size: 0.95em;
+            font-weight: 900;
+            cursor: pointer;
+        }
+        .m-pill.active {
+            background: var(--btn-main);
+            color: #fff;
+            border-color: #ffd54f;
+        }
+        .fire-row {
+            display: flex;
+            gap: 12px;
+        }
+        .op-btn {
+            flex: 1;
+            padding: 13px 10px;
+            border: none;
+            border-radius: 12px;
+            color: #fff;
+            font-size: 1.08em;
+            font-weight: 900;
+            cursor: pointer;
+            transition: transform 0.08s;
+        }
+        .op-btn:active { transform: translateY(3px); }
+        .op-add {
+            background: #2e7d32;
+            box-shadow: 0 4px 0 #1b5e20;
+        }
+        .op-sub {
+            background: #c62828;
+            box-shadow: 0 4px 0 #8e0000;
+        }
+        .op-btn span {
+            display: block;
+            font-size: 0.68em;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .keypad-panel {
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .keypad-readout {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0d131c;
+            border: 2px solid var(--border-main);
+            border-radius: 12px;
+            padding: 8px 16px;
+            font-family: monospace;
+            font-size: 1.4em;
+            font-weight: 900;
+            color: #ffd54f;
+        }
+        .keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+        }
+        .kp-btn {
+            padding: 11px 4px;
+            border: none;
+            border-radius: 10px;
+            background: #263238;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.15em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 3px 0 #111;
+        }
+        .kp-btn:active { transform: translateY(3px); box-shadow: none; }
+        .kp-btn.neg { background: #455a64; }
+        .kp-btn.clr { background: #c62828; }
+        .kp-btn.submit {
+            grid-column: span 2;
+            background: var(--btn-main);
+            box-shadow: 0 3px 0 var(--btn-hover);
+            font-family: inherit;
+            font-size: 1em;
+        }
+        @media (max-width: 600px) {
+            .m-pill { padding: 5px 8px; font-size: 0.85em; }
+            .op-btn { font-size: 0.92em; padding: 10px 6px; }
+            .keypad-grid { grid-template-columns: repeat(5, 1fr); }
+            .kp-btn.submit { grid-column: span 3; }
+        }
+    </style>
+</head>
+<body class="theme-ch3">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter3.html" class="nav-btn">⬅️ Chapter 3</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">💥 Cancel Cannon</h1>
+    <p class="subtitle" style="text-align: center;">Match the <strong>x</strong> or <strong>y</strong> coefficients, fire <strong>ADD</strong> or <strong>SUBTRACT</strong> to vaporize a variable, and solve!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 640px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">CANCEL CANNON</div>
+            <p style="font-size: 1.05em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Master the <strong>Elimination Method</strong> in 3 rapid steps:<br><br>
+                • <strong>1. ALIGN:</strong> Multiply Eq. 1 and/or Eq. 2 (×1 to ×5) so either the <strong>x</strong> or <strong>y</strong> column matches in magnitude.<br>
+                • <strong>2. ELIMINATE:</strong> Fire <strong>ADD (+)</strong> for opposite signs or <strong>SUBTRACT (−)</strong> for same signs to vaporize that column!<br>
+                • <strong>3. SOLVE:</strong> Enter the surviving variable and crack the final <strong>(x, y)</strong> pair!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ CHARGE CANNON</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">CANNON OVERHEATED</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Systems Eliminated: <strong id="final-waves">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 RELOAD</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Wave: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- PHASE BANNER -->
+        <div class="phase-banner">
+            <span class="phase-badge" id="phase-badge">STEP 1: ALIGN &amp; ELIMINATE</span>
+            <span class="phase-hint" id="phase-hint">Match x or y column, then fire!</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="cannon-arena">
+            <canvas id="game-canvas" width="800" height="275"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="cannon-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+
+            <!-- PHASE 1: MULTIPLIERS + ADD/SUBTRACT -->
+            <div class="mult-panel" id="elim-controls">
+                <div class="mult-row">
+                    <span class="mult-lbl" style="color: #81d4fa;">Scale Eq. 1:</span>
+                    <div class="mult-btns" id="m1-btns">
+                        <button class="m-pill active" onclick="setMult(1, 1)">×1</button>
+                        <button class="m-pill" onclick="setMult(1, 2)">×2</button>
+                        <button class="m-pill" onclick="setMult(1, 3)">×3</button>
+                        <button class="m-pill" onclick="setMult(1, 4)">×4</button>
+                        <button class="m-pill" onclick="setMult(1, 5)">×5</button>
+                    </div>
+                </div>
+                <div class="mult-row">
+                    <span class="mult-lbl" style="color: #ffe082;">Scale Eq. 2:</span>
+                    <div class="mult-btns" id="m2-btns">
+                        <button class="m-pill active" onclick="setMult(2, 1)">×1</button>
+                        <button class="m-pill" onclick="setMult(2, 2)">×2</button>
+                        <button class="m-pill" onclick="setMult(2, 3)">×3</button>
+                        <button class="m-pill" onclick="setMult(2, 4)">×4</button>
+                        <button class="m-pill" onclick="setMult(2, 5)">×5</button>
+                    </div>
+                </div>
+                <div class="fire-row">
+                    <button class="op-btn op-add" onclick="fireElimination('add')">
+                        ➕ ADD (Eq1 + Eq2)
+                        <span>Use when matched signs are OPPOSITE</span>
+                    </button>
+                    <button class="op-btn op-sub" onclick="fireElimination('sub')">
+                        ➖ SUBTRACT (Eq1 − Eq2)
+                        <span>Use when matched signs are SAME</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- PHASES 2 & 3: SOLVE KEYPAD -->
+            <div class="keypad-panel" id="keypad-controls">
+                <div class="keypad-readout">
+                    <span id="kp-label">Solve for x:</span>
+                    <span id="kp-input">_</span>
+                </div>
+                <div class="keypad-grid">
+                    <button class="kp-btn" onclick="kpTap('1')">1</button>
+                    <button class="kp-btn" onclick="kpTap('2')">2</button>
+                    <button class="kp-btn" onclick="kpTap('3')">3</button>
+                    <button class="kp-btn" onclick="kpTap('4')">4</button>
+                    <button class="kp-btn" onclick="kpTap('5')">5</button>
+                    <button class="kp-btn neg" onclick="kpToggleSign()">±</button>
+                    <button class="kp-btn clr" onclick="kpBackspace()">⌫</button>
+                    <button class="kp-btn" onclick="kpTap('6')">6</button>
+                    <button class="kp-btn" onclick="kpTap('7')">7</button>
+                    <button class="kp-btn" onclick="kpTap('8')">8</button>
+                    <button class="kp-btn" onclick="kpTap('9')">9</button>
+                    <button class="kp-btn" onclick="kpTap('0')">0</button>
+                    <button class="kp-btn submit" onclick="kpSubmit()">⚡ LOCK VALUE</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        let isPlaying = false;
+        let waveTransition = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+
+        let puzzle = null;
+        let m1 = 1;
+        let m2 = 1;
+        let phase = 1; // 1 = Align & Eliminate, 2 = Solve surviving var, 3 = Back-sub into Eq. 1
+        let elimResult = null; // { elimVar, survVar, survCoeff, survConst, survVal, otherVar, otherVal }
+        let inputStr = "";
+        let roundTime = 35;
+        let maxRoundTime = 35;
+        let lastTime = 0;
+        let animId = null;
+
+        let laserFlash = null; // { colX, life, color }
+        let particles = [];
+        let toastTimer = null;
+
+        let highScore = parseInt(localStorage.getItem('math102_m3_3_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function fmtTermX(a) {
+            if (a === 1) return "x";
+            if (a === -1) return "−x";
+            return `${a < 0 ? "−" + Math.abs(a) : a}x`;
+        }
+
+        function fmtTermY(b) {
+            const sign = b >= 0 ? "+" : "−";
+            const mag = Math.abs(b) === 1 ? "" : Math.abs(b);
+            return `${sign} ${mag}y`;
+        }
+
+        function fmtNum(n) {
+            return n < 0 ? `−${Math.abs(n)}` : `${n}`;
+        }
+
+        function fmtSingleEq(coeff, vName, rhs) {
+            const left = coeff === 1 ? vName : (coeff === -1 ? `−${vName}` : `${fmtNum(coeff)}${vName}`);
+            return `${left} = ${fmtNum(rhs)}`;
+        }
+
+        function fmtPluggedEq1(p, er) {
+            // Show original Eq. 1 with er.survVar replaced by (er.survVal)
+            const valStr = `(${fmtNum(er.survVal)})`;
+            if (er.survVar === 'x') {
+                const aPart = p.a1 === 1 ? valStr : (p.a1 === -1 ? `−${valStr}` : `${fmtNum(p.a1)}${valStr}`);
+                return `${aPart} ${fmtTermY(p.b1)} = ${fmtNum(p.c1)}`;
+            } else {
+                const bSign = p.b1 >= 0 ? "+" : "−";
+                const bMag = Math.abs(p.b1) === 1 ? "" : Math.abs(p.b1);
+                return `${fmtTermX(p.a1)} ${bSign} ${bMag}${valStr} = ${fmtNum(p.c1)}`;
+            }
+        }
+
+        function generatePuzzle(waveNum) {
+            const range = waveNum <= 2 ? 4 : 5;
+            for (let attempt = 0; attempt < 100; attempt++) {
+                const x = randInt(-range, range);
+                const y = randInt(-range, range);
+                if (x === 0 && y === 0) continue;
+
+                let a1, b1, a2, b2;
+
+                if (waveNum <= 2) {
+                    // Easy intro: either already aligned or just 1 equation needs ×2 or ×3
+                    const alignX = Math.random() < 0.5;
+                    const mult = waveNum === 1 ? 2 : [2, 3][Math.floor(Math.random() * 2)];
+                    const opp = Math.random() < 0.5 ? -1 : 1;
+                    if (alignX) {
+                        a1 = randInt(1, 2);
+                        a2 = a1 * mult;
+                        b1 = (Math.random() < 0.5 ? 1 : -1) * randInt(1, 3);
+                        b2 = (Math.random() < 0.5 ? 1 : -1) * randInt(1, 3);
+                        if (Math.random() < 0.5) [a1, a2] = [a2, a1];
+                    } else {
+                        b1 = (Math.random() < 0.5 ? 1 : -1) * randInt(1, 2);
+                        b2 = b1 * mult * opp;
+                        a1 = randInt(1, 3);
+                        a2 = randInt(1, 3);
+                    }
+                } else if (waveNum <= 4) {
+                    // Medium: clean single or double multipliers up to 4
+                    a1 = randInt(1, 4);
+                    a2 = randInt(1, 4);
+                    b1 = (Math.random() < 0.5 ? 1 : -1) * randInt(1, 4);
+                    b2 = (Math.random() < 0.5 ? 1 : -1) * randInt(1, 4);
+                } else {
+                    // Pro NCERT board-style pairs (e.g. 2x + 3y & 3x - 5y) — always alignable with ×1..×5
+                    a1 = randInt(1, 5);
+                    a2 = randInt(1, 5);
+                    b1 = (Math.random() < 0.5 ? 1 : -1) * randInt(1, 5);
+                    b2 = (Math.random() < 0.5 ? 1 : -1) * randInt(1, 5);
+                }
+
+                const det = a1 * b2 - a2 * b1;
+                if (det === 0) continue;
+
+                // On wave >= 2, avoid trivially already-aligned pairs so students practice scaling
+                if (waveNum >= 2 && (Math.abs(a1) === Math.abs(a2) || Math.abs(b1) === Math.abs(b2))) continue;
+
+                const c1 = a1 * x + b1 * y;
+                const c2 = a2 * x + b2 * y;
+                if (Math.abs(c1) > 22 || Math.abs(c2) > 22) continue;
+
+                return { x, y, a1, b1, c1, a2, b2, c2 };
+            }
+            return { x: 2, y: 3, a1: 1, b1: 1, c1: 5, a2: 2, b2: -3, c2: -5 };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            particles = [];
+            laserFlash = null;
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            waveTransition = false;
+            puzzle = generatePuzzle(wave);
+            m1 = 1;
+            m2 = 1;
+            phase = 1;
+            elimResult = null;
+            inputStr = "";
+            maxRoundTime = Math.max(24, 44 - wave * 1.5);
+            roundTime = maxRoundTime;
+
+            syncMultButtons();
+            renderPhaseUI();
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function syncMultButtons() {
+            document.querySelectorAll('#m1-btns .m-pill').forEach((btn, idx) => {
+                btn.classList.toggle('active', idx + 1 === m1);
+            });
+            document.querySelectorAll('#m2-btns .m-pill').forEach((btn, idx) => {
+                btn.classList.toggle('active', idx + 1 === m2);
+            });
+        }
+
+        function setMult(eqNum, val) {
+            if (!isPlaying || waveTransition || phase !== 1) return;
+            if (eqNum === 1) m1 = val;
+            else m2 = val;
+            syncMultButtons();
+        }
+
+        function renderPhaseUI() {
+            const elimBox = document.getElementById('elim-controls');
+            const kpBox = document.getElementById('keypad-controls');
+
+            if (phase === 1) {
+                document.getElementById('phase-badge').textContent = "STEP 1: ALIGN & ELIMINATE";
+                document.getElementById('phase-hint').textContent = "Scale Eq. 1 / Eq. 2 to match a column, then ADD or SUBTRACT!";
+                elimBox.style.display = 'flex';
+                kpBox.style.display = 'none';
+            } else if (phase === 2) {
+                document.getElementById('phase-badge').textContent = "STEP 2: SOLVE SURVIVOR";
+                document.getElementById('phase-hint').textContent = `${elimResult.elimVar.toUpperCase()} vaporized! Solve for ${elimResult.survVar}.`;
+                elimBox.style.display = 'none';
+                kpBox.style.display = 'flex';
+                inputStr = "";
+                document.getElementById('kp-label').textContent = `Enter ${elimResult.survVar} =`;
+                document.getElementById('kp-input').textContent = "_";
+            } else {
+                document.getElementById('phase-badge').textContent = "STEP 3: BACK-SUBSTITUTE";
+                document.getElementById('phase-hint').textContent = `Plug ${elimResult.survVar} = ${elimResult.survVal} into Eq. 1 to find ${elimResult.otherVar}!`;
+                elimBox.style.display = 'none';
+                kpBox.style.display = 'flex';
+                inputStr = "";
+                document.getElementById('kp-label').textContent = `Enter ${elimResult.otherVar} =`;
+                document.getElementById('kp-input').textContent = "_";
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6.5 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function loseLife(msg) {
+            lives--;
+            combo = 1;
+            updateHUD();
+            triggerShake();
+            showToast(msg, "#f44336");
+
+            if (lives <= 0) {
+                isPlaying = false;
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('math102_m3_3_highscore', highScore);
+                    document.getElementById('high-score-disp').textContent = highScore;
+                }
+                document.getElementById('final-score').textContent = score;
+                document.getElementById('final-waves').textContent = wave - 1;
+                document.getElementById('game-over-screen').style.display = 'flex';
+            }
+        }
+
+        function fireElimination(op) {
+            if (!isPlaying || waveTransition || phase !== 1 || !puzzle) return;
+
+            const A1 = puzzle.a1 * m1, B1 = puzzle.b1 * m1, C1 = puzzle.c1 * m1;
+            const A2 = puzzle.a2 * m2, B2 = puzzle.b2 * m2, C2 = puzzle.c2 * m2;
+
+            const resA = op === 'add' ? A1 + A2 : A1 - A2;
+            const resB = op === 'add' ? B1 + B2 : B1 - B2;
+            const resC = op === 'add' ? C1 + C2 : C1 - C2;
+
+            if (resA === 0 && resB !== 0) {
+                // X vaporized!
+                score += 60 * combo;
+                laserFlash = { colX: 255, life: 1.0, color: "#4caf50" };
+                spawnParticles(255, 115, "#4caf50", 28);
+                spawnParticles(255, 115, "#ffd54f", 14);
+                elimResult = {
+                    elimVar: 'x',
+                    survVar: 'y',
+                    survCoeff: resB,
+                    survConst: resC,
+                    survVal: puzzle.y,
+                    otherVar: 'x',
+                    otherVal: puzzle.x
+                };
+                phase = 2;
+                showToast(`💥 BOOM! x eliminated → ${fmtSingleEq(resB, 'y', resC)}`, "#4caf50");
+                renderPhaseUI();
+                updateHUD();
+                return;
+            }
+
+            if (resB === 0 && resA !== 0) {
+                // Y vaporized!
+                score += 60 * combo;
+                laserFlash = { colX: 415, life: 1.0, color: "#4caf50" };
+                spawnParticles(415, 115, "#4caf50", 28);
+                spawnParticles(415, 115, "#ffd54f", 14);
+                elimResult = {
+                    elimVar: 'y',
+                    survVar: 'x',
+                    survCoeff: resA,
+                    survConst: resC,
+                    survVal: puzzle.x,
+                    otherVar: 'y',
+                    otherVal: puzzle.y
+                };
+                phase = 2;
+                showToast(`💥 BOOM! y eliminated → ${fmtSingleEq(resA, 'x', resC)}`, "#4caf50");
+                renderPhaseUI();
+                updateHUD();
+                return;
+            }
+
+            // Misfire diagnosis!
+            const xMatched = Math.abs(A1) === Math.abs(A2);
+            const yMatched = Math.abs(B1) === Math.abs(B2);
+            if (xMatched || yMatched) {
+                const colX = xMatched ? 255 : 415;
+                laserFlash = { colX, life: 1.0, color: "#ef5350" };
+                spawnParticles(colX, 115, "#ef5350", 16);
+                const hint = op === 'add'
+                    ? "✗ Same signs! Use SUBTRACT (−) to cancel matching signs!"
+                    : "✗ Opposite signs! Use ADD (+) to cancel opposite signs!";
+                loseLife(hint);
+            } else {
+                loseLife("✗ No column matches yet! Scale Eq. 1 and/or Eq. 2 first.");
+            }
+        }
+
+        function kpTap(digit) {
+            if (!isPlaying || waveTransition || phase === 1) return;
+            if (inputStr.replace('-', '').length >= 2) return;
+            inputStr += digit;
+            document.getElementById('kp-input').textContent = inputStr;
+        }
+
+        function kpToggleSign() {
+            if (!isPlaying || waveTransition || phase === 1) return;
+            if (inputStr.startsWith('-')) inputStr = inputStr.slice(1);
+            else inputStr = '-' + inputStr;
+            document.getElementById('kp-input').textContent = inputStr || "_";
+        }
+
+        function kpBackspace() {
+            if (!isPlaying || waveTransition || phase === 1) return;
+            inputStr = inputStr.slice(0, -1);
+            document.getElementById('kp-input').textContent = inputStr || "_";
+        }
+
+        function kpSubmit() {
+            if (!isPlaying || waveTransition || phase === 1) return;
+            if (inputStr === "" || inputStr === "-") return;
+            const val = parseInt(inputStr, 10);
+
+            if (phase === 2) {
+                if (val === elimResult.survVal) {
+                    score += 75 * combo;
+                    spawnParticles(400, 195, "#4caf50", 24);
+                    phase = 3;
+                    showToast(`✓ ${elimResult.survVar} = ${val}! Now solve for ${elimResult.otherVar} in Eq. 1.`, "#4caf50");
+                    renderPhaseUI();
+                    updateHUD();
+                } else {
+                    inputStr = "";
+                    document.getElementById('kp-input').textContent = "_";
+                    loseLife(`✗ Recheck ${fmtSingleEq(elimResult.survCoeff, elimResult.survVar, elimResult.survConst)}! Watch the sign!`);
+                }
+            } else if (phase === 3) {
+                if (val === elimResult.otherVal) {
+                    waveTransition = true;
+                    const timeBonus = Math.round(roundTime * 6);
+                    const gained = (120 + timeBonus) * combo;
+                    score += gained;
+                    combo = Math.min(8, combo + 1);
+                    wave++;
+                    updateHUD();
+
+                    spawnParticles(400, 135, "#4caf50", 32);
+                    spawnParticles(400, 135, "#ffd54f", 24);
+                    showToast(`✓ SYSTEM CLEARED! (x = ${puzzle.x}, y = ${puzzle.y}) (+${gained})`, "#4caf50");
+
+                    setTimeout(() => {
+                        if (isPlaying) loadWave();
+                    }, 1250);
+                } else {
+                    inputStr = "";
+                    document.getElementById('kp-input').textContent = "_";
+                    loseLife(`✗ Recheck ${fmtPluggedEq1(puzzle, elimResult)}!`);
+                }
+            }
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (laserFlash) {
+                laserFlash.life -= dt * 3.0;
+                if (laserFlash.life <= 0) laserFlash = null;
+            }
+
+            if (isPlaying && !waveTransition) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+
+                if (roundTime <= 0) {
+                    loseLife(`⏱️ Time's up! Solution was (${puzzle.x}, ${puzzle.y})`);
+                    if (isPlaying) {
+                        waveTransition = true;
+                        setTimeout(() => { if (isPlaying) loadWave(); }, 1300);
+                    }
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0 || laserFlash) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Subtle radar grid
+            ctx.strokeStyle = "rgba(255,255,255,0.04)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x += 40) { ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); }
+            for (let y = 0; y < canvas.height; y += 40) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+            ctx.stroke();
+
+            if (puzzle) {
+                const A1 = puzzle.a1 * m1, B1 = puzzle.b1 * m1, C1 = puzzle.c1 * m1;
+                const A2 = puzzle.a2 * m2, B2 = puzzle.b2 * m2, C2 = puzzle.c2 * m2;
+                const xLocked = Math.abs(A1) === Math.abs(A2);
+                const yLocked = Math.abs(B1) === Math.abs(B2);
+
+                if (phase === 1) {
+                    // Column lock-on highlights!
+                    if (xLocked) {
+                        ctx.fillStyle = "rgba(76, 175, 80, 0.16)";
+                        ctx.strokeStyle = "#66bb6a";
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.roundRect(185, 36, 140, 146, 12);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = "#81c784";
+                        ctx.font = "bold 11px monospace";
+                        ctx.textAlign = "center";
+                        ctx.fillText("🎯 X MATCHED", 255, 28);
+                    }
+                    if (yLocked) {
+                        ctx.fillStyle = "rgba(76, 175, 80, 0.16)";
+                        ctx.strokeStyle = "#66bb6a";
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.roundRect(345, 36, 140, 146, 12);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.fillStyle = "#81c784";
+                        ctx.font = "bold 11px monospace";
+                        ctx.textAlign = "center";
+                        ctx.fillText("🎯 Y MATCHED", 415, 28);
+                    }
+
+                    // Vertically aligned Eq 1 & Eq 2 columns
+                    ctx.textBaseline = "middle";
+
+                    // Eq 1 row
+                    ctx.fillStyle = "#81d4fa";
+                    ctx.font = "bold 14px monospace";
+                    ctx.textAlign = "right";
+                    ctx.fillText(`Eq 1 (×${m1})`, 165, 82);
+
+                    ctx.font = "900 30px monospace";
+                    ctx.textAlign = "center";
+                    ctx.fillText(fmtTermX(A1), 255, 82);
+                    ctx.fillText(fmtTermY(B1), 415, 82);
+                    ctx.fillStyle = "#90a4ae";
+                    ctx.fillText("=", 515, 82);
+                    ctx.fillStyle = "#81d4fa";
+                    ctx.fillText(fmtNum(C1), 590, 82);
+
+                    // Eq 2 row
+                    ctx.fillStyle = "#ffe082";
+                    ctx.font = "bold 14px monospace";
+                    ctx.textAlign = "right";
+                    ctx.fillText(`Eq 2 (×${m2})`, 165, 146);
+
+                    ctx.font = "900 30px monospace";
+                    ctx.textAlign = "center";
+                    ctx.fillText(fmtTermX(A2), 255, 146);
+                    ctx.fillText(fmtTermY(B2), 415, 146);
+                    ctx.fillStyle = "#90a4ae";
+                    ctx.fillText("=", 515, 146);
+                    ctx.fillStyle = "#ffe082";
+                    ctx.fillText(fmtNum(C2), 590, 146);
+
+                    // Horizontal equation bar
+                    ctx.strokeStyle = "rgba(255,255,255,0.3)";
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.moveTo(190, 195);
+                    ctx.lineTo(635, 195);
+                    ctx.stroke();
+
+                    ctx.fillStyle = (xLocked || yLocked) ? "#a5d6a7" : "#90a4ae";
+                    ctx.font = "bold 14px monospace";
+                    ctx.textAlign = "center";
+                    ctx.fillText(
+                        (xLocked || yLocked)
+                            ? "TARGET LOCKED! Fire ADD (+) or SUBTRACT (−) below!"
+                            : "Adjust multipliers below until the X or Y numbers match!",
+                        400, 226
+                    );
+                } else if (phase === 2) {
+                    // Show vaporized column & surviving equation card
+                    ctx.fillStyle = "rgba(18, 26, 38, 0.94)";
+                    ctx.strokeStyle = "#ffd54f";
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.roundRect(145, 50, 510, 165, 16);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#81c784";
+                    ctx.font = "bold 14px monospace";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "alphabetic";
+                    ctx.fillText(`💥 ${elimResult.elimVar.toUpperCase()} ELIMINATED! SOLVE SURVIVING EQUATION:`, 400, 92);
+
+                    ctx.fillStyle = "#ffffff";
+                    ctx.font = "900 38px monospace";
+                    ctx.fillText(fmtSingleEq(elimResult.survCoeff, elimResult.survVar, elimResult.survConst), 400, 154);
+
+                    ctx.fillStyle = "#90a4ae";
+                    ctx.font = "bold 13px monospace";
+                    ctx.fillText(`Divide both sides by ${fmtNum(elimResult.survCoeff)}`, 400, 192);
+                } else {
+                    // Phase 3: Back-substitute into original Eq. 1
+                    ctx.fillStyle = "rgba(18, 26, 38, 0.94)";
+                    ctx.strokeStyle = waveTransition ? "#4caf50" : "#ffd54f";
+                    ctx.lineWidth = 3;
+                    ctx.beginPath();
+                    ctx.roundRect(130, 42, 540, 180, 16);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = "#81c784";
+                    ctx.font = "bold 14px monospace";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "alphabetic";
+                    ctx.fillText(`✓ FOUND ${elimResult.survVar} = ${elimResult.survVal} — NOW FIND ${elimResult.otherVar.toUpperCase()} IN EQ. 1:`, 400, 82);
+
+                    ctx.fillStyle = "#ffffff";
+                    ctx.font = "900 30px monospace";
+                    ctx.fillText(
+                        waveTransition
+                            ? `SOLVED: (x = ${puzzle.x}, y = ${puzzle.y})`
+                            : fmtPluggedEq1(puzzle, elimResult),
+                        400, 144
+                    );
+
+                    ctx.fillStyle = "#90a4ae";
+                    ctx.font = "bold 13px monospace";
+                    ctx.fillText(`Original Eq. 1: ${fmtTermX(puzzle.a1)} ${fmtTermY(puzzle.b1)} = ${fmtNum(puzzle.c1)}`, 400, 188);
+                }
+            }
+
+            // Vertical vaporization laser flash
+            if (laserFlash) {
+                ctx.strokeStyle = laserFlash.color;
+                ctx.globalAlpha = laserFlash.life;
+                ctx.lineWidth = 22 * laserFlash.life;
+                ctx.shadowBlur = 20;
+                ctx.shadowColor = laserFlash.color;
+                ctx.beginPath();
+                ctx.moveTo(laserFlash.colX, 0);
+                ctx.lineTo(laserFlash.colX, canvas.height);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+                ctx.globalAlpha = 1;
+            }
+
+            // Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || waveTransition || phase === 1) return;
+            if (e.key >= '0' && e.key <= '9') kpTap(e.key);
+            else if (e.key === '-') kpToggleSign();
+            else if (e.key === 'Backspace') kpBackspace();
+            else if (e.key === 'Enter') { e.preventDefault(); kpSubmit(); }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

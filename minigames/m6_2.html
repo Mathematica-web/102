@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thales Bridge - Minigame 6.2</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .bridge-banner {
+            background: #141a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .bpt-formula {
+            font-family: monospace;
+            font-size: 0.96em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .canyon-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 325px;
+            background: #0b1018;
+            overflow: hidden;
+            touch-action: none;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.92em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .bridge-controls {
+            background: #141a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .level-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .slider-bar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #1c2536;
+            border: 2px solid #324256;
+            border-radius: 12px;
+            padding: 9px 14px;
+            color: #fff;
+        }
+        .ae-readout {
+            font-family: monospace;
+            font-size: 1.05em;
+            font-weight: 900;
+            color: #ffd54f;
+            min-width: 150px;
+        }
+        .step-btn {
+            width: 38px;
+            height: 38px;
+            border: none;
+            border-radius: 8px;
+            background: var(--btn-main);
+            color: #fff;
+            font-size: 1.25em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--btn-hover);
+            flex-shrink: 0;
+        }
+        .step-btn:active { transform: translateY(3px); box-shadow: none; }
+        .slider-bar input[type="range"] {
+            flex: 1;
+            margin: 0;
+            cursor: pointer;
+            accent-color: #ffd54f;
+        }
+        .send-btn {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 13px;
+            background: var(--btn-main);
+            box-shadow: 0 5px 0 var(--btn-hover);
+            color: #fff;
+            font-size: 1.12em;
+            font-weight: 900;
+            cursor: pointer;
+            letter-spacing: 0.6px;
+        }
+        .send-btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--btn-hover); }
+
+        .converse-row {
+            display: none;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .conv-btn {
+            flex: 1;
+            min-width: 145px;
+            padding: 13px 10px;
+            border: none;
+            border-radius: 13px;
+            color: #fff;
+            font-size: 1.02em;
+            font-weight: 900;
+            cursor: pointer;
+            line-height: 1.2;
+        }
+        .conv-btn:active { transform: translateY(3px); }
+        .conv-btn span {
+            display: block;
+            font-size: 0.7em;
+            font-weight: 600;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+        .btn-safe { background: #2e7d32; box-shadow: 0 5px 0 #1b5e20; }
+        .btn-abort { background: #c62828; box-shadow: 0 5px 0 #8e0000; }
+
+        @media (max-width: 600px) {
+            .ae-readout { font-size: 0.9em; min-width: 120px; }
+            .conv-btn { min-width: 120px; font-size: 0.9em; padding: 10px 6px; }
+        }
+    </style>
+</head>
+<body class="theme-ch6">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter6.html" class="nav-btn">⬅️ Chapter 6</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">🌉 Thales Bridge</h1>
+    <p class="subtitle" style="text-align: center;">Align <strong>AD / DB = AE / EC</strong> so beam <strong>DE ∥ BC</strong> and guide the cargo truck safely across!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 620px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">THALES BRIDGE</div>
+            <p style="font-size: 1.05em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Master the <strong>Basic Proportionality Theorem (BPT)</strong> with live canyon physics:<br><br>
+                • <strong>⚖️ LEVEL THE BEAM:</strong> Anchor <strong>D</strong> is fixed on side AB. Slide anchor <strong>E</strong> along AC (drag on canvas or use the slider) until <strong>AD / DB = AE / EC</strong> so the bridge lies parallel to base <strong>BC</strong>, then send the truck!<br>
+                • <strong>🔍 CONVERSE CHECK:</strong> Every 3rd bridge is pre-bolted — check if <strong>AD / DB = AE / EC</strong> to decide if <strong>DE ∥ BC</strong> (safe) or tilted (abort)!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ DEPLOY BRIDGE</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">BRIDGE COLLAPSED</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Crossings Cleared: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REBUILD</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Bridge: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="bridge-banner">
+            <span class="mode-pill" id="mode-pill">⚖️ LEVEL THE BEAM</span>
+            <span class="bpt-formula" id="bpt-formula">DE ∥ BC  ⇔  AD / DB = AE / EC</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="canyon-arena">
+            <canvas id="game-canvas" width="800" height="345"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="bridge-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+
+            <!-- Mode 1: Slide Anchor E -->
+            <div class="level-panel" id="level-controls">
+                <div class="slider-bar">
+                    <span class="ae-readout" id="ae-readout">AE = 2 | EC = 4</span>
+                    <button class="step-btn" onclick="stepAE(-1)">−</button>
+                    <input type="range" id="slider-ae" min="1" max="10" step="1" value="2" oninput="onAEChange()">
+                    <button class="step-btn" onclick="stepAE(1)">+</button>
+                </div>
+                <button class="send-btn" onclick="launchTruck()">🚛 LOCK BEAM &amp; SEND TRUCK</button>
+            </div>
+
+            <!-- Mode 2: Converse Check -->
+            <div class="converse-row" id="converse-controls">
+                <button class="conv-btn btn-safe" onclick="submitConverse(true)">
+                    ✅ PARALLEL (DE ∥ BC)
+                    <span>AD/DB = AE/EC — Send Truck!</span>
+                </button>
+                <button class="conv-btn btn-abort" onclick="submitConverse(false)">
+                    🚫 NOT PARALLEL (ABORT)
+                    <span>AD/DB ≠ AE/EC — Unsafe!</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        // Triangle ABC vertices (clean canyon frame)
+        const PT_A = { x: 400, y: 42 };
+        const PT_B = { x: 145, y: 312 };
+        const PT_C = { x: 655, y: 312 };
+
+        let isPlaying = false;
+        let roundActive = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let mission = null;
+        let currentAE = 1;
+        let isDraggingE = false;
+        let roundTime = 16;
+        let maxRoundTime = 16;
+        let lastTime = 0;
+        let animId = null;
+
+        // Truck & outcome animation state
+        let truckAnim = null; // { mode: 'cross'|'crash'|'abort', t: 0 }
+        let particles = [];
+        let toastTimer = null;
+
+        let highScore = parseInt(localStorage.getItem('math102_m6_2_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function gcd(a, b) {
+            a = Math.abs(a); b = Math.abs(b);
+            while (b) { [a, b] = [b, a % b]; }
+            return a;
+        }
+
+        function fmtRatio(a, b) {
+            const g = gcd(a, b);
+            return `${a / g}/${b / g}`;
+        }
+
+        function lerpPt(p1, p2, f) {
+            return { x: p1.x + (p2.x - p1.x) * f, y: p1.y + (p2.y - p1.y) * f };
+        }
+
+        // Generates clean small-integer BPT & Converse waves (zero tedious decimals!)
+        function generateMission(waveNum) {
+            const ratioPool = [
+                [1, 1], [1, 2], [2, 1], [1, 3], [3, 1], [2, 3], [3, 2], [1, 4], [4, 1]
+            ];
+
+            // Every 3rd wave is a Converse Inspector wave!
+            if (waveNum % 3 === 0) {
+                const isParallel = Math.random() < 0.5;
+                const [p, q] = ratioPool[Math.floor(Math.random() * ratioPool.length)];
+                const k1 = [1, 2, 3][Math.floor(Math.random() * 3)];
+                let k2 = [1, 2, 3, 4][Math.floor(Math.random() * 4)];
+                if (k2 === k1) k2 = (k1 % 3) + 1;
+
+                const AD = p * k1;
+                const DB = q * k1;
+                let AE = p * k2;
+                let EC = q * k2;
+
+                if (!isParallel) {
+                    // Subtle mismatch (e.g. +1 or swapped!)
+                    if (Math.random() < 0.5 && AE !== EC) {
+                        [AE, EC] = [EC, AE]; // Classic inverted ratio trap!
+                    } else {
+                        EC = EC + (Math.random() < 0.5 ? 1 : 2);
+                    }
+                    if (AD * EC === DB * AE) EC += 1;
+                }
+
+                const lesson = isParallel
+                    ? `AD/DB = ${AD}/${DB} = ${fmtRatio(AD, DB)} and AE/EC = ${AE}/${EC} = ${fmtRatio(AE, EC)} → Parallel!`
+                    : `AD/DB = ${AD}/${DB} (${fmtRatio(AD, DB)}) ≠ AE/EC = ${AE}/${EC} (${fmtRatio(AE, EC)}) → Not Parallel!`;
+
+                return {
+                    mode: 'converse',
+                    AD, DB, AE, EC,
+                    AC: AE + EC,
+                    isParallel,
+                    revealTrueTilt: false,
+                    lesson
+                };
+            }
+
+            // Standard Level-the-Beam wave: guaranteed clean integer solution AE_target
+            for (let tries = 0; tries < 50; tries++) {
+                const [p, q] = ratioPool[Math.floor(Math.random() * ratioPool.length)];
+                const k1 = [1, 2, 3][Math.floor(Math.random() * 3)];
+                const k2 = [2, 3, 4][Math.floor(Math.random() * 3)];
+                if (k1 === k2) continue;
+                const AC = (p + q) * k2;
+                if (AC < 6 || AC > 15) continue;
+
+                const AD = p * k1;
+                const DB = q * k1;
+                const targetAE = p * k2;
+                const targetEC = q * k2;
+
+                // Start AE visibly off-target so player must actively align it
+                let startAE = targetAE >= AC / 2 ? Math.max(1, targetAE - Math.max(2, Math.floor(AC / 3))) : Math.min(AC - 1, targetAE + Math.max(2, Math.floor(AC / 3)));
+                if (startAE === targetAE) startAE = targetAE > 1 ? targetAE - 1 : targetAE + 1;
+
+                return {
+                    mode: 'level',
+                    AD, DB,
+                    AC,
+                    targetAE,
+                    targetEC,
+                    startAE,
+                    lesson: `AD/DB = ${AD}/${DB} = ${fmtRatio(AD, DB)} → Set AE = ${targetAE}, EC = ${targetEC}!`
+                };
+            }
+
+            return {
+                mode: 'level', AD: 2, DB: 4, AC: 9, targetAE: 3, targetEC: 6, startAE: 6,
+                lesson: "AD/DB = 2/4 = 1/2 → Set AE = 3, EC = 6!"
+            };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            particles = [];
+            truckAnim = null;
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            roundActive = true;
+            truckAnim = null;
+            mission = generateMission(wave);
+
+            const lvlBox = document.getElementById('level-controls');
+            const convBox = document.getElementById('converse-controls');
+
+            if (mission.mode === 'level') {
+                currentAE = mission.startAE;
+                maxRoundTime = Math.max(11, 18 - wave * 0.45);
+                document.getElementById('mode-pill').textContent = "⚖️ LEVEL THE BEAM (BPT)";
+                document.getElementById('bpt-formula').textContent = `Left Ratio AD/DB = ${mission.AD}/${mission.DB}  |  Total AC = ${mission.AC}`;
+                lvlBox.style.display = 'flex';
+                convBox.style.display = 'none';
+
+                const slider = document.getElementById('slider-ae');
+                slider.min = 1;
+                slider.max = mission.AC - 1;
+                slider.value = currentAE;
+                onAEChange();
+            } else {
+                currentAE = mission.AE;
+                maxRoundTime = Math.max(8, 13 - wave * 0.35);
+                document.getElementById('mode-pill').textContent = "🔍 CONVERSE CHECK";
+                document.getElementById('bpt-formula').textContent = `Check: ${mission.AD}/${mission.DB}  =?  ${mission.AE}/${mission.EC}`;
+                lvlBox.style.display = 'none';
+                convBox.style.display = 'flex';
+            }
+
+            roundTime = maxRoundTime;
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function stepAE(delta) {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'level') return;
+            const slider = document.getElementById('slider-ae');
+            slider.value = Math.max(Number(slider.min), Math.min(Number(slider.max), Number(slider.value) + delta));
+            onAEChange();
+        }
+
+        function onAEChange() {
+            currentAE = parseInt(document.getElementById('slider-ae').value, 10);
+            const ec = mission ? mission.AC - currentAE : 0;
+            document.getElementById('ae-readout').textContent = `AE = ${currentAE} | EC = ${ec}`;
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function handleWin(animMode) {
+            roundActive = false;
+            truckAnim = { mode: animMode, t: 0 };
+            const timeBonus = Math.round((roundTime / maxRoundTime) * 70);
+            const pts = (100 + timeBonus) * combo;
+            score += pts;
+            clears++;
+            combo = Math.min(8, combo + 1);
+            wave++;
+            updateHUD();
+
+            showToast(`✓ ${mission.lesson} (+${pts})`, "#4caf50");
+            setTimeout(() => { if (isPlaying) loadWave(); }, 1350);
+        }
+
+        function handleLoss(reason, animMode) {
+            roundActive = false;
+            truckAnim = { mode: animMode, t: 0 };
+            lives--;
+            combo = 1;
+            updateHUD();
+            triggerShake();
+            showToast(`✗ ${reason}`, "#f44336");
+
+            if (lives <= 0) {
+                setTimeout(() => {
+                    isPlaying = false;
+                    if (score > highScore) {
+                        highScore = score;
+                        localStorage.setItem('math102_m6_2_highscore', highScore);
+                        document.getElementById('high-score-disp').textContent = highScore;
+                    }
+                    document.getElementById('final-score').textContent = score;
+                    document.getElementById('final-clears').textContent = clears;
+                    document.getElementById('game-over-screen').style.display = 'flex';
+                }, 1100);
+            } else {
+                setTimeout(() => { if (isPlaying) loadWave(); }, 1550);
+            }
+        }
+
+        function launchTruck() {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'level') return;
+            const ec = mission.AC - currentAE;
+            if (mission.AD * ec === mission.DB * currentAE) {
+                const ptE = lerpPt(PT_A, PT_C, currentAE / mission.AC);
+                spawnParticles(ptE.x, ptE.y, "#4caf50", 26);
+                handleWin('cross');
+            } else {
+                const ptE = lerpPt(PT_A, PT_C, currentAE / mission.AC);
+                spawnParticles(ptE.x, ptE.y, "#f44336", 24);
+                handleLoss(`Beam tilted! ${mission.AD}/${mission.DB} ≠ ${currentAE}/${ec}. ${mission.lesson}`, 'crash');
+            }
+        }
+
+        function submitConverse(choseParallel) {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'converse') return;
+            mission.revealTrueTilt = true;
+
+            if (choseParallel === mission.isParallel) {
+                spawnParticles(400, 180, "#4caf50", 26);
+                handleWin(choseParallel ? 'cross' : 'abort');
+            } else {
+                spawnParticles(400, 180, "#f44336", 24);
+                handleLoss(mission.lesson, choseParallel ? 'crash' : 'abort');
+            }
+        }
+
+        // Direct tactile dragging of Anchor E along side AC!
+        function getCanvasPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            return {
+                x: (e.clientX - rect.left) * (canvas.width / rect.width),
+                y: (e.clientY - rect.top) * (canvas.height / rect.height)
+            };
+        }
+
+        function updateAEFromPointer(pt) {
+            const vx = PT_C.x - PT_A.x;
+            const vy = PT_C.y - PT_A.y;
+            const len2 = vx * vx + vy * vy;
+            const proj = ((pt.x - PT_A.x) * vx + (pt.y - PT_A.y) * vy) / len2;
+            const snapped = Math.max(1, Math.min(mission.AC - 1, Math.round(proj * mission.AC)));
+            if (snapped !== currentAE) {
+                currentAE = snapped;
+                document.getElementById('slider-ae').value = currentAE;
+                onAEChange();
+            }
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            if (!isPlaying || !roundActive || !mission || mission.mode !== 'level') return;
+            const pt = getCanvasPos(e);
+            const ptE = lerpPt(PT_A, PT_C, currentAE / mission.AC);
+            if (Math.hypot(pt.x - ptE.x, pt.y - ptE.y) <= 36) {
+                isDraggingE = true;
+                canvas.setPointerCapture(e.pointerId);
+            }
+        });
+
+        canvas.addEventListener('pointermove', (e) => {
+            if (!isDraggingE || !isPlaying || !roundActive || !mission) return;
+            updateAEFromPointer(getCanvasPos(e));
+        });
+
+        function stopDrag() { isDraggingE = false; }
+        canvas.addEventListener('pointerup', stopDrag);
+        canvas.addEventListener('pointercancel', stopDrag);
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            if (isPlaying && roundActive) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+                if (roundTime <= 0) {
+                    if (mission.mode === 'converse') mission.revealTrueTilt = true;
+                    handleLoss(`⏱️ Time's up! ${mission.lesson}`, 'crash');
+                }
+            }
+
+            if (truckAnim) {
+                truckAnim.t = Math.min(1, truckAnim.t + dt * 1.05);
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0 || (truckAnim && truckAnim.t < 1)) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function drawTruck(x, y, angle) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(angle);
+
+            // Cargo container
+            ctx.fillStyle = "#ffd54f";
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(-24, -22, 30, 16, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            // Cab
+            ctx.fillStyle = "#ef5350";
+            ctx.beginPath();
+            ctx.roundRect(6, -18, 14, 12, 3);
+            ctx.fill();
+            ctx.stroke();
+
+            // Windshield
+            ctx.fillStyle = "#81d4fa";
+            ctx.fillRect(11, -16, 7, 5);
+
+            // Wheels
+            ctx.fillStyle = "#263238";
+            ctx.strokeStyle = "#cfd8dc";
+            ctx.lineWidth = 2;
+            [-14, 12].forEach(wx => {
+                ctx.beginPath();
+                ctx.arc(wx, -4, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+            });
+
+            ctx.restore();
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Background engineering grid
+            ctx.strokeStyle = "rgba(255,255,255,0.04)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x += 35) { ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); }
+            for (let y = 0; y < canvas.height; y += 35) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+            ctx.stroke();
+
+            // Main Canyon Triangle ABC
+            ctx.fillStyle = "rgba(33, 150, 243, 0.07)";
+            ctx.strokeStyle = "#64b5f6";
+            ctx.lineWidth = 3.5;
+            ctx.beginPath();
+            ctx.moveTo(PT_A.x, PT_A.y);
+            ctx.lineTo(PT_B.x, PT_B.y);
+            ctx.lineTo(PT_C.x, PT_C.y);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+
+            // Highlight Base BC
+            ctx.strokeStyle = "#42a5f5";
+            ctx.lineWidth = 5;
+            ctx.beginPath();
+            ctx.moveTo(PT_B.x, PT_B.y);
+            ctx.lineTo(PT_C.x, PT_C.y);
+            ctx.stroke();
+
+            // Vertex Labels A, B, C
+            ctx.fillStyle = "#90caf9";
+            ctx.font = "900 18px monospace";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "alphabetic";
+            ctx.fillText("A", PT_A.x, PT_A.y - 12);
+            ctx.fillText("B", PT_B.x - 18, PT_B.y + 8);
+            ctx.fillText("C", PT_C.x + 18, PT_C.y + 8);
+
+            if (mission) {
+                const fL = mission.AD / (mission.AD + mission.DB);
+                // In Converse mode before decision, draw beam nearly level so students check the ratio instead of eyeballing!
+                let fR;
+                if (mission.mode === 'level') {
+                    fR = currentAE / mission.AC;
+                } else {
+                    fR = mission.revealTrueTilt ? (mission.AE / mission.AC) : fL;
+                }
+
+                const ptD = lerpPt(PT_A, PT_B, fL);
+                const ptE = lerpPt(PT_A, PT_C, fR);
+
+                // Tick marks along AC in Level mode so student feels the integer snap points
+                if (mission.mode === 'level') {
+                    ctx.fillStyle = "rgba(255,255,255,0.28)";
+                    for (let i = 1; i < mission.AC; i++) {
+                        const tp = lerpPt(PT_A, PT_C, i / mission.AC);
+                        ctx.beginPath();
+                        ctx.arc(tp.x, tp.y, 3, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                }
+
+                // Suspension Bridge Beam DE
+                const isExactParallel = mission.mode === 'level'
+                    ? (mission.AD * (mission.AC - currentAE) === mission.DB * currentAE)
+                    : (mission.revealTrueTilt && mission.isParallel);
+                const isFailed = truckAnim && truckAnim.mode === 'crash';
+
+                const beamColor = isFailed
+                    ? "#ef5350"
+                    : ((truckAnim && truckAnim.mode === 'cross') ? "#66bb6a" : "#ffd54f");
+
+                ctx.strokeStyle = beamColor;
+                ctx.lineWidth = 7;
+                ctx.shadowBlur = 12;
+                ctx.shadowColor = beamColor;
+                ctx.beginPath();
+                ctx.moveTo(ptD.x, ptD.y);
+                ctx.lineTo(ptE.x, ptE.y);
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                // Parallel arrows on DE & BC when crossing safely!
+                if (truckAnim && truckAnim.mode === 'cross') {
+                    const midDE = lerpPt(ptD, ptE, 0.5);
+                    ctx.fillStyle = "#66bb6a";
+                    ctx.font = "900 15px monospace";
+                    ctx.textAlign = "center";
+                    ctx.fillText("» DE ∥ BC »", midDE.x, midDE.y + 24);
+                }
+
+                // Anchor D (Locked)
+                ctx.fillStyle = "#42a5f5";
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 2.5;
+                ctx.beginPath();
+                ctx.arc(ptD.x, ptD.y, 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Anchor E (Draggable handle in Level mode!)
+                ctx.fillStyle = mission.mode === 'level' ? "#ffd54f" : "#42a5f5";
+                ctx.strokeStyle = "#ffffff";
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(ptE.x, ptE.y, mission.mode === 'level' ? 11 : 8, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.stroke();
+
+                // Anchor labels D & E
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "900 15px monospace";
+                ctx.textAlign = "right";
+                ctx.fillText("D", ptD.x - 14, ptD.y + 5);
+                ctx.textAlign = "left";
+                ctx.fillText(mission.mode === 'level' ? "E (drag)" : "E", ptE.x + 15, ptE.y + 5);
+
+                // Segment length badges: AD, DB, AE, EC
+                const mAD = lerpPt(PT_A, ptD, 0.5);
+                const mDB = lerpPt(ptD, PT_B, 0.5);
+                const mAE = lerpPt(PT_A, ptE, 0.5);
+                const mEC = lerpPt(ptE, PT_C, 0.5);
+
+                const aeVal = mission.mode === 'level' ? currentAE : mission.AE;
+                const ecVal = mission.mode === 'level' ? (mission.AC - currentAE) : mission.EC;
+
+                [
+                    { pt: mAD, dx: -36, txt: `AD=${mission.AD}`, col: "#81d4fa" },
+                    { pt: mDB, dx: -36, txt: `DB=${mission.DB}`, col: "#81d4fa" },
+                    { pt: mAE, dx:  38, txt: `AE=${aeVal}`, col: "#ffe082" },
+                    { pt: mEC, dx:  38, txt: `EC=${ecVal}`, col: "#ffe082" }
+                ].forEach(b => {
+                    ctx.fillStyle = "rgba(15, 22, 34, 0.92)";
+                    ctx.strokeStyle = b.col;
+                    ctx.lineWidth = 2;
+                    ctx.beginPath();
+                    ctx.roundRect(b.pt.x + b.dx - 34, b.pt.y - 13, 68, 26, 8);
+                    ctx.fill();
+                    ctx.stroke();
+
+                    ctx.fillStyle = b.col;
+                    ctx.font = "900 13px monospace";
+                    ctx.textAlign = "center";
+                    ctx.textBaseline = "middle";
+                    ctx.fillText(b.txt, b.pt.x + b.dx, b.pt.y);
+                });
+
+                // Cargo Truck!
+                const beamAngle = Math.atan2(ptE.y - ptD.y, ptE.x - ptD.x);
+                if (!truckAnim) {
+                    // Parked safely on left approach at D
+                    drawTruck(ptD.x - 24, ptD.y - 2, 0);
+                } else if (truckAnim.mode === 'cross') {
+                    const pos = lerpPt(ptD, ptE, truckAnim.t);
+                    drawTruck(pos.x, pos.y - 2, beamAngle);
+                } else if (truckAnim.mode === 'crash') {
+                    const mid = lerpPt(ptD, ptE, Math.min(0.55, truckAnim.t));
+                    const drop = truckAnim.t > 0.35 ? Math.pow((truckAnim.t - 0.35) / 0.65, 2) * 165 : 0;
+                    drawTruck(mid.x, mid.y + drop, beamAngle + truckAnim.t * 1.4);
+                } else if (truckAnim.mode === 'abort') {
+                    // Safely stops and backs up!
+                    drawTruck(ptD.x - 24 - truckAnim.t * 35, ptD.y - 2, 0);
+                }
+            }
+
+            // Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || !roundActive || !mission) return;
+            if (mission.mode === 'level') {
+                if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); stepAE(-1); }
+                else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); stepAE(1); }
+                else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); launchTruck(); }
+            } else {
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); submitConverse(true); }
+                else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); submitConverse(false); }
+            }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

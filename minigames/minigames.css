@@ -1,0 +1,292 @@
+/* minigames.css - Master Stylesheet for Mathematics 102 Games */
+
+/* --- CORE GAME CONTAINER --- */
+.game-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 800px;
+    min-height: 600px; /* Changed from fixed 500px to allow breathing room */
+    margin: 20px auto;
+    background: var(--bg-dark);
+    border: 4px solid var(--border-main);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    font-family: inherit;
+}
+
+/* --- HUD & SCOREBOARD --- */
+.game-hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 25px;
+    background: var(--btn-main);
+    color: white;
+    font-weight: 900;
+    font-size: 1.5em;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    z-index: 10;
+    flex-wrap: wrap; /* Safety wrap for narrow screens */
+}
+
+.hud-stat {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-shadow: 2px 2px 0px rgba(0,0,0,0.3);
+}
+
+.combo-multiplier {
+    font-size: 1.2em;
+    color: #ffd54f;
+    animation: pulse-glow 0.5s infinite alternate;
+    display: none;
+}
+
+/* --- 2D CANVAS ENGINE --- */
+.canvas-layer {
+    position: absolute;
+    top: 60px; /* Below HUD */
+    left: 0;
+    width: 100%;
+    height: calc(100% - 60px);
+    z-index: 1;
+}
+
+/* --- GRID & DOM ENGINE (For turn-based and dropping logic) --- */
+.grid-play-area {
+    position: relative;
+    flex-grow: 1;
+    width: 100%;
+    background: radial-gradient(circle at center, var(--bg-light) 0%, var(--bg-dark) 100%);
+    overflow: hidden;
+}
+
+/* --- CONTROLS (Bottom Bar) --- */
+.game-controls {
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    padding: 20px;
+    background: rgba(0, 0, 0, 0.05);
+    border-top: 2px solid var(--border-main);
+    z-index: 10;
+}
+
+.action-strike-btn {
+    flex: 1;
+    max-width: 120px;
+    padding: 15px;
+    font-size: 1.8em;
+    font-weight: 900;
+    border: none;
+    border-radius: 15px;
+    background: var(--btn-main);
+    color: white;
+    cursor: pointer;
+    box-shadow: 0 6px 0 var(--btn-hover), 0 10px 15px rgba(0,0,0,0.2);
+    transition: all 0.1s;
+    text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+}
+
+.action-strike-btn:active {
+    transform: translateY(6px);
+    box-shadow: 0 0 0 var(--btn-hover), 0 2px 5px rgba(0,0,0,0.2);
+}
+
+.action-strike-btn:disabled {
+    background: #ccc;
+    box-shadow: 0 6px 0 #999;
+    cursor: not-allowed;
+    transform: none;
+}
+
+/* --- IN-GAME ENTITIES --- */
+.target-entity {
+    position: absolute;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 80px;
+    height: 80px;
+    background: white;
+    border: 4px solid var(--text-main);
+    border-radius: 50%;
+    font-size: 2em;
+    font-weight: 900;
+    color: var(--text-main);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    transition: transform 0.1s;
+    user-select: none;
+}
+
+/* --- TRAP/NEUROFUNK AESTHETIC GLOWS & SLICES --- */
+.phonk-glow {
+    box-shadow: 0 0 20px var(--btn-main), inset 0 0 15px var(--btn-main);
+    border-color: white;
+    color: white;
+    background: var(--btn-main);
+}
+
+.jungler-slice {
+    animation: slash-effect 0.2s ease-out forwards;
+}
+
+.damage-text {
+    position: absolute;
+    font-size: 2.5em;
+    font-weight: 900;
+    color: #f44336;
+    pointer-events: none;
+    text-shadow: 2px 2px 0px white, -2px -2px 0px white;
+    animation: float-up-fade 0.6s ease-out forwards;
+    z-index: 20;
+}
+
+/* --- OVERLAYS & MODALS --- */
+.game-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0, 0, 0, 0.9);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 50;
+    color: white;
+    text-align: center;
+    padding: 20px;
+    box-sizing: border-box;
+    overflow-y: auto; /* Allows scrolling if content is too tall */
+}
+
+.game-title {
+    font-size: 3.5em;
+    font-weight: 900;
+    color: var(--btn-main);
+    text-shadow: 4px 4px 0px white;
+    margin-bottom: 10px;
+    letter-spacing: 2px;
+    line-height: 1.1;
+}
+
+.high-score-board {
+    background: rgba(255, 255, 255, 0.1);
+    padding: 15px 30px;
+    border-radius: 10px;
+    margin: 20px 0;
+    border: 2px solid var(--border-main);
+}
+
+.start-btn {
+    padding: 15px 40px;
+    font-size: 1.5em;
+    font-weight: 900;
+    background: var(--text-main);
+    color: white;
+    border: none;
+    border-radius: 30px;
+    cursor: pointer;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+    transition: transform 0.2s;
+    margin-bottom: 20px;
+}
+
+.start-btn:hover {
+    transform: scale(1.1);
+    background: var(--btn-main);
+}
+
+/* --- KEYFRAMES --- */
+@keyframes pulse-glow {
+    from { text-shadow: 0 0 5px #ffd54f; transform: scale(1); }
+    to { text-shadow: 0 0 20px #ffb300, 0 0 30px #ffb300; transform: scale(1.1); }
+}
+
+@keyframes slash-effect {
+    0% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+    50% { transform: scale(1.2) rotate(-15deg); filter: brightness(2); background: white; }
+    100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+}
+
+@keyframes float-up-fade {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-50px) scale(1.5); }
+}
+
+@keyframes shake {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    50% { transform: translateX(5px); }
+    75% { transform: translateX(-5px); }
+    100% { transform: translateX(0); }
+}
+
+
+/* =========================================
+   📱 MOBILE SAFEGUARDS (RESPONSIVENESS)
+   ========================================= */
+
+@media (max-width: 600px) {
+    .game-wrapper {
+        min-height: 550px;
+        height: 85vh; /* Allows wrapper to consume mobile screen safely */
+        border-width: 2px;
+        border-radius: 15px;
+        margin: 10px auto;
+    }
+    
+    .game-title {
+        font-size: 2.2em; /* Shrinks the massive title text */
+        text-shadow: 2px 2px 0px white;
+        margin-top: 20px;
+    }
+
+    .game-overlay {
+        padding: 15px 10px;
+        justify-content: flex-start; /* Pushes content up so the button doesn't get trapped */
+    }
+    
+    .game-overlay p {
+        font-size: 1em !important;
+        margin-bottom: 15px !important;
+    }
+
+    .game-hud {
+        font-size: 1.1em;
+        padding: 10px;
+        justify-content: space-around;
+        gap: 5px;
+    }
+
+    .action-strike-btn {
+        padding: 10px;
+        font-size: 1.4em;
+    }
+    
+    .start-btn {
+        font-size: 1.2em;
+        padding: 12px 25px;
+        margin-bottom: 30px; /* Gives a buffer below the button */
+    }
+
+    /* Logic Grid Specific Overrides (For M1_2) */
+    .logic-container {
+        padding: 10px;
+        overflow-y: auto; /* Allows the questions to scroll if they exceed height */
+    }
+    
+    .prompt-box {
+        font-size: 1.1em;
+        padding: 15px;
+    }
+    
+    .logic-node {
+        font-size: 1em;
+        padding: 15px 10px;
+    }
+}

@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Polynomial Forge - Minigame 2.2</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .mission-bar {
+            background: #141c27;
+            color: #fff;
+            padding: 10px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-badge {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+        }
+        .formula-hint {
+            font-family: monospace;
+            font-size: 0.95em;
+            color: #90caf9;
+            font-weight: bold;
+        }
+        .forge-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 250px;
+            background: #0b1018;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.92em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .forge-panel {
+            background: #141c27;
+            border-top: 3px solid var(--border-main);
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .preview-strip {
+            text-align: center;
+            background: #0d131c;
+            border: 2px dashed var(--border-main);
+            border-radius: 12px;
+            padding: 8px 12px;
+            font-family: monospace;
+            font-size: 1.35em;
+            font-weight: 900;
+            color: #ffd54f;
+        }
+        .dials-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .dial-card {
+            flex: 1;
+            min-width: 220px;
+            background: #1d2736;
+            border: 2px solid #324256;
+            border-radius: 12px;
+            padding: 10px 12px;
+            color: #fff;
+        }
+        .dial-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            font-weight: 800;
+            font-size: 0.95em;
+            color: #bbdefb;
+        }
+        .dial-num {
+            font-family: monospace;
+            font-size: 1.35em;
+            color: #ffd54f;
+        }
+        .dial-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .step-btn {
+            width: 36px;
+            height: 36px;
+            border: none;
+            border-radius: 8px;
+            background: var(--btn-main);
+            color: #fff;
+            font-size: 1.25em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 3px 0 var(--btn-hover);
+            flex-shrink: 0;
+        }
+        .step-btn:active {
+            transform: translateY(3px);
+            box-shadow: none;
+        }
+        .dial-controls input[type="range"] {
+            flex: 1;
+            margin: 0;
+            cursor: pointer;
+            accent-color: var(--btn-main);
+        }
+        .forge-submit-btn {
+            width: 100%;
+            padding: 13px;
+            font-size: 1.2em;
+            font-weight: 900;
+            border: none;
+            border-radius: 14px;
+            background: var(--btn-main);
+            color: #fff;
+            cursor: pointer;
+            box-shadow: 0 5px 0 var(--btn-hover);
+            letter-spacing: 1px;
+            transition: transform 0.08s;
+        }
+        .forge-submit-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 var(--btn-hover);
+        }
+        @media (max-width: 600px) {
+            .preview-strip { font-size: 1.1em; }
+            .dial-card { min-width: 100%; padding: 8px 10px; }
+            .forge-submit-btn { font-size: 1.05em; padding: 11px; }
+        }
+    </style>
+</head>
+<body class="theme-ch2">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter2.html" class="nav-btn">⬅️ Chapter 2</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">🔥 Polynomial Forge</h1>
+    <p class="subtitle" style="text-align: center;">Master <strong>α + β = −b/a</strong> and <strong>αβ = c/a</strong> before the blueprint hits the plasma furnace!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 640px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">POLYNOMIAL FORGE</div>
+            <p style="font-size: 1.06em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Blueprints slide across the conveyor toward the furnace! Two forge protocols alternate:<br><br>
+                • <strong>FORGE MODE:</strong> Given zeroes <strong>α</strong> and <strong>β</strong>, dial in <strong>b</strong> and <strong>c</strong> for <strong>x² + bx + c</strong> (remember: <strong>b = −(α + β)</strong>!).<br>
+                • <strong>EXTRACT MODE:</strong> Given <strong>ax² + bx + c</strong>, dial in <strong>α + β = −b/a</strong> and <strong>αβ = c/a</strong>!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ IGNITE FORGE</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">FURNACE OVERLOAD</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Polys Forged: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 REIGNITE</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Wave: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- MISSION BAR -->
+        <div class="mission-bar">
+            <span class="mode-badge" id="mode-badge">FORGE MODE</span>
+            <span class="formula-hint" id="formula-hint">x² − (α + β)x + αβ</span>
+        </div>
+
+        <!-- CANVAS CONVEYOR ARENA -->
+        <div class="forge-arena">
+            <canvas id="game-canvas" width="800" height="270"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- INTERACTIVE DIAL CONTROLS -->
+        <div class="forge-panel">
+            <div class="preview-strip" id="preview-strip">Your Build: x² + 0x + 0</div>
+            <div class="dials-row">
+                <div class="dial-card">
+                    <div class="dial-header">
+                        <span id="lbl-d1-name">Coefficient b</span>
+                        <span class="dial-num" id="lbl-d1-val">0</span>
+                    </div>
+                    <div class="dial-controls">
+                        <button class="step-btn" onclick="stepDial(1, -1)">−</button>
+                        <input type="range" id="dial-1" min="-12" max="12" step="1" value="0" oninput="onDialInput()">
+                        <button class="step-btn" onclick="stepDial(1, 1)">+</button>
+                    </div>
+                </div>
+                <div class="dial-card">
+                    <div class="dial-header">
+                        <span id="lbl-d2-name">Constant c</span>
+                        <span class="dial-num" id="lbl-d2-val">0</span>
+                    </div>
+                    <div class="dial-controls">
+                        <button class="step-btn" onclick="stepDial(2, -1)">−</button>
+                        <input type="range" id="dial-2" min="-36" max="36" step="1" value="0" oninput="onDialInput()">
+                        <button class="step-btn" onclick="stepDial(2, 1)">+</button>
+                    </div>
+                </div>
+            </div>
+            <button class="forge-submit-btn" id="submit-btn" onclick="submitForge()">🔥 FORGE POLYNOMIAL</button>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const FURNACE_X = 685;
+        const START_X = 115;
+
+        let isPlaying = false;
+        let roundTransition = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let currentPuzzle = null;
+        let blockX = START_X;
+        let beltSpeed = 24; // pixels per second
+        let orbitAngle = 0;
+        let beltOffset = 0;
+        let lastTime = 0;
+        let animId = null;
+        let particles = [];
+        let toastTimer = null;
+
+        let highScore = parseInt(localStorage.getItem('math102_m2_2_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function formatQuad(a, b, c) {
+            let s = a === 1 ? "x²" : `${a}x²`;
+            if (b !== 0) {
+                const sign = b > 0 ? " + " : " − ";
+                const mag = Math.abs(b) === 1 ? "" : Math.abs(b);
+                s += `${sign}${mag}x`;
+            }
+            if (c !== 0) {
+                const sign = c > 0 ? " + " : " − ";
+                s += `${sign}${Math.abs(c)}`;
+            }
+            return s;
+        }
+
+        function generatePuzzle(waveNum) {
+            // Alternate between FORGE (given α, β -> find b, c) and EXTRACT (given ax²+bx+c -> find α+β, αβ)
+            const mode = waveNum % 2 === 1 ? 'forge' : 'extract';
+
+            if (mode === 'forge') {
+                const maxR = waveNum < 4 ? 4 : 6;
+                let alpha = randInt(-maxR, maxR);
+                let beta = randInt(-maxR, maxR);
+                if (alpha === 0 && beta === 0) alpha = 2;
+
+                const sum = alpha + beta;
+                const prod = alpha * beta;
+                return {
+                    mode: 'forge',
+                    alpha,
+                    beta,
+                    target1: -sum, // b = -(α + β)
+                    target2: prod, // c = αβ
+                    promptTop: `Zeroes: α = ${alpha}, β = ${beta}`,
+                    promptSub: "Forge x² + bx + c",
+                    lesson: `α+β = ${sum} → b = −(${sum}) = ${-sum}, c = (${alpha})(${beta}) = ${prod}`
+                };
+            }
+
+            // EXTRACT mode: pick leading coefficient a ∈ {1, 2, 3} with clean integer sum & product
+            const a = waveNum <= 2 ? 1 : [1, 2, 3][Math.floor(Math.random() * 3)];
+            const maxR = a === 1 ? 5 : 4;
+            let alpha = randInt(-maxR, maxR);
+            let beta = randInt(-maxR, maxR);
+            if (alpha === 0 && beta === 0) beta = -2;
+
+            const sum = alpha + beta;
+            const prod = alpha * beta;
+            const b = -a * sum;
+            const c = a * prod;
+
+            return {
+                mode: 'extract',
+                a, b, c,
+                target1: sum,  // α + β = -b/a
+                target2: prod, // αβ = c/a
+                promptTop: formatQuad(a, b, c),
+                promptSub: "Find α + β and αβ",
+                lesson: `α+β = −(${b})/${a} = ${sum},  αβ = ${c}/${a} = ${prod}`
+            };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            particles = [];
+            isPlaying = true;
+
+            loadWave();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadWave() {
+            roundTransition = false;
+            currentPuzzle = generatePuzzle(wave);
+            blockX = START_X;
+            beltSpeed = Math.min(58, 22 + wave * 2.2);
+
+            const d1 = document.getElementById('dial-1');
+            const d2 = document.getElementById('dial-2');
+            d1.value = 0;
+            d2.value = 0;
+
+            if (currentPuzzle.mode === 'forge') {
+                document.getElementById('mode-badge').textContent = "🔥 FORGE MODE";
+                document.getElementById('formula-hint').textContent = "x² − (α + β)x + αβ";
+                document.getElementById('lbl-d1-name').textContent = "Coefficient b";
+                document.getElementById('lbl-d2-name').textContent = "Constant c";
+                document.getElementById('submit-btn').textContent = "🔥 FORGE POLYNOMIAL";
+                d1.min = -12; d1.max = 12;
+                d2.min = -36; d2.max = 36;
+            } else {
+                document.getElementById('mode-badge').textContent = "⚡ EXTRACT MODE";
+                document.getElementById('formula-hint').textContent = "α + β = −b/a  |  αβ = c/a";
+                document.getElementById('lbl-d1-name').textContent = "Sum (α + β)";
+                document.getElementById('lbl-d2-name').textContent = "Product (αβ)";
+                document.getElementById('submit-btn').textContent = "⚡ EXTRACT ROOTS DATA";
+                d1.min = -12; d1.max = 12;
+                d2.min = -30; d2.max = 30;
+            }
+
+            onDialInput();
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function stepDial(num, delta) {
+            if (!isPlaying || roundTransition) return;
+            const input = document.getElementById(`dial-${num}`);
+            const nextVal = Math.max(Number(input.min), Math.min(Number(input.max), Number(input.value) + delta));
+            input.value = nextVal;
+            onDialInput();
+        }
+
+        function onDialInput() {
+            const v1 = parseInt(document.getElementById('dial-1').value, 10);
+            const v2 = parseInt(document.getElementById('dial-2').value, 10);
+            document.getElementById('lbl-d1-val').textContent = v1;
+            document.getElementById('lbl-d2-val').textContent = v2;
+
+            const preview = document.getElementById('preview-strip');
+            if (!currentPuzzle || currentPuzzle.mode === 'forge') {
+                preview.textContent = `Your Build: ${formatQuad(1, v1, v2)}`;
+            } else {
+                preview.textContent = `Your Readout:  α + β = ${v1}   |   αβ = ${v2}`;
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2500);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function loseLife(msg) {
+            lives--;
+            combo = 1;
+            updateHUD();
+            triggerShake();
+            showToast(msg, "#f44336");
+
+            if (lives <= 0) {
+                isPlaying = false;
+                if (score > highScore) {
+                    highScore = score;
+                    localStorage.setItem('math102_m2_2_highscore', highScore);
+                    document.getElementById('high-score-disp').textContent = highScore;
+                }
+                document.getElementById('final-score').textContent = score;
+                document.getElementById('final-clears').textContent = clears;
+                document.getElementById('game-over-screen').style.display = 'flex';
+            }
+        }
+
+        function submitForge() {
+            if (!isPlaying || roundTransition || !currentPuzzle) return;
+
+            const v1 = parseInt(document.getElementById('dial-1').value, 10);
+            const v2 = parseInt(document.getElementById('dial-2').value, 10);
+
+            if (v1 === currentPuzzle.target1 && v2 === currentPuzzle.target2) {
+                // Correct!
+                roundTransition = true;
+                const distRatio = Math.max(0, (FURNACE_X - blockX) / (FURNACE_X - START_X));
+                const speedBonus = Math.round(distRatio * 100);
+                const pts = (100 + speedBonus) * combo;
+
+                score += pts;
+                clears++;
+                combo = Math.min(8, combo + 1);
+                wave++;
+                updateHUD();
+
+                spawnParticles(blockX, 130, "#4caf50", 30);
+                spawnParticles(blockX, 130, "#ffd54f", 16);
+                showToast(`✓ Perfect! ${currentPuzzle.lesson} (+${pts})`, "#4caf50");
+
+                setTimeout(() => {
+                    if (isPlaying) loadWave();
+                }, 1050);
+            } else {
+                // Specific diagnostic feedback for sign / value mistakes
+                spawnParticles(blockX, 130, "#ef5350", 16);
+                if (v1 === -currentPuzzle.target1 && v2 === currentPuzzle.target2) {
+                    loseLife(`✗ Sign trap! Watch the minus sign: ${currentPuzzle.lesson}`);
+                } else {
+                    loseLife(`✗ Mismatch! ${currentPuzzle.lesson}`);
+                }
+                // Give a brief reprieve by nudging blueprint back slightly if still alive
+                if (isPlaying) {
+                    blockX = Math.max(START_X, blockX - 60);
+                }
+            }
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            orbitAngle += dt * 2.6;
+            beltOffset = (beltOffset + dt * beltSpeed) % 36;
+
+            if (isPlaying && !roundTransition) {
+                blockX += beltSpeed * dt;
+
+                // Ambient furnace sparks
+                if (Math.random() < 0.25) {
+                    particles.push({
+                        x: FURNACE_X + 10 + Math.random() * 80,
+                        y: 195,
+                        vx: (Math.random() - 0.5) * 1.5,
+                        vy: -(Math.random() * 2.5 + 1),
+                        life: 0.7,
+                        color: Math.random() > 0.5 ? "#ff9800" : "#ff5722"
+                    });
+                }
+
+                if (blockX + 85 >= FURNACE_X) {
+                    spawnParticles(FURNACE_X, 135, "#ff5722", 28);
+                    loseLife(`🔥 Melted! ${currentPuzzle.lesson}`);
+                    if (isPlaying) {
+                        roundTransition = true;
+                        setTimeout(() => { if (isPlaying) loadWave(); }, 1100);
+                    }
+                }
+            }
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Background grid lines
+            ctx.strokeStyle = "rgba(255,255,255,0.04)";
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            for (let x = 0; x < canvas.width; x += 40) { ctx.moveTo(x, 0); ctx.lineTo(x, canvas.height); }
+            for (let y = 0; y < canvas.height; y += 40) { ctx.moveTo(0, y); ctx.lineTo(canvas.width, y); }
+            ctx.stroke();
+
+            // Conveyor track
+            ctx.fillStyle = "#1c2430";
+            ctx.fillRect(0, 200, FURNACE_X, 26);
+            ctx.strokeStyle = "#455a64";
+            ctx.lineWidth = 2;
+            ctx.strokeRect(0, 200, FURNACE_X, 26);
+
+            // Moving conveyor treads
+            ctx.strokeStyle = "#546e7a";
+            ctx.lineWidth = 3;
+            for (let tx = beltOffset; tx < FURNACE_X; tx += 36) {
+                ctx.beginPath();
+                ctx.moveTo(tx, 202);
+                ctx.lineTo(tx - 10, 224);
+                ctx.stroke();
+            }
+
+            // Plasma Furnace on right side
+            const dangerRatio = Math.max(0, Math.min(1, (blockX - START_X) / (FURNACE_X - 85 - START_X)));
+            const furnaceGrad = ctx.createLinearGradient(FURNACE_X, 0, canvas.width, 0);
+            furnaceGrad.addColorStop(0, `rgba(255, 87, 34, ${0.28 + dangerRatio * 0.45})`);
+            furnaceGrad.addColorStop(1, "#b71c1c");
+            ctx.fillStyle = furnaceGrad;
+            ctx.fillRect(FURNACE_X, 20, canvas.width - FURNACE_X, 210);
+
+            ctx.strokeStyle = "#ff7043";
+            ctx.lineWidth = 4;
+            ctx.beginPath();
+            ctx.moveTo(FURNACE_X, 20);
+            ctx.lineTo(FURNACE_X, 230);
+            ctx.stroke();
+
+            ctx.fillStyle = "#ffcc80";
+            ctx.font = "900 15px monospace";
+            ctx.textAlign = "center";
+            ctx.fillText("PLASMA", FURNACE_X + 57, 115);
+            ctx.fillText("FURNACE", FURNACE_X + 57, 136);
+            ctx.font = "22px sans-serif";
+            ctx.fillText("🔥", FURNACE_X + 57, 168);
+
+            // Blueprint Ingot moving along the belt
+            if (currentPuzzle && !roundTransition) {
+                const bw = 186;
+                const bh = 104;
+                const bx = blockX - bw / 2;
+                const by = 92;
+
+                // Glow intensifies as it nears furnace
+                ctx.shadowBlur = 16;
+                ctx.shadowColor = dangerRatio > 0.72 ? "#f44336" : "#42a5f5";
+                ctx.fillStyle = "#182334";
+                ctx.strokeStyle = dangerRatio > 0.72 ? "#ef5350" : "#64b5f6";
+                ctx.lineWidth = 3;
+
+                ctx.beginPath();
+                ctx.roundRect(bx, by, bw, bh, 14);
+                ctx.fill();
+                ctx.stroke();
+                ctx.shadowBlur = 0;
+
+                // Orbiting α and β spheres in Forge Mode!
+                if (currentPuzzle.mode === 'forge') {
+                    const orb1X = blockX + Math.cos(orbitAngle) * 108;
+                    const orb1Y = by + bh / 2 + Math.sin(orbitAngle) * 58;
+                    const orb2X = blockX + Math.cos(orbitAngle + Math.PI) * 108;
+                    const orb2Y = by + bh / 2 + Math.sin(orbitAngle + Math.PI) * 58;
+
+                    [
+                        { x: orb1X, y: orb1Y, lbl: `α=${currentPuzzle.alpha}`, col: "#42a5f5" },
+                        { x: orb2X, y: orb2Y, lbl: `β=${currentPuzzle.beta}`, col: "#ab47bc" }
+                    ].forEach(o => {
+                        ctx.fillStyle = o.col;
+                        ctx.beginPath();
+                        ctx.arc(o.x, o.y, 20, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.strokeStyle = "#fff";
+                        ctx.lineWidth = 2;
+                        ctx.stroke();
+
+                        ctx.fillStyle = "#fff";
+                        ctx.font = "bold 11px monospace";
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText(o.lbl, o.x, o.y);
+                    });
+                }
+
+                // Text inside ingot
+                ctx.fillStyle = "#90caf9";
+                ctx.font = "bold 12px monospace";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "alphabetic";
+                ctx.fillText(currentPuzzle.promptSub.toUpperCase(), blockX, by + 28);
+
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "900 20px 'Nunito', sans-serif";
+                ctx.fillText(currentPuzzle.promptTop, blockX, by + 64);
+
+                // Danger bar on bottom of ingot
+                ctx.fillStyle = "#263238";
+                ctx.fillRect(bx + 14, by + bh - 16, bw - 28, 7);
+                ctx.fillStyle = dangerRatio > 0.72 ? "#ef5350" : "#ffd54f";
+                ctx.fillRect(bx + 14, by + bh - 16, (bw - 28) * (1 - dangerRatio), 7);
+            }
+
+            // Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || roundTransition) return;
+            if (e.key === 'Enter') { e.preventDefault(); submitForge(); }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AP Bridge Runner - Minigame 5.1</title>
+    <link rel="stylesheet" href="../style.css">
+    <link rel="stylesheet" href="minigames.css">
+    <style>
+        .runner-banner {
+            background: #141a24;
+            color: #fff;
+            padding: 9px 16px;
+            border-bottom: 2px solid var(--border-main);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .mode-pill {
+            background: var(--btn-main);
+            color: #fff;
+            padding: 4px 12px;
+            border-radius: 14px;
+            font-size: 0.85em;
+            font-weight: 900;
+        }
+        .rule-hint {
+            font-family: monospace;
+            font-size: 0.94em;
+            font-weight: bold;
+            color: #ffd54f;
+        }
+        .runner-arena {
+            position: relative;
+            flex-grow: 1;
+            width: 100%;
+            min-height: 320px;
+            background: #0b1018;
+            overflow: hidden;
+        }
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+        .toast-msg {
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.92);
+            color: #fff;
+            padding: 8px 16px;
+            border-radius: 18px;
+            border: 2px solid var(--border-main);
+            font-size: 0.92em;
+            font-weight: bold;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.25s;
+            white-space: nowrap;
+            max-width: 94%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            z-index: 15;
+        }
+        .toast-msg.show { opacity: 1; }
+        .runner-controls {
+            background: #141a24;
+            border-top: 3px solid var(--border-main);
+            padding: 12px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .timer-track {
+            width: 100%;
+            height: 12px;
+            background: #263238;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #455a64;
+        }
+        .timer-fill {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #4caf50, #ffd54f, #f44336);
+        }
+        .action-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .run-btn {
+            flex: 1;
+            min-width: 140px;
+            padding: 13px 10px;
+            border: none;
+            border-radius: 13px;
+            color: #fff;
+            font-size: 1.08em;
+            font-weight: 900;
+            cursor: pointer;
+            line-height: 1.2;
+            transition: transform 0.08s;
+        }
+        .run-btn:active { transform: translateY(3px); }
+        .run-btn span {
+            display: block;
+            font-size: 0.7em;
+            font-weight: 600;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+        .btn-boost { background: #2e7d32; box-shadow: 0 5px 0 #1b5e20; }
+        .btn-jump { background: #c62828; box-shadow: 0 5px 0 #8e0000; }
+
+        .repair-row {
+            display: none;
+            gap: 10px;
+        }
+        .orb-btn {
+            flex: 1;
+            padding: 14px 8px;
+            border: 2px solid #ffd54f;
+            border-radius: 13px;
+            background: #1d2738;
+            color: #fff;
+            font-family: monospace;
+            font-size: 1.45em;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 4px 0 #0d131c;
+            transition: transform 0.08s, background 0.15s;
+        }
+        .orb-btn:hover { background: var(--btn-main); }
+        .orb-btn:active { transform: translateY(3px); box-shadow: none; }
+
+        @media (max-width: 600px) {
+            .run-btn { min-width: 120px; font-size: 0.95em; padding: 11px 6px; }
+            .orb-btn { font-size: 1.2em; padding: 11px 6px; }
+        }
+    </style>
+</head>
+<body class="theme-ch5">
+
+    <div class="top-nav" style="justify-content: center; max-width: 800px; margin: 0 auto 20px auto;">
+        <a href="../chapters/chapter5.html" class="nav-btn">⬅️ Chapter 5</a>
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1 style="text-align: center;">🏃 AP Bridge Runner</h1>
+    <p class="subtitle" style="text-align: center;">Spot the constant step <strong>d</strong> at arcade speed — boost over real AP bridges, jump over fake ones, and repair glitch stones!</p>
+
+    <div class="game-wrapper" id="game-wrapper" style="min-height: 620px;">
+
+        <!-- START SCREEN -->
+        <div class="game-overlay" id="start-screen">
+            <div class="game-title">AP BRIDGE RUNNER</div>
+            <p style="font-size: 1.05em; max-width: 530px; margin: 0 auto 16px auto; line-height: 1.5;">
+                Your runner is charging toward floating number bridges! Check if the step <strong>d</strong> stays identical between every stone:<br><br>
+                • <strong>⚡ BOOST (AP):</strong> Same step every time (positive, negative, or even <strong>d = 0</strong>!).<br>
+                • <strong>🪂 JET-JUMP (NOT AP):</strong> Step changes anywhere — leap before it shatters!<br>
+                • <strong>🔧 GLITCH STONE:</strong> Every 3rd bridge has a missing <strong>?</strong> stone — tap the right number to snap it in mid-run!
+            </p>
+            <div class="high-score-board">
+                <h3 style="margin: 0 0 6px 0; color: var(--border-main);">Best Score</h3>
+                <div style="font-size: 1.3em;"><span id="high-score-disp">0</span></div>
+            </div>
+            <button class="start-btn" onclick="startGame()">▶ START RUN</button>
+        </div>
+
+        <!-- GAME OVER SCREEN -->
+        <div class="game-overlay" id="game-over-screen" style="display: none;">
+            <div class="game-title" style="color: #ef5350;">WIPEOUT!</div>
+            <p style="font-size: 1.4em; margin: 10px 0;">Final Score: <strong id="final-score" style="color: #ffd54f;">0</strong></p>
+            <p style="font-size: 1em; color: #ccc;">Bridges Crossed: <strong id="final-clears">0</strong></p>
+            <button class="start-btn" style="margin-top: 16px;" onclick="startGame()">🔄 RUN AGAIN</button>
+        </div>
+
+        <!-- HUD -->
+        <div class="game-hud">
+            <div class="hud-stat">
+                Bridge: <span id="wave-val">1</span> | Score: <span id="score-val">0</span>
+                <span class="combo-multiplier" id="combo-disp">x2</span>
+            </div>
+            <div class="hud-stat">Lives: <span id="lives-val">❤️❤️❤️</span></div>
+        </div>
+
+        <!-- BANNER -->
+        <div class="runner-banner">
+            <span class="mode-pill" id="mode-pill">SCAN BRIDGE</span>
+            <span class="rule-hint" id="rule-hint">Is the step d identical across all 4 stones?</span>
+        </div>
+
+        <!-- CANVAS ARENA -->
+        <div class="runner-arena">
+            <canvas id="game-canvas" width="800" height="340"></canvas>
+            <div class="toast-msg" id="toast-msg"></div>
+        </div>
+
+        <!-- CONTROLS -->
+        <div class="runner-controls">
+            <div class="timer-track">
+                <div class="timer-fill" id="timer-fill"></div>
+            </div>
+
+            <!-- Standard AP vs Fake Bridge Controls -->
+            <div class="action-row" id="scan-controls">
+                <button class="run-btn btn-boost" onclick="chooseScan(true)">
+                    ⚡ BOOST (IT'S AN AP!)
+                    <span>Constant step d — Press ← or A</span>
+                </button>
+                <button class="run-btn btn-jump" onclick="chooseScan(false)">
+                    🪂 JET-JUMP (NOT AN AP!)
+                    <span>Broken step — Press → or D</span>
+                </button>
+            </div>
+
+            <!-- Glitch Stone Repair Controls -->
+            <div class="repair-row" id="repair-controls"></div>
+        </div>
+
+    </div>
+
+    <script>
+        const canvas = document.getElementById('game-canvas');
+        const ctx = canvas.getContext('2d');
+
+        const RUNNER_START_X = 95;
+        const BRIDGE_Y = 235;
+        const STONE_X = [245, 385, 525, 665];
+
+        let isPlaying = false;
+        let animatingOutcome = false;
+        let wave = 1;
+        let score = 0;
+        let lives = 3;
+        let combo = 1;
+        let clears = 0;
+
+        let bridge = null;
+        let roundTime = 10;
+        let maxRoundTime = 10;
+        let lastTime = 0;
+        let animId = null;
+
+        // Runner animation state
+        let runner = { x: RUNNER_START_X, y: BRIDGE_Y - 34, mode: 'idle', t: 0, legPhase: 0 };
+        let showDiffArcs = false;
+        let bridgeBroken = false;
+        let fallingStones = [];
+        let particles = [];
+        let toastTimer = null;
+
+        let stars = Array.from({ length: 48 }, () => ({
+            x: Math.random() * 800,
+            y: Math.random() * 220,
+            s: Math.random() * 1.8 + 0.5,
+            spd: Math.random() * 28 + 12
+        }));
+
+        let highScore = parseInt(localStorage.getItem('math102_m5_1_highscore') || '0', 10);
+        document.getElementById('high-score-disp').textContent = highScore;
+
+        function randInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function fmtSigned(n) {
+            return n < 0 ? `−${Math.abs(n)}` : `${n}`;
+        }
+
+        function fmtDiff(d) {
+            if (d === 0) return "+0";
+            return d > 0 ? `+${d}` : `−${Math.abs(d)}`;
+        }
+
+        function generateBridge(waveNum) {
+            // Every 3rd bridge is a Glitch Stone repair wave!
+            if (waveNum % 3 === 0) {
+                const a = randInt(-6, 12);
+                const dPool = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5];
+                const d = dPool[Math.floor(Math.random() * dPool.length)];
+                const terms = [a, a + d, a + 2 * d, a + 3 * d];
+                const hiddenIdx = [1, 2, 3][Math.floor(Math.random() * 3)];
+                const answer = terms[hiddenIdx];
+
+                // Build 2 close, distinct distractor orbs
+                const opts = new Set([answer]);
+                const candidates = [
+                    answer + 1,
+                    answer - 1,
+                    answer + (d > 0 ? 2 : -2),
+                    hiddenIdx > 0 ? terms[hiddenIdx - 1] - d : answer + 2
+                ];
+                for (const cand of candidates) {
+                    if (opts.size < 3 && cand !== answer) opts.add(cand);
+                }
+                while (opts.size < 3) opts.add(answer + randInt(-4, 4));
+                const choices = Array.from(opts).sort((x, y) => x - y);
+
+                return {
+                    type: 'repair',
+                    terms,
+                    hiddenIdx,
+                    repaired: false,
+                    d,
+                    answer,
+                    choices,
+                    lesson: `Constant step d = ${fmtDiff(d)} → missing stone is ${fmtSigned(answer)}!`
+                };
+            }
+
+            // Scan Bridge: 50% real AP (including d > 0, d < 0, and d = 0), 50% fake trap!
+            const isAP = Math.random() < 0.52;
+            if (isAP) {
+                const isZeroD = waveNum >= 2 && Math.random() < 0.22;
+                const d = isZeroD ? 0 : [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5][Math.floor(Math.random() * 10)];
+                const a = randInt(-6, 14);
+                const terms = [a, a + d, a + 2 * d, a + 3 * d];
+                const note = d === 0
+                    ? `Yes! Constant sequence has d = 0 — still a valid AP!`
+                    : `Yes! Constant step d = ${fmtDiff(d)} across every stone!`;
+                return {
+                    type: 'scan',
+                    isAP: true,
+                    terms,
+                    d,
+                    diffs: [d, d, d],
+                    lesson: note
+                };
+            }
+
+            // Non-AP fakes (strictly NCERT Ex 5.1 traps)
+            const fakeTypes = ['geom', 'growing', 'glitchLast', 'squares'];
+            const pick = fakeTypes[Math.floor(Math.random() * fakeTypes.length)];
+            let terms;
+
+            if (pick === 'geom') {
+                const sets = [[2, 4, 8, 16], [1, 3, 9, 27], [3, 6, 12, 24], [1, 2, 4, 8], [16, 8, 4, 2]];
+                terms = sets[Math.floor(Math.random() * sets.length)];
+            } else if (pick === 'growing') {
+                const start = randInt(0, 6);
+                const step = randInt(1, 3);
+                terms = [start, start + step, start + 3 * step, start + 6 * step];
+            } else if (pick === 'squares') {
+                const sets = [[1, 4, 9, 16], [4, 9, 16, 25], [0, 1, 4, 9]];
+                terms = sets[Math.floor(Math.random() * sets.length)];
+            } else {
+                // Sneaky last-term glitch! First two gaps match, 3rd gap breaks!
+                const a = randInt(-4, 12);
+                const d = [-4, -3, -2, 2, 3, 4, 5][Math.floor(Math.random() * 7)];
+                const glitch = Math.random() < 0.5 ? 1 : -1;
+                terms = [a, a + d, a + 2 * d, a + 3 * d + glitch];
+            }
+
+            const diffs = [terms[1] - terms[0], terms[2] - terms[1], terms[3] - terms[2]];
+            return {
+                type: 'scan',
+                isAP: false,
+                terms,
+                diffs,
+                lesson: `Not an AP! Steps change: ${fmtDiff(diffs[0])}, ${fmtDiff(diffs[1])}, ${fmtDiff(diffs[2])}`
+            };
+        }
+
+        function startGame() {
+            if (animId) cancelAnimationFrame(animId);
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+
+            wave = 1;
+            score = 0;
+            lives = 3;
+            combo = 1;
+            clears = 0;
+            particles = [];
+            fallingStones = [];
+            isPlaying = true;
+
+            loadBridge();
+            lastTime = performance.now();
+            animId = requestAnimationFrame(gameLoop);
+        }
+
+        function loadBridge() {
+            animatingOutcome = false;
+            showDiffArcs = false;
+            bridgeBroken = false;
+            fallingStones = [];
+            bridge = generateBridge(wave);
+            runner = { x: RUNNER_START_X, y: BRIDGE_Y - 34, mode: 'idle', t: 0, legPhase: 0 };
+
+            maxRoundTime = bridge.type === 'repair'
+                ? Math.max(8, 13 - wave * 0.25)
+                : Math.max(5.5, 10.5 - wave * 0.25);
+            roundTime = maxRoundTime;
+
+            const scanBox = document.getElementById('scan-controls');
+            const repBox = document.getElementById('repair-controls');
+
+            if (bridge.type === 'scan') {
+                document.getElementById('mode-pill').textContent = "🔍 SCAN BRIDGE";
+                document.getElementById('rule-hint').textContent = "Same step d between EVERY pair? Boost or Jump!";
+                scanBox.style.display = 'flex';
+                repBox.style.display = 'none';
+            } else {
+                document.getElementById('mode-pill').textContent = "🔧 REPAIR GLITCH STONE";
+                document.getElementById('rule-hint').textContent = "Spot the step d and snap the missing stone in!";
+                scanBox.style.display = 'none';
+                repBox.style.display = 'flex';
+                repBox.innerHTML = '';
+                bridge.choices.forEach((val, idx) => {
+                    const btn = document.createElement('button');
+                    btn.className = 'orb-btn';
+                    btn.textContent = fmtSigned(val);
+                    btn.onclick = () => chooseRepair(val);
+                    repBox.appendChild(btn);
+                });
+            }
+
+            updateHUD();
+        }
+
+        function updateHUD() {
+            document.getElementById('wave-val').textContent = wave;
+            document.getElementById('score-val').textContent = score;
+            document.getElementById('lives-val').textContent = '❤️'.repeat(Math.max(0, lives));
+            const comboEl = document.getElementById('combo-disp');
+            if (combo > 1) {
+                comboEl.style.display = 'inline-block';
+                comboEl.textContent = `x${combo}`;
+            } else {
+                comboEl.style.display = 'none';
+            }
+        }
+
+        function showToast(msg, color) {
+            const el = document.getElementById('toast-msg');
+            el.textContent = msg;
+            el.style.borderColor = color;
+            el.classList.add('show');
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
+        }
+
+        function spawnParticles(x, y, color, count) {
+            for (let i = 0; i < count; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const s = Math.random() * 6 + 2;
+                particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1.0, color });
+            }
+        }
+
+        function shatterBridge() {
+            bridgeBroken = true;
+            fallingStones = STONE_X.map((sx, idx) => ({
+                x: sx,
+                y: BRIDGE_Y,
+                vy: -(Math.random() * 2 + 1),
+                rot: 0,
+                vrot: (Math.random() - 0.5) * 6,
+                val: bridge.terms[idx]
+            }));
+        }
+
+        function triggerShake() {
+            const w = document.getElementById('game-wrapper');
+            w.style.animation = 'none';
+            void w.offsetWidth;
+            w.style.animation = 'shake 0.3s';
+        }
+
+        function resolveSuccess(actionMode) {
+            animatingOutcome = true;
+            showDiffArcs = true;
+            const timeBonus = Math.round((roundTime / maxRoundTime) * 60);
+            const pts = (100 + timeBonus) * combo;
+            score += pts;
+            clears++;
+            combo = Math.min(8, combo + 1);
+            wave++;
+            updateHUD();
+
+            runner.mode = actionMode; // 'boost' or 'jump'
+            runner.t = 0;
+            if (actionMode === 'jump') shatterBridge();
+            showToast(`✓ ${bridge.lesson} (+${pts})`, "#4caf50");
+
+            setTimeout(() => {
+                if (isPlaying) loadBridge();
+            }, 1150);
+        }
+
+        function resolveFail(reason, shatter) {
+            animatingOutcome = true;
+            showDiffArcs = true;
+            lives--;
+            combo = 1;
+            updateHUD();
+            triggerShake();
+            showToast(`✗ ${reason}`, "#f44336");
+
+            runner.mode = 'fall';
+            runner.t = 0;
+            if (shatter) shatterBridge();
+            spawnParticles(runner.x + 80, BRIDGE_Y, "#f44336", 24);
+
+            if (lives <= 0) {
+                setTimeout(() => {
+                    isPlaying = false;
+                    if (score > highScore) {
+                        highScore = score;
+                        localStorage.setItem('math102_m5_1_highscore', highScore);
+                        document.getElementById('high-score-disp').textContent = highScore;
+                    }
+                    document.getElementById('final-score').textContent = score;
+                    document.getElementById('final-clears').textContent = clears;
+                    document.getElementById('game-over-screen').style.display = 'flex';
+                }, 900);
+            } else {
+                setTimeout(() => {
+                    if (isPlaying) loadBridge();
+                }, 1350);
+            }
+        }
+
+        function chooseScan(playerSaysAP) {
+            if (!isPlaying || animatingOutcome || !bridge || bridge.type !== 'scan') return;
+
+            if (playerSaysAP === bridge.isAP) {
+                resolveSuccess(playerSaysAP ? 'boost' : 'jump');
+            } else {
+                const msg = playerSaysAP
+                    ? `Bridge collapsed! ${bridge.lesson}`
+                    : `Wasted jump! ${bridge.lesson}`;
+                resolveFail(msg, !bridge.isAP);
+            }
+        }
+
+        function chooseRepair(val) {
+            if (!isPlaying || animatingOutcome || !bridge || bridge.type !== 'repair') return;
+
+            if (val === bridge.answer) {
+                bridge.repaired = true;
+                spawnParticles(STONE_X[bridge.hiddenIdx], BRIDGE_Y, "#4caf50", 28);
+                resolveSuccess('boost');
+            } else {
+                resolveFail(`Glitch! ${bridge.lesson}`, true);
+            }
+        }
+
+        function gameLoop(now) {
+            const dt = Math.min(0.05, (now - lastTime) / 1000);
+            lastTime = now;
+
+            // Scroll background stars
+            stars.forEach(s => {
+                s.x -= s.spd * dt * (runner.mode === 'boost' ? 3.5 : 1);
+                if (s.x < 0) s.x = canvas.width;
+            });
+
+            runner.legPhase += dt * (runner.mode === 'boost' ? 24 : 12);
+
+            if (isPlaying && !animatingOutcome) {
+                roundTime -= dt;
+                document.getElementById('timer-fill').style.width = `${Math.max(0, (roundTime / maxRoundTime) * 100)}%`;
+                if (roundTime <= 0) {
+                    resolveFail(`⏱️ Too slow! ${bridge.lesson}`, true);
+                }
+            }
+
+            // Animate runner outcome across canvas
+            if (animatingOutcome) {
+                runner.t = Math.min(1, runner.t + dt * 1.15);
+                if (runner.mode === 'boost') {
+                    runner.x = RUNNER_START_X + runner.t * 680;
+                    runner.y = BRIDGE_Y - 34;
+                    if (Math.random() < 0.7) {
+                        particles.push({
+                            x: runner.x - 16, y: runner.y + 18,
+                            vx: -(Math.random() * 4 + 2), vy: (Math.random() - 0.5) * 2,
+                            life: 0.6, color: "#4caf50"
+                        });
+                    }
+                } else if (runner.mode === 'jump') {
+                    runner.x = RUNNER_START_X + runner.t * 680;
+                    const arc = 4 * runner.t * (1 - runner.t) * 145;
+                    runner.y = BRIDGE_Y - 34 - arc;
+                    if (Math.random() < 0.7) {
+                        particles.push({
+                            x: runner.x - 10, y: runner.y + 26,
+                            vx: -(Math.random() * 3 + 1), vy: Math.random() * 3 + 1,
+                            life: 0.6, color: "#ff9800"
+                        });
+                    }
+                } else if (runner.mode === 'fall') {
+                    runner.x = RUNNER_START_X + runner.t * 240;
+                    runner.y = BRIDGE_Y - 34 + runner.t * runner.t * 200;
+                }
+            }
+
+            // Update falling broken stones
+            fallingStones.forEach(fs => {
+                fs.vy += dt * 18;
+                fs.y += fs.vy * 35 * dt;
+                fs.rot += fs.vrot * dt;
+            });
+
+            render(dt);
+
+            if (isPlaying || particles.length > 0 || animatingOutcome) {
+                animId = requestAnimationFrame(gameLoop);
+            }
+        }
+
+        function drawRunner(x, y) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // Jetpack / Boost glow
+            ctx.fillStyle = runner.mode === 'jump' ? "#ff9800" : "#42a5f5";
+            ctx.beginPath();
+            ctx.roundRect(-18, -8, 10, 22, 4);
+            ctx.fill();
+
+            // Body
+            ctx.fillStyle = "#ffd54f";
+            ctx.beginPath();
+            ctx.roundRect(-8, -14, 18, 28, 6);
+            ctx.fill();
+
+            // Visor helmet
+            ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(2, -22, 11, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#29b6f6";
+            ctx.fillRect(3, -26, 9, 6);
+
+            // Animated sprint legs
+            const swing = Math.sin(runner.legPhase) * 9;
+            ctx.strokeStyle = "#ffffff";
+            ctx.lineWidth = 4;
+            ctx.lineCap = "round";
+            ctx.beginPath();
+            ctx.moveTo(0, 14); ctx.lineTo(swing, 28);
+            ctx.moveTo(2, 14); ctx.lineTo(-swing, 28);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function render(dt) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Parallax stars
+            stars.forEach(s => {
+                ctx.fillStyle = "rgba(255,255,255,0.45)";
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.s, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Starting cliff & Ending cliff
+            ctx.fillStyle = "#1c2533";
+            ctx.strokeStyle = "#546e7a";
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.roundRect(-10, BRIDGE_Y, 170, 120, 12);
+            ctx.roundRect(745, BRIDGE_Y, 70, 120, 12);
+            ctx.fill();
+            ctx.stroke();
+
+            // Draw Bridge Stones
+            if (bridge) {
+                if (!bridgeBroken) {
+                    // Energy rails connecting stones
+                    ctx.strokeStyle = "rgba(144, 202, 249, 0.3)";
+                    ctx.lineWidth = 4;
+                    ctx.beginPath();
+                    ctx.moveTo(160, BRIDGE_Y + 24);
+                    ctx.lineTo(745, BRIDGE_Y + 24);
+                    ctx.stroke();
+
+                    STONE_X.forEach((sx, idx) => {
+                        const isHidden = bridge.type === 'repair' && idx === bridge.hiddenIdx && !bridge.repaired;
+                        const isFixed = bridge.type === 'repair' && idx === bridge.hiddenIdx && bridge.repaired;
+
+                        ctx.fillStyle = isHidden ? "rgba(255, 193, 7, 0.16)" : (isFixed ? "#1b5e20" : "#1a2434");
+                        ctx.strokeStyle = isHidden ? "#ffd54f" : (isFixed ? "#66bb6a" : "#64b5f6");
+                        ctx.lineWidth = 3;
+                        if (isHidden) ctx.setLineDash([7, 5]);
+                        ctx.beginPath();
+                        ctx.roundRect(sx - 54, BRIDGE_Y, 108, 52, 12);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.setLineDash([]);
+
+                        // Term label (a1, a2, a3, a4)
+                        ctx.fillStyle = "#90a4ae";
+                        ctx.font = "bold 11px monospace";
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "alphabetic";
+                        ctx.fillText(`a${idx + 1}`, sx, BRIDGE_Y + 70);
+
+                        // Number on stone
+                        ctx.fillStyle = isHidden ? "#ffd54f" : "#ffffff";
+                        ctx.font = "900 26px monospace";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText(isHidden ? "?" : fmtSigned(bridge.terms[idx]), sx, BRIDGE_Y + 26);
+                    });
+                } else {
+                    // Draw shattering falling stones
+                    fallingStones.forEach(fs => {
+                        ctx.save();
+                        ctx.translate(fs.x, fs.y + 26);
+                        ctx.rotate(fs.rot);
+                        ctx.fillStyle = "#3a1c20";
+                        ctx.strokeStyle = "#ef5350";
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.roundRect(-54, -26, 108, 52, 12);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.fillStyle = "#ffcdd2";
+                        ctx.font = "900 24px monospace";
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "middle";
+                        ctx.fillText(fmtSigned(fs.val), 0, 0);
+                        ctx.restore();
+                    });
+                }
+
+                // Reveal step difference arcs after decision so students visually SEE d!
+                if (showDiffArcs) {
+                    const diffs = bridge.type === 'scan'
+                        ? bridge.diffs
+                        : [bridge.d, bridge.d, bridge.d];
+                    const uniform = diffs[0] === diffs[1] && diffs[1] === diffs[2];
+
+                    for (let i = 0; i < 3; i++) {
+                        const x1 = STONE_X[i];
+                        const x2 = STONE_X[i + 1];
+                        const midX = (x1 + x2) / 2;
+                        const col = uniform ? "#66bb6a" : (diffs[i] === diffs[0] ? "#ffd54f" : "#ef5350");
+
+                        ctx.strokeStyle = col;
+                        ctx.lineWidth = 3;
+                        ctx.beginPath();
+                        ctx.moveTo(x1, BRIDGE_Y - 8);
+                        ctx.quadraticCurveTo(midX, BRIDGE_Y - 58, x2, BRIDGE_Y - 8);
+                        ctx.stroke();
+
+                        ctx.fillStyle = col;
+                        ctx.font = "900 16px monospace";
+                        ctx.textAlign = "center";
+                        ctx.textBaseline = "alphabetic";
+                        ctx.fillText(fmtDiff(diffs[i]), midX, BRIDGE_Y - 40);
+                    }
+                }
+            }
+
+            // Runner character
+            drawRunner(runner.x, runner.y);
+
+            // Particles
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.life -= dt * 2.2;
+                if (p.life <= 0) { particles.splice(i, 1); continue; }
+                ctx.fillStyle = p.color;
+                ctx.globalAlpha = p.life;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, Math.max(0.5, p.life * 5), 0, Math.PI * 2);
+                ctx.fill();
+            }
+            ctx.globalAlpha = 1;
+        }
+
+        window.addEventListener('keydown', (e) => {
+            if (!isPlaying || animatingOutcome || !bridge) return;
+            if (bridge.type === 'scan') {
+                if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') { e.preventDefault(); chooseScan(true); }
+                else if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') { e.preventDefault(); chooseScan(false); }
+            } else {
+                if (e.key === '1' && bridge.choices[0] !== undefined) chooseRepair(bridge.choices[0]);
+                else if (e.key === '2' && bridge.choices[1] !== undefined) chooseRepair(bridge.choices[1]);
+                else if (e.key === '3' && bridge.choices[2] !== undefined) chooseRepair(bridge.choices[2]);
+            }
+        });
+
+        render(0);
+    </script>
+</body>
+</html>

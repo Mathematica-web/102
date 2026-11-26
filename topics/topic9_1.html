@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Heights & Distances - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { padding: 10px; font-size: 1.1em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; background: white; color: #333; width: auto; min-width: 100px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin: 5px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .comparison-table { width: 100%; border-collapse: collapse; margin: 20px 0; background: white; box-shadow: 0 4px 8px rgba(0,0,0,0.05); }
+        .comparison-table th, .comparison-table td { padding: 15px; border: 2px solid var(--border-main); text-align: left; font-size: 1.1em; line-height: 1.4; }
+        .comparison-table th { background: var(--btn-main); color: white; text-align: center; }
+        
+        .slider-row { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 20px; }
+        .slider-group { background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid var(--border-main); flex: 1; min-width: 120px; text-align: center; }
+        .slider-group label { display: block; font-weight: bold; color: var(--text-main); margin-bottom: 5px; }
+        input[type=range] { width: 100%; cursor: pointer; }
+
+        .svg-canvas { width: 100%; max-width: 700px; height: auto; background: #fff; border-radius: 10px; border: 2px solid #ddd; margin: 0 auto 20px auto; display: block; }
+        
+        .calc-step { display: none; padding: 15px; margin-top: 10px; border-radius: 8px; border-left: 4px solid var(--btn-main); background: var(--bg-light); font-size: 1.2em; text-align: center; animation: fadeIn 0.5s ease-in; color: #333;}
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .scene-element { transition: all 0.2s ease-out; }
+    </style>
+</head>
+<body class="theme-ch9">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>🚀 Heights and Distances</h1>
+    <p class="subtitle">Solving complex real-world puzzles using multiple triangles at once!</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>Working with Multiple Triangles</h2>
+        <p>In many real-world scenarios, one right-angled triangle isn't enough. What if you are looking at two different ships from a lighthouse? Or what if you are measuring the shadow of a pole as the sun moves? These problems require you to identify and solve <strong>two overlapping right triangles</strong> that share a common side (like a building's height or a baseline distance).</p>
+        
+        <table class="comparison-table">
+            <tr>
+                <th style="width: 30%;">Scenario Type</th>
+                <th>Strategy for Solving</th>
+            </tr>
+            <tr>
+                <td style="color: #1565c0; font-weight: bold;">Two Objects, One Observer</td>
+                <td>Find the common vertical side (e.g., the lighthouse height). Use it in two separate tangent equations to find the base distances. Subtract or add the bases to find the distance between the objects.</td>
+            </tr>
+            <tr>
+                <td style="color: #2e7d32; font-weight: bold;">Observer on a Building (Elev + Dep)</td>
+                <td>Draw a horizontal line from the observer's eyes to the opposite tower. This splits the tower into two parts. Solve the bottom triangle (Depression) to find the distance. Use that distance in the top triangle (Elevation) to find the remaining height!</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THE SHADOW SIMULATOR -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">☀️ 1. The Moving Sun & Shadows</h2>
+        <p style="text-align: center; color: #666;">As the sun's angle of elevation drops, the shadow cast by an object stretches. Adjust the Sun's Angle to see how the mathematics of the shadow length works in real-time!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group" style="border-color: #f57c00; background: #fff3e0;">
+                    <label style="color: #e65100;">Sun's Angle of Elevation = <span id="lbl-sun-ang">45</span>°</label>
+                    <input type="range" id="sim1-ang" min="20" max="75" value="45" step="1" oninput="updateShadow()">
+                </div>
+                <div class="slider-group" style="border-color: #555; background: #eee;">
+                    <label style="color: #333;">Height of Pole = <span id="lbl-pole-h">10</span> m</label>
+                    <input type="range" id="sim1-height" min="5" max="20" value="10" step="1" oninput="updateShadow()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 700 350">
+                <!-- Sky/Ground Background -->
+                <rect x="0" y="0" width="700" height="280" fill="#e0f7fa" />
+                <rect x="0" y="280" width="700" height="70" fill="#aed581" />
+
+                <!-- Pole -->
+                <rect id="shadow-pole" class="scene-element" x="100" y="100" width="10" height="180" fill="#795548" stroke="#3e2723" stroke-width="2" />
+                
+                <!-- Shadow -->
+                <rect id="shadow-cast" class="scene-element" x="110" y="280" width="180" height="10" fill="rgba(0,0,0,0.4)" />
+
+                <!-- Ray of Light -->
+                <line id="shadow-ray" class="scene-element" x1="290" y1="280" x2="600" y2="-30" stroke="#fbc02d" stroke-width="3" stroke-dasharray="8,4" />
+                
+                <!-- The Sun -->
+                <circle id="shadow-sun" class="scene-element" cx="600" cy="-30" r="25" fill="#ffeb3b" stroke="#fbc02d" stroke-width="4" />
+
+                <!-- Angle Arc -->
+                <path id="shadow-arc" class="scene-element" d="M 250,280 A 40,40 0 0,0 260,250" fill="none" stroke="#f44336" stroke-width="3" />
+                <text id="txt-sun-ang" class="scene-element" x="260" y="275" font-weight="bold" fill="#f44336" font-size="16">45°</text>
+
+                <!-- Side Labels -->
+                <text id="txt-pole-h" class="scene-element" x="90" y="190" font-weight="bold" fill="#333" text-anchor="end">Pole = 10m</text>
+                <text id="txt-shadow-l" class="scene-element" x="200" y="315" font-weight="bold" fill="#333" text-anchor="middle">Shadow = 10m</text>
+            </svg>
+
+            <div class="step-box" style="border-color: #f57c00; background: #fff3e0; text-align: center;">
+                <strong style="color: #e65100; font-size: 1.2em;">The Math:</strong><br>
+                tan(θ) = Pole Height / Shadow Length &nbsp;➔&nbsp; Shadow Length = Pole / tan(θ)<br>
+                <strong>Shadow Length = <span id="math-shadow-h">10</span> / tan(<span id="math-shadow-a">45</span>°) ≈ <span id="math-shadow-final" style="color: #d32f2f; font-size: 1.2em;">10.0</span> meters</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: TWO SHIPS, ONE LIGHTHOUSE -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🚢 2. The Twin Ships Problem</h2>
+        <p style="text-align: center; color: #666;">An observer on a lighthouse sees two ships approaching in a straight line. The angles of depression are different because one is closer than the other. Adjust the angles to calculate the exact distance between the two ships!</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group" style="border-color: #d32f2f; background: #ffebee;">
+                    <label style="color: #c62828;">Ship 1 Angle (Closer) = <span id="lbl-ship-ang1">60</span>°</label>
+                    <input type="range" id="sim2-ang1" min="45" max="80" value="60" step="1" oninput="updateShips()">
+                </div>
+                <div class="slider-group" style="border-color: #1976d2; background: #e3f2fd;">
+                    <label style="color: #0d47a1;">Ship 2 Angle (Farther) = <span id="lbl-ship-ang2">30</span>°</label>
+                    <input type="range" id="sim2-ang2" min="10" max="40" value="30" step="1" oninput="updateShips()">
+                </div>
+            </div>
+
+            <svg class="svg-canvas" viewBox="0 0 700 350">
+                <!-- Sky/Water Background -->
+                <rect x="0" y="0" width="700" height="280" fill="#e3f2fd" />
+                <rect x="0" y="280" width="700" height="70" fill="#0277bd" />
+
+                <!-- Lighthouse (Fixed Height 50m) -->
+                <rect class="scene-element" x="50" y="130" width="40" height="150" fill="#f44336" stroke="#b71c1c" stroke-width="3" />
+                <rect class="scene-element" x="50" y="160" width="40" height="20" fill="#fff" />
+                <rect class="scene-element" x="50" y="210" width="40" height="20" fill="#fff" />
+                <circle class="scene-element" cx="70" cy="130" r="15" fill="#ffeb3b" />
+                
+                <text x="40" y="210" font-weight="bold" fill="#b71c1c" text-anchor="end">H = 50m</text>
+
+                <!-- Horizontal Line -->
+                <line x1="70" y1="130" x2="650" y2="130" stroke="#333" stroke-width="2" stroke-dasharray="8,4" />
+
+                <!-- Ships -->
+                <polygon id="ship1" class="scene-element" points="200,280 230,280 240,265 190,265" fill="#d32f2f" />
+                <polygon id="ship2" class="scene-element" points="400,280 430,280 440,265 390,265" fill="#1565c0" />
+
+                <!-- Sight Lines -->
+                <line id="line-s1" class="scene-element" x1="70" y1="130" x2="215" y2="280" stroke="#d32f2f" stroke-width="3" />
+                <line id="line-s2" class="scene-element" x1="70" y1="130" x2="415" y2="280" stroke="#1565c0" stroke-width="3" />
+
+                <!-- Distance Lines on Water -->
+                <line id="dist-line-s1" class="scene-element" x1="70" y1="290" x2="215" y2="290" stroke="#d32f2f" stroke-width="2" />
+                <line id="dist-line-s2" class="scene-element" x1="70" y1="310" x2="415" y2="310" stroke="#1565c0" stroke-width="2" />
+                <line id="dist-line-gap" class="scene-element" x1="215" y1="260" x2="415" y2="260" stroke="#388e3c" stroke-width="4" />
+
+                <!-- Labels -->
+                <text id="lbl-d1" class="scene-element" x="140" y="305" font-weight="bold" fill="#d32f2f" font-size="12" text-anchor="middle">d1</text>
+                <text id="lbl-d2" class="scene-element" x="240" y="325" font-weight="bold" fill="#1565c0" font-size="12" text-anchor="middle">d2</text>
+                <text id="lbl-gap" class="scene-element" x="315" y="255" font-weight="bold" fill="#2e7d32" font-size="14" text-anchor="middle">Distance Between Ships = ?</text>
+                
+                <!-- Angles of Depression -->
+                <text id="txt-ang1" class="scene-element" x="150" y="150" font-weight="bold" fill="#d32f2f">60°</text>
+                <text id="txt-ang2" class="scene-element" x="250" y="120" font-weight="bold" fill="#1565c0">30°</text>
+            </svg>
+
+            <div class="step-box" style="border-color: #2e7d32; background: #e8f5e9; text-align: center;">
+                <strong>Step 1:</strong> Distance to closer ship (d1) = 50 / tan(<span id="math-s1-ang">60</span>°) = <span id="math-s1-dist" style="color: #d32f2f; font-weight: bold;">28.87m</span><br>
+                <strong>Step 2:</strong> Distance to farther ship (d2) = 50 / tan(<span id="math-s2-ang">30</span>°) = <span id="math-s2-dist" style="color: #1565c0; font-weight: bold;">86.60m</span><br>
+                <strong style="font-size: 1.2em; color: #2e7d32; margin-top: 10px; display: inline-block;">Distance Between Ships = d2 - d1 = <span id="math-ships-final">57.73</span> m</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 3: THE MULTI-STEP SOLVER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">⚙️ 3. The Balcony View Solver</h2>
+        <p style="text-align: center; color: #666;">From the top of a building, you look at a tall communications tower opposite to you. You measure the angle of elevation to its top, and the angle of depression to its bottom. Can you find the height of the tower?</p>
+
+        <div class="interactive-container" style="text-align: center;">
+            <div style="display: flex; justify-content: center; flex-wrap: wrap; gap: 15px; margin-bottom: 20px;">
+                <div style="background: #eee; border: 2px solid #555; border-radius: 10px; padding: 15px; flex: 1; min-width: 180px; max-width: 250px;">
+                    <strong style="color: #333;">Your Building Height (h)</strong><br><br>
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        <input type="number" id="val-solver-h" class="input-box" style="width: 70px; min-width: 70px; margin: 0;" value="20">
+                        <span style="font-size: 1.1em; font-weight: bold; color: #333;">m</span>
+                    </div>
+                </div>
+                <div style="background: #e3f2fd; border: 2px solid #2196f3; border-radius: 10px; padding: 15px; flex: 1; min-width: 180px; max-width: 250px;">
+                    <strong style="color: #1565c0;">Elevation to Top (α)</strong><br><br>
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        <input type="number" id="val-solver-elev" class="input-box" style="width: 70px; min-width: 70px; margin: 0;" value="60">
+                        <span style="font-size: 1.1em; font-weight: bold; color: #1565c0;">deg</span>
+                    </div>
+                </div>
+                <div style="background: #fff3e0; border: 2px solid #f57c00; border-radius: 10px; padding: 15px; flex: 1; min-width: 180px; max-width: 250px;">
+                    <strong style="color: #e65100;">Depression to Bottom (β)</strong><br><br>
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 10px;">
+                        <input type="number" id="val-solver-dep" class="input-box" style="width: 70px; min-width: 70px; margin: 0;" value="30">
+                        <span style="font-size: 1.1em; font-weight: bold; color: #e65100;">deg</span>
+                    </div>
+                </div>
+            </div>
+
+            <button class="action-btn" onclick="solveTower()">Calculate Tower Height Step-by-Step!</button>
+
+            <div id="solver-steps" style="display: none; text-align: center;">
+                <div id="step-error" class="calc-step" style="border-left-color: #f44336; background: #ffebee; color: #b71c1c;"></div>
+                <div id="s-step1" class="calc-step" style="border-left-color: #f57c00;"></div>
+                <div id="s-step2" class="calc-step" style="border-left-color: #2196f3;"></div>
+                <div id="s-step3" class="calc-step" style="border-left-color: #4caf50; font-weight: bold; background: #e8f5e9;"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        
+        <div class="qa-box">
+            <div class="qa-question">Q1: The shadow of a tower standing on a level ground is found to be 40 m longer when the Sun's altitude is 30° than when it is 60°. Set up the two equations needed to find the height (h) of the tower.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer</button>
+            <div class="qa-answer" id="ans1">
+                Let the shorter shadow (at 60°) be <strong>x</strong>. Then the longer shadow (at 30°) is <strong>x + 40</strong>.<br><br>
+                Equation 1 (Inner triangle): <strong>tan(60°) = h / x</strong><br>
+                Equation 2 (Outer triangle): <strong>tan(30°) = h / (x + 40)</strong><br><br>
+                From here, you substitute x from Eq 1 into Eq 2 to solve for h!
+            </div>
+        </div>
+
+        <div class="qa-box">
+            <div class="qa-question">Q2: From a point on a bridge across a river, the angles of depression of the banks on opposite sides of the river are 30° and 45°, respectively. If the bridge is at a height of 3 m from the banks, find the width of the river.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans2')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans2">
+                <strong>Step 1: Break into two triangles.</strong><br>
+                The bridge height (Opposite) is 3m. We need to find the two horizontal base pieces (d1 and d2) and add them together.<br><br>
+                <strong>Step 2: Solve Triangle 1 (Left Bank).</strong><br>
+                tan(30°) = 3 / d1  =>  d1 = 3 / tan(30°) = 3 / (1/√3) = <strong>3√3 m</strong><br><br>
+                <strong>Step 3: Solve Triangle 2 (Right Bank).</strong><br>
+                tan(45°) = 3 / d2  =>  d2 = 3 / 1 = <strong>3 m</strong><br><br>
+                <strong>Step 4: Final Width.</strong><br>
+                Width = d1 + d2 = <strong>3√3 + 3</strong> m. (Or approx 8.196 m).
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="../chapters/chapter9.html" class="nav-btn">📑 Chapter Index</a>
+        <a href="../minigames/m9_1.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+        <a href="topic9_2.html" class="nav-btn">Next Topic ➡️</a>
+    </div>
+
+    <script>
+        // --- LOGIC 1: SHADOW SIMULATOR ---
+        function updateShadow() {
+            let ang = parseFloat(document.getElementById('sim1-ang').value);
+            let poleH = parseFloat(document.getElementById('sim1-height').value);
+            
+            document.getElementById('lbl-sun-ang').textContent = ang;
+            document.getElementById('lbl-pole-h').textContent = poleH;
+
+            // Math
+            let angRad = ang * Math.PI / 180;
+            let shadow_len = poleH / Math.tan(angRad);
+
+            document.getElementById('math-shadow-h').textContent = poleH;
+            document.getElementById('math-shadow-a').textContent = ang;
+            document.getElementById('math-shadow-final').textContent = shadow_len.toFixed(1);
+
+            // Visual Mapping
+            let origin_x = 100;
+            let origin_y = 280; // ground
+            let scale_x = 10; // 10px per meter
+            let scale_y = 8; // 8px per meter
+
+            let pole_top_y = origin_y - (poleH * scale_y);
+            let shadow_end_x = origin_x + (shadow_len * scale_x);
+
+            // Cap shadow end for visual boundaries
+            let drawn_shadow_end = shadow_end_x;
+            if (drawn_shadow_end > 650) drawn_shadow_end = 650;
+
+            // Pole
+            document.getElementById('shadow-pole').setAttribute('y', pole_top_y);
+            document.getElementById('shadow-pole').setAttribute('height', origin_y - pole_top_y);
+
+            // Shadow
+            document.getElementById('shadow-cast').setAttribute('width', drawn_shadow_end - origin_x);
+
+            // Ray
+            document.getElementById('shadow-ray').setAttribute('x1', drawn_shadow_end);
+            document.getElementById('shadow-ray').setAttribute('y1', origin_y);
+            
+            // Back calculate sun pos to pass through pole top
+            let ray_dx = drawn_shadow_end - origin_x;
+            let ray_dy = origin_y - pole_top_y;
+            // Extend ray by factor of 3 upwards
+            document.getElementById('shadow-ray').setAttribute('x2', origin_x - ray_dx*2);
+            document.getElementById('shadow-ray').setAttribute('y2', pole_top_y - ray_dy*2);
+            
+            // Move Sun
+            document.getElementById('shadow-sun').setAttribute('cx', origin_x - ray_dx*1.5);
+            document.getElementById('shadow-sun').setAttribute('cy', pole_top_y - ray_dy*1.5);
+
+            // Text Labels
+            document.getElementById('txt-pole-h').textContent = `Pole = ${poleH}m`;
+            document.getElementById('txt-pole-h').setAttribute('y', origin_y - (origin_y - pole_top_y)/2);
+
+            document.getElementById('txt-shadow-l').textContent = `Shadow = ${shadow_len.toFixed(1)}m`;
+            document.getElementById('txt-shadow-l').setAttribute('x', origin_x + (drawn_shadow_end - origin_x)/2);
+
+            // Arc
+            let arc_start_x = drawn_shadow_end - 40;
+            let arc_end_x = drawn_shadow_end - 40 * Math.cos(angRad);
+            let arc_end_y = origin_y - 40 * Math.sin(angRad);
+            document.getElementById('shadow-arc').setAttribute('d', `M ${arc_start_x},${origin_y} A 40,40 0 0,1 ${arc_end_x},${arc_end_y}`);
+            
+            document.getElementById('txt-sun-ang').textContent = ang + '°';
+            document.getElementById('txt-sun-ang').setAttribute('x', drawn_shadow_end - 60);
+        }
+
+        // --- LOGIC 2: TWO SHIPS SIMULATOR ---
+        function updateShips() {
+            let ang1 = parseFloat(document.getElementById('sim1-ang1') ? document.getElementById('sim1-ang1').value : document.getElementById('sim2-ang1').value);
+            let ang2 = parseFloat(document.getElementById('sim1-ang2') ? document.getElementById('sim1-ang2').value : document.getElementById('sim2-ang2').value);
+            
+            // Enforce constraints (Ang1 must be > Ang2)
+            if (ang1 <= ang2) {
+                ang1 = ang2 + 5; // force it bigger
+                document.getElementById('sim2-ang1').value = ang1;
+            }
+
+            document.getElementById('lbl-ship-ang1').textContent = ang1;
+            document.getElementById('lbl-ship-ang2').textContent = ang2;
+
+            let H = 50; // Fixed lighthouse height
+            
+            let rad1 = ang1 * Math.PI / 180;
+            let rad2 = ang2 * Math.PI / 180;
+
+            let d1 = H / Math.tan(rad1);
+            let d2 = H / Math.tan(rad2);
+            let gap = d2 - d1;
+
+            // Math panel
+            document.getElementById('math-s1-ang').textContent = ang1;
+            document.getElementById('math-s2-ang').textContent = ang2;
+            document.getElementById('math-s1-dist').textContent = d1.toFixed(2) + "m";
+            document.getElementById('math-s2-dist').textContent = d2.toFixed(2) + "m";
+            document.getElementById('math-ships-final').textContent = gap.toFixed(2);
+
+            // Visual Mapping
+            let origin_x = 70; // Center of lighthouse
+            let top_y = 130;
+            let base_y = 280;
+
+            let scale_x = 3.5; // Max d2 is 50/tan(10) = 283. 283*2 = 566px fits in 700.
+
+            let boat1_x = origin_x + (d1 * scale_x);
+            let boat2_x = origin_x + (d2 * scale_x);
+
+            // Move Ships
+            document.getElementById('ship1').setAttribute('points', `${boat1_x-15},280 ${boat1_x+15},280 ${boat1_x+25},265 ${boat1_x-25},265`);
+            document.getElementById('ship2').setAttribute('points', `${boat2_x-15},280 ${boat2_x+15},280 ${boat2_x+25},265 ${boat2_x-25},265`);
+
+            // Sight lines
+            document.getElementById('line-s1').setAttribute('x2', boat1_x);
+            document.getElementById('line-s2').setAttribute('x2', boat2_x);
+
+            // Distance lines
+            document.getElementById('dist-line-s1').setAttribute('x2', boat1_x);
+            document.getElementById('dist-line-s2').setAttribute('x2', boat2_x);
+            
+            document.getElementById('dist-line-gap').setAttribute('x1', boat1_x);
+            document.getElementById('dist-line-gap').setAttribute('x2', boat2_x);
+
+            // Text placements
+            document.getElementById('lbl-d1').setAttribute('x', origin_x + (boat1_x - origin_x)/2);
+            document.getElementById('lbl-d2').setAttribute('x', origin_x + (boat2_x - origin_x)/2);
+            document.getElementById('lbl-gap').setAttribute('x', boat1_x + (boat2_x - boat1_x)/2);
+            document.getElementById('lbl-gap').textContent = `Gap = ${gap.toFixed(1)}m`;
+
+            document.getElementById('txt-ang1').textContent = ang1 + '°';
+            document.getElementById('txt-ang2').textContent = ang2 + '°';
+
+            // Position angles at top (approximated for visual clarity)
+            let arc_x1 = origin_x + 60 * Math.cos(rad1);
+            let arc_y1 = top_y + 60 * Math.sin(rad1);
+            document.getElementById('txt-ang1').setAttribute('x', arc_x1 + 5);
+            document.getElementById('txt-ang1').setAttribute('y', arc_y1 + 15);
+
+            let arc_x2 = origin_x + 120 * Math.cos(rad2);
+            let arc_y2 = top_y + 120 * Math.sin(rad2);
+            document.getElementById('txt-ang2').setAttribute('x', arc_x2 + 5);
+            document.getElementById('txt-ang2').setAttribute('y', arc_y2 + 10);
+        }
+
+        // --- LOGIC 3: MULTI-STEP SOLVER ---
+        function solveTower() {
+            let h = parseFloat(document.getElementById('val-solver-h').value);
+            let angElev = parseFloat(document.getElementById('val-solver-elev').value);
+            let angDep = parseFloat(document.getElementById('val-solver-dep').value);
+            
+            let container = document.getElementById('solver-steps');
+            let sErr = document.getElementById('step-error');
+            let s1 = document.getElementById('s-step1');
+            let s2 = document.getElementById('s-step2');
+            let s3 = document.getElementById('s-step3');
+
+            container.style.display = 'block';
+
+            if (isNaN(h) || isNaN(angElev) || isNaN(angDep) || h <= 0 || angElev <= 0 || angElev >= 90 || angDep <= 0 || angDep >= 90) {
+                sErr.innerHTML = "Please enter a valid positive height and angles strictly between 0 and 90 degrees.";
+                sErr.style.display = 'block';
+                s1.style.display = 'none'; s2.style.display = 'none'; s3.style.display = 'none';
+                return;
+            }
+
+            sErr.style.display = 'none';
+
+            let radElev = angElev * Math.PI / 180;
+            let radDep = angDep * Math.PI / 180;
+
+            // Step 1: Base Distance using Depression
+            let dist = h / Math.tan(radDep);
+
+            // Step 2: Top Height using Elevation and Distance
+            let topHeight = dist * Math.tan(radElev);
+
+            // Step 3: Total Height
+            let totalHeight = h + topHeight;
+
+            let f2 = (v) => v.toFixed(2);
+
+            // UI Reveal Logic
+            setTimeout(() => {
+                s1.innerHTML = `<strong>Step 1: Find the Horizontal Distance (d)</strong><br><br>
+                                Look at the bottom triangle formed by the angle of depression (${angDep}°).<br>
+                                The opposite side is your building's height (${h}m).<br>
+                                <span class="math-text">tan(${angDep}°) = ${h} / d</span> &nbsp;➔&nbsp; d = ${h} / tan(${angDep}°)<br>
+                                <strong>Distance (d) ≈ ${f2(dist)} m</strong>`;
+                s1.style.display = 'block';
+            }, 100);
+
+            setTimeout(() => {
+                s2.innerHTML = `<strong>Step 2: Find the Top Part of the Tower (x)</strong><br><br>
+                                Now look at the top triangle formed by the angle of elevation (${angElev}°).<br>
+                                We now know the adjacent side (d = ${f2(dist)}m).<br>
+                                <span class="math-text">tan(${angElev}°) = x / ${f2(dist)}</span> &nbsp;➔&nbsp; x = ${f2(dist)} &times; tan(${angElev}°)<br>
+                                <strong>Top Height (x) ≈ ${f2(topHeight)} m</strong>`;
+                s2.style.display = 'block';
+            }, 1200);
+
+            setTimeout(() => {
+                s3.innerHTML = `<strong>Step 3: Calculate Total Tower Height</strong><br><br>
+                                Total Height = (Your Building Height) + (Top Part of Tower)<br>
+                                Total Height = ${h} + ${f2(topHeight)}<br><br>
+                                🎉 <strong>Total Tower Height ≈ ${f2(totalHeight)} meters!</strong>`;
+                s3.style.display = 'block';
+            }, 2400);
+        }
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = id === 'ans1' || id === 'ans3' ? 'Show Answer' : 'Show Answer Step-by-Step';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+
+        // Init
+        window.onload = function() {
+            updateShadow();
+            updateShips();
+        };
+    </script>
+</body>
+</html>

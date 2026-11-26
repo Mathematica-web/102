@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Irrational Numbers - Mathematics 102</title>
+    <link rel="stylesheet" href="../style.css">
+    <style>
+        /* INTERACTIVE SPECIFIC STYLES */
+        .math-text { font-family: 'Times New Roman', serif; font-size: 1.3em; color: var(--text-main); font-weight: bold; }
+        .input-box { width: 100px; padding: 10px; font-size: 1.2em; text-align: center; border: 2px solid var(--border-main); border-radius: 10px; outline: none; margin: 5px; }
+        .action-btn { background: var(--btn-main); color: white; border: none; padding: 12px 25px; border-radius: 25px; font-weight: bold; cursor: pointer; font-size: 1.1em; transition: transform 0.2s; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin-top: 10px; }
+        .action-btn:hover { transform: scale(1.05); background: var(--btn-hover); }
+        .step-box { background: white; padding: 15px; border-radius: 10px; border-left: 5px solid var(--btn-main); margin: 15px 0; text-align: left; line-height: 1.6; }
+        
+        .fraction { display: inline-block; vertical-align: middle; margin: 0 5px; text-align: center; }
+        .fraction span { display: block; padding: 2px; }
+        .fraction span.fdn { border-top: 2px solid var(--text-main); }
+        
+        .proof-step { display: none; padding: 15px; background: var(--bg-light); border-radius: 8px; margin-bottom: 10px; border-left: 4px solid var(--btn-main); animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="theme-ch1">
+
+    <div class="top-nav" style="justify-content: center; max-width: 950px; margin: 0 auto 20px auto;">
+        <a href="../index.html" class="nav-btn" style="background: #333; color: white;">🏠 Course Home</a>
+    </div>
+
+    <h1>🤯 Revisiting Irrational Numbers</h1>
+    <p class="subtitle">Mastering the logic of Proof by Contradiction and visual root plotting.</p>
+
+    <!-- CORE CONCEPT -->
+    <div class="section-box">
+        <h2>What is an Irrational Number?</h2>
+        <p>A number is <strong>irrational</strong> if it cannot be written as a simple fraction p/q, where p and q are integers and q is not zero. Their decimal expansions are non-terminating and non-recurring.</p>
+        <table class="formula-table">
+            <tr>
+                <th>Concept</th>
+                <th>Explanation</th>
+            </tr>
+            <tr>
+                <td><strong>Proof by Contradiction</strong></td>
+                <td>A logical trap! We assume the opposite of what we want to prove (e.g., assume √2 IS rational). We follow the math until it breaks a fundamental rule, proving our initial assumption was entirely false.</td>
+            </tr>
+            <tr>
+                <td><strong>Co-prime Numbers</strong></td>
+                <td>Two integers are co-prime if they share NO common factors other than 1.</td>
+            </tr>
+            <tr>
+                <td><strong>Theorem 1.2</strong></td>
+                <td>Let p be a prime number. If p divides a², then p perfectly divides a, where a is a positive integer.</td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- INTERACTIVE 1: THEOREM 1.2 SIMULATOR -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🧮 1. Theorem 1.2 Verifier</h2>
+        <p style="text-align: center; color: #666;">"If a prime number <strong>p</strong> divides <strong>a²</strong>, it must perfectly divide <strong>a</strong>." Pick a prime and the squared integer (a²) to test this unbreakable rule!</p>
+
+        <div class="interactive-container">
+            <div style="display: flex; gap: 15px; justify-content: center; margin-bottom: 20px; flex-wrap: wrap;">
+                <div>
+                    <label class="math-text">Prime (p):</label>
+                    <select id="thm-p" class="input-box">
+                        <option value="2">2</option>
+                        <option value="3" selected>3</option>
+                        <option value="5">5</option>
+                        <option value="7">7</option>
+                        <option value="11">11</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="math-text">Squared Integer (a²):</label>
+                    <input type="number" id="thm-a2" class="input-box" value="36" min="1" max="10000">
+                </div>
+            </div>
+            <button class="action-btn" onclick="testTheorem12()">Test Divisibility</button>
+
+            <div id="thm-output" style="display: none; margin-top: 25px;">
+                <div class="live-dashboard">
+                    <div class="dash-card">
+                        <span style="color: #666;">Does p divide a²?</span>
+                        <span id="thm-sq" class="val-num" style="color: #555;">--</span>
+                    </div>
+                    <div class="dash-card">
+                        <span style="color: #666;">Does p divide a?</span>
+                        <span id="thm-root" class="val-num" style="color: #555;">--</span>
+                    </div>
+                </div>
+
+                <div id="thm-verdict" class="step-box" style="margin-top: 20px; border-left: 5px solid var(--btn-main);">
+                    <!-- Handled by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 2: THE ROOT VISUALIZER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">🔍 2. The Square Root Visualizer</h2>
+        <p style="text-align: center; color: #666;">Not all square roots are irrational! A number's square root is rational ONLY if the number can form a perfect visual square block.</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group" style="border-color: var(--border-main); background: var(--bg-light);">
+                    <label class="math-text">Number (n): <span id="lbl-scan">2</span></label>
+                    <input type="range" id="s-scan" min="1" max="64" value="2">
+                </div>
+            </div>
+
+            <svg id="sqrt-svg" class="svg-canvas" viewBox="0 0 600 250" style="background: white; border-radius: 10px; margin: 15px auto; display: block; height: auto;">
+                <g id="sqrt-grid"></g>
+            </svg>
+
+            <div class="live-dashboard">
+                <div class="dash-card">
+                    <span style="color: #666;">Mathematical Form</span>
+                    <span id="calc-sqrt" class="val-num" style="color: var(--text-main); font-size: 2.2em;">√2</span>
+                </div>
+                <div class="dash-card">
+                    <span style="color: #666;">Decimal Output</span>
+                    <span id="calc-dec" class="val-num" style="color: var(--text-main); font-family: monospace;">1.414213...</span>
+                </div>
+            </div>
+
+            <div class="live-dashboard" style="margin-top: 15px;">
+                <div class="dash-card" id="card-verdict" style="border-color: #f44336; background: #ffebee; flex-basis: 100%;">
+                    <span style="font-size: 1.2em;">Verdict: <strong id="calc-verdict" style="font-size: 1.4em; color: #b71c1c;">IRRATIONAL</strong></span>
+                    <span id="calc-reason" style="font-weight: normal; margin-top: 5px; display: block; color: #b71c1c;">It leaves incomplete blocks! The decimal goes on forever without repeating.</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 3: THE FRACTION SQUARER (n) -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">❌ 3. The Impossible Fraction</h2>
+        <p style="text-align: center; color: #666;">If a root is irrational, NO fraction p/q can ever equal √n. This means (p/q)² can never exactly equal n. Try to find a fraction that squares exactly to your chosen n!</p>
+
+        <div class="interactive-container">
+            <div style="display: flex; justify-content: center; align-items: center; flex-wrap: wrap; margin-bottom: 20px; gap: 15px;">
+                <div style="background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid #ddd;">
+                    <span class="math-text">Target (n):</span>
+                    <input type="number" id="val-target-n" class="input-box" value="2" min="2" max="99">
+                </div>
+                
+                <div style="background: white; padding: 10px 15px; border-radius: 10px; border: 2px solid #ddd;">
+                    <span class="math-text">Numerator (p):</span>
+                    <input type="number" id="val-p" class="input-box" value="1414" min="1" max="99999">
+                    <span class="math-text" style="margin-left: 15px;">Denominator (q):</span>
+                    <input type="number" id="val-q" class="input-box" value="1000" min="1" max="99999">
+                </div>
+            </div>
+            
+            <button class="action-btn" onclick="testFraction()">Square the Fraction</button>
+
+            <div id="fraction-output" class="step-box" style="display: none; margin-top: 25px; text-align: center;">
+                <div class="math-text" style="margin-bottom: 15px; font-size: 1.5em;">
+                    (
+                    <div class="fraction">
+                        <span><span id="out-p"></span></span>
+                        <span class="fdn"><span id="out-q"></span></span>
+                    </div>
+                    )²
+                    =
+                    <div class="fraction">
+                        <span><span id="out-p2"></span></span>
+                        <span class="fdn"><span id="out-q2"></span></span>
+                    </div>
+                </div>
+                
+                <div style="font-size: 1.8em; margin: 15px 0;">
+                    <strong>= <span id="out-decimal" style="color: var(--btn-main);"></span></strong>
+                </div>
+                
+                <div id="fraction-result" style="font-weight: bold; color: #555; font-size: 1.1em;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 4: PROOF GENERATOR -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">📜 4. The Contradiction Generator</h2>
+        <p style="text-align: center; color: #666;">Select a prime number below to automatically generate the formal board-exam proof showing why its square root is irrational.</p>
+
+        <div class="interactive-container">
+            <div style="margin-bottom: 20px;">
+                <label class="math-text">Prove that </label>
+                <select id="prime-select" class="input-box" style="width: auto;">
+                    <option value="2">√2</option>
+                    <option value="3">√3</option>
+                    <option value="5">√5</option>
+                    <option value="7">√7</option>
+                    <option value="11">√11</option>
+                </select>
+                <label class="math-text"> is irrational.</label>
+            </div>
+            <button class="action-btn" onclick="generateProof()">Generate Proof</button>
+
+            <div id="proof-container" style="margin-top: 25px; text-align: left;">
+                <div id="p-step1" class="proof-step"></div>
+                <div id="p-step2" class="proof-step"></div>
+                <div id="p-step3" class="proof-step"></div>
+                <div id="p-step4" class="proof-step"></div>
+                <div id="p-step5" class="proof-step" style="border-left-color: #4caf50; background: #e8f5e9;"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- INTERACTIVE 5: NUMBER LINE PLOTTER -->
+    <div class="section-box">
+        <h2 style="color: var(--text-main); text-align: center; margin-top: 0;">📏 5. Plotting √n on the Number Line</h2>
+        <p style="text-align: center; color: #666;">Using a semicircle and a right-angled triangle, we can perfectly plot the exact location of any square root on a physical number line! Slide to see it in action.</p>
+
+        <div class="interactive-container">
+            <div class="slider-row">
+                <div class="slider-group" style="border-color: var(--border-main); background: var(--bg-light);">
+                    <label class="math-text">Target Root (n): <span id="lbl-plot">5</span></label>
+                    <input type="range" id="plot-scan" min="2" max="15" value="5">
+                </div>
+            </div>
+
+            <svg id="plot-svg" class="svg-canvas" viewBox="0 0 600 300" style="background: white; border-radius: 10px; margin: 15px auto; display: block; height: auto;">
+                <line x1="20" y1="220" x2="580" y2="220" stroke="#333" stroke-width="3"/>
+                <polygon points="20,220 30,215 30,225" fill="#333"/>
+                <polygon points="580,220 570,215 570,225" fill="#333"/>
+                
+                <g id="numline-ticks" fill="#555" font-size="12px" text-anchor="middle"></g>
+                
+                <path id="plot-semicircle" fill="rgba(244, 67, 54, 0.1)" stroke="#f44336" stroke-width="2"/>
+                <line id="plot-perpendicular" stroke="#2196f3" stroke-width="3"/>
+                <path id="plot-arc" fill="none" stroke="#4caf50" stroke-width="3" stroke-dasharray="6,6"/>
+                
+                <circle id="node-A" r="4" fill="#333"/>
+                <text id="lbl-A" font-weight="bold" font-size="14" fill="#333" text-anchor="middle">A(-n)</text>
+                
+                <circle id="node-B" r="4" fill="#333"/>
+                <text id="lbl-B" font-weight="bold" font-size="14" fill="#333" text-anchor="middle">B(0)</text>
+
+                <circle id="node-C" r="4" fill="#333"/>
+                <text id="lbl-C" font-weight="bold" font-size="14" fill="#333" text-anchor="middle">C(1)</text>
+                
+                <circle id="node-D" r="5" fill="#2196f3"/>
+                <text id="lbl-D" font-weight="bold" font-size="14" fill="#2196f3" text-anchor="middle">D</text>
+
+                <circle id="node-E" r="6" fill="#4caf50"/>
+                <text id="lbl-E" font-weight="bold" font-size="16" fill="#4caf50" text-anchor="middle">√n</text>
+            </svg>
+
+            <div class="step-box" style="border-color: #2196f3; background: #e3f2fd; font-size: 0.95em;">
+                <strong>Steps for Construction:</strong><br>
+                1. Mark distance <strong>n</strong> from B(0) to the left to get A(-n).<br>
+                2. Mark distance 1 from B(0) to the right to get C(1).<br>
+                3. Find the midpoint of AC and draw a semicircle of radius (n+1)/2.<br>
+                4. Draw a perpendicular line straight up from B(0) to hit the semicircle at D. The length of BD is exactly <strong>√n</strong>.<br>
+                5. Draw an arc from D down to the number line to plot the exact value!
+            </div>
+        </div>
+    </div>
+
+    <!-- PRACTICE QUESTIONS -->
+    <div class="section-box">
+        <h2>🧠 Test Your Knowledge</h2>
+        <div class="qa-box">
+            <div class="qa-question">Q1: Prove that 3 + 2√5 is irrational.</div>
+            <button class="show-answer-btn" onclick="toggleAnswer('ans1')">Show Answer Step-by-Step</button>
+            <div class="qa-answer" id="ans1">
+                <strong>Step 1:</strong> Assume to the contrary that 3 + 2√5 is rational.<br><br>
+                <strong>Step 2:</strong> Therefore, we can find co-prime integers a and b (where b is not 0) such that:<br>
+                3 + 2√5 = a/b<br><br>
+                <strong>Step 3:</strong> Rearrange the equation to isolate √5:<br>
+                2√5 = a/b - 3<br>
+                √5 = (a - 3b) / 2b<br><br>
+                <strong>Step 4:</strong> Since a and b are integers, (a - 3b)/2b is a rational number. This implies that √5 is rational.<br><br>
+                <strong>Step 5:</strong> But this contradicts the known fact that √5 is irrational! Therefore, our initial assumption was wrong. 3 + 2√5 is irrational.
+            </div>
+        </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION -->
+    <div class="nav-buttons">
+        <a href="topic1_1.html" class="nav-btn">⬅️ Prev Topic</a>
+        <a href="../chapters/chapter1.html" class="nav-btn chapter-btn">📑 Chapter Index</a>
+        <a href="../minigames/m1_2.html" class="nav-btn" style="background: #ff9800; color: white;">🎮 Play Minigame</a>
+		<a href="../chapters/chapter2.html" class="nav-btn"> Next Chapter ➡️</a>
+    </div>
+
+    <script>
+        // --- LOGIC 1: THEOREM 1.2 VERIFIER ---
+        function testTheorem12() {
+            let p = parseInt(document.getElementById('thm-p').value);
+            let aSq = parseInt(document.getElementById('thm-a2').value);
+            
+            if (isNaN(aSq) || aSq < 1) {
+                alert("Please enter a valid positive integer for a².");
+                return;
+            }
+
+            let outputBox = document.getElementById('thm-output');
+            let verdictBox = document.getElementById('thm-verdict');
+            
+            let a = Math.sqrt(aSq);
+            let isPerfectSquare = Number.isInteger(a);
+
+            if (!isPerfectSquare) {
+                alert("Please enter a perfect square for a² (e.g., 4, 9, 16, 25, 36).");
+                return;
+            }
+            
+            outputBox.style.display = 'block';
+
+            let dividesSq = (aSq % p === 0);
+            let dividesA = (a % p === 0);
+
+            document.getElementById('thm-sq').textContent = `${aSq} ÷ ${p} = ${dividesSq ? (aSq/p) : 'Not Integer'}`;
+            document.getElementById('thm-sq').style.color = dividesSq ? '#4caf50' : '#f44336';
+            
+            document.getElementById('thm-root').textContent = `${a} ÷ ${p} = ${dividesA ? (a/p) : 'Not Integer'}`;
+            document.getElementById('thm-root').style.color = dividesA ? '#4caf50' : '#f44336';
+
+            if (dividesSq) {
+                verdictBox.style.borderColor = "#4caf50";
+                verdictBox.style.background = "#e8f5e9";
+                verdictBox.innerHTML = `<strong>Theorem Applied!</strong> Because prime <strong>${p}</strong> divides ${a}² (${aSq}), it is mathematically guaranteed to also perfectly divide ${a}. The theorem holds exactly!`;
+            } else {
+                verdictBox.style.borderColor = "#ff9800";
+                verdictBox.style.background = "#fff3e0";
+                verdictBox.innerHTML = `<strong>Premise Not Met:</strong> Since ${p} does not divide ${a}² (${aSq}), the "If" condition of our theorem isn't met here. Try an 'a²' that is a multiple of ${p} (like a² = ${(p*2)*(p*2)}).`;
+            }
+        }
+
+        // --- LOGIC 2: SQUARE ROOT VISUALIZER ---
+        const sScan = document.getElementById('s-scan');
+        const gridSvg = document.getElementById('sqrt-grid');
+
+        function updateScanner() {
+            let n = parseInt(sScan.value);
+            document.getElementById('lbl-scan').textContent = n;
+            document.getElementById('calc-sqrt').textContent = `√${n}`;
+
+            let root = Math.sqrt(n);
+            let intRoot = Math.floor(root);
+            let rem = n - (intRoot * intRoot);
+            let isPerfect = (rem === 0);
+            
+            let cardVerdict = document.getElementById('card-verdict');
+            let txtVerdict = document.getElementById('calc-verdict');
+            let txtReason = document.getElementById('calc-reason');
+
+            if(isPerfect) {
+                document.getElementById('calc-dec').textContent = root + ".0";
+                cardVerdict.style.borderColor = "#4caf50";
+                cardVerdict.style.background = "#e8f5e9";
+                txtVerdict.style.color = "#2e7d32";
+                txtVerdict.textContent = "RATIONAL";
+                txtReason.style.color = "#1b5e20";
+                txtReason.innerHTML = `<strong>${n} is a perfect square!</strong> It forms a flawless ${intRoot}x${intRoot} square. The root is a neat integer.`;
+            } else {
+                document.getElementById('calc-dec').textContent = root.toFixed(6) + "...";
+                cardVerdict.style.borderColor = "#f44336";
+                cardVerdict.style.background = "#ffebee";
+                txtVerdict.style.color = "#b71c1c";
+                txtVerdict.textContent = "IRRATIONAL";
+                txtReason.style.color = "#b71c1c";
+                txtReason.innerHTML = `<strong>${n} is NOT a perfect square.</strong> The blocks leave an incomplete border. The decimal goes on forever without a pattern!`;
+            }
+
+            gridSvg.innerHTML = '';
+            let blockSize = 24;
+            let gap = 2;
+            let fullSize = blockSize + gap;
+            
+            let gridWidth = (intRoot + (rem > 0 ? 1 : 0)) * fullSize;
+            let startX = (600 - gridWidth) / 2;
+            let startY = (250 - gridWidth) / 2;
+
+            for (let r = 0; r < intRoot; r++) {
+                for (let c = 0; c < intRoot; c++) {
+                    drawRect(startX + c * fullSize, startY + r * fullSize, "#4caf50");
+                }
+            }
+
+            let remIdx = 0;
+            for (let i = 0; i < intRoot && remIdx < rem; i++) {
+                drawRect(startX + intRoot * fullSize, startY + i * fullSize, "#ff9800");
+                remIdx++;
+            }
+            for (let i = 0; i <= intRoot && remIdx < rem; i++) {
+                drawRect(startX + i * fullSize, startY + intRoot * fullSize, "#ff9800");
+                remIdx++;
+            }
+        }
+
+        function drawRect(x, y, color) {
+            let rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+            rect.setAttribute("x", x);
+            rect.setAttribute("y", y);
+            rect.setAttribute("width", 24);
+            rect.setAttribute("height", 24);
+            rect.setAttribute("fill", color);
+            rect.setAttribute("rx", 3);
+            gridSvg.appendChild(rect);
+        }
+
+        sScan.addEventListener('input', updateScanner);
+        updateScanner();
+
+        // --- LOGIC 3: THE FRACTION SQUARER ---
+        function testFraction() {
+            let n = parseInt(document.getElementById('val-target-n').value);
+            let p = parseInt(document.getElementById('val-p').value);
+            let q = parseInt(document.getElementById('val-q').value);
+            
+            if (isNaN(n) || isNaN(p) || isNaN(q) || q === 0 || n < 1) {
+                alert("Please enter valid integers. Denominator cannot be 0.");
+                return;
+            }
+
+            document.getElementById('fraction-output').style.display = 'block';
+            
+            document.getElementById('out-p').textContent = p;
+            document.getElementById('out-q').textContent = q;
+            
+            let p2 = p * p;
+            let q2 = q * q;
+            
+            document.getElementById('out-p2').textContent = p2;
+            document.getElementById('out-q2').textContent = q2;
+            
+            let decimal = p2 / q2;
+            document.getElementById('out-decimal').textContent = decimal.toFixed(8) + "...";
+            
+            let resultBox = document.getElementById('fraction-result');
+            let isPerfectSquare = Number.isInteger(Math.sqrt(n));
+
+            if (decimal === n) {
+                if (isPerfectSquare) {
+                    resultBox.innerHTML = `Success! Since √${n} is a rational integer, you found the exact fraction.`;
+                    resultBox.style.color = "#4caf50";
+                } else {
+                    resultBox.innerHTML = "Wait, what?! You broke mathematics! This is impossible for an irrational root.";
+                    resultBox.style.color = "#f44336";
+                }
+            } else if (decimal > n) {
+                if (isPerfectSquare) {
+                    resultBox.innerHTML = `Your fraction squared is slightly GREATER than ${n}. Try a smaller fraction.`;
+                } else {
+                    resultBox.innerHTML = `Your fraction squared is slightly <span style="color:#f44336">GREATER</span> than ${n}. You can get closer, but because √${n} is irrational, no fraction will ever perfectly equal ${n}.`;
+                }
+                resultBox.style.color = "#555";
+            } else {
+                if (isPerfectSquare) {
+                    resultBox.innerHTML = `Your fraction squared is slightly LESS than ${n}. Try a bigger fraction.`;
+                } else {
+                    resultBox.innerHTML = `Your fraction squared is slightly <span style="color:#f44336">LESS</span> than ${n}. You can get closer, but because √${n} is irrational, no fraction will ever perfectly equal ${n}.`;
+                }
+                resultBox.style.color = "#555";
+            }
+        }
+
+        // --- LOGIC 4: PROOF GENERATOR ---
+        function generateProof() {
+            let p = document.getElementById('prime-select').value;
+            let steps = [
+                document.getElementById('p-step1'),
+                document.getElementById('p-step2'),
+                document.getElementById('p-step3'),
+                document.getElementById('p-step4'),
+                document.getElementById('p-step5')
+            ];
+            
+            steps.forEach(s => { s.style.display = 'none'; s.innerHTML = ''; });
+
+            setTimeout(() => {
+                steps[0].innerHTML = `<strong>1. The Assumption:</strong> Let us assume to the contrary that √${p} is a rational number. This means we can find two integers <em>a</em> and <em>b</em> (where <em>b</em> ≠ 0) such that <strong>√${p} = a/b</strong>.`;
+                steps[0].style.display = 'block';
+            }, 100);
+
+            setTimeout(() => {
+                steps[1].innerHTML = `<strong>2. The Co-prime Condition:</strong> We assume <em>a</em> and <em>b</em> are <strong>co-prime</strong> (they have no common factors other than 1).<br><br>Rearranging, we get: <strong>b√${p} = a</strong>.`;
+                steps[1].style.display = 'block';
+            }, 800);
+
+            setTimeout(() => {
+                steps[2].innerHTML = `<strong>3. Squaring Both Sides:</strong><br>${p}b² = a².<br><br>This means ${p} perfectly divides a². Therefore, according to Theorem 1.2, <strong>${p} must also perfectly divide a</strong>.<br><br>So, we can write <strong>a = ${p}c</strong> for some integer c.`;
+                steps[2].style.display = 'block';
+            }, 1500);
+
+            setTimeout(() => {
+                steps[3].innerHTML = `<strong>4. Substitution:</strong> Substitute a = ${p}c back into our squared equation:<br>${p}b² = (${p}c)²<br>${p}b² = ${p*p}c²<br><strong>b² = ${p}c²</strong><br><br>This means ${p} divides b², and therefore, <strong>${p} divides b</strong>.`;
+                steps[3].style.display = 'block';
+            }, 2200);
+
+            setTimeout(() => {
+                steps[4].innerHTML = `<strong>5. The Contradiction! 💥</strong><br>We just proved that ${p} divides both <em>a</em> and <em>b</em>. This means <em>a</em> and <em>b</em> have a common factor of ${p}.<br><br>But this contradicts our very first assumption that <em>a</em> and <em>b</em> are co-prime! This contradiction arose because our assumption that √${p} is rational is false.<br><br><strong style="color: #2e7d32;">Therefore, √${p} is irrational.</strong>`;
+                steps[4].style.display = 'block';
+            }, 3000);
+        }
+
+        // --- LOGIC 5: NUMBER LINE PLOTTER ---
+        const plotScan = document.getElementById('plot-scan');
+        const ticksGroupPlot = document.getElementById('numline-ticks');
+        const scalePlot = 25; 
+        const originX = 450; 
+
+        function initPlotTicks() {
+            for(let i = -16; i <= 5; i++) {
+                let x = originX + (i * scalePlot);
+                let isMajor = true;
+                
+                let line = document.createElementNS("http://www.w3.org/2000/svg", "line");
+                line.setAttribute("x1", x);
+                line.setAttribute("y1", 215); 
+                line.setAttribute("x2", x);
+                line.setAttribute("y2", 225); 
+                line.setAttribute("stroke", i === 0 ? "#d32f2f" : "#333");
+                line.setAttribute("stroke-width", isMajor ? "2" : "1");
+                ticksGroupPlot.appendChild(line);
+
+                if(isMajor) {
+                    let text = document.createElementNS("http://www.w3.org/2000/svg", "text");
+                    text.setAttribute("x", x);
+                    text.setAttribute("y", 240); 
+                    text.setAttribute("fill", i === 0 ? "#d32f2f" : "#555");
+                    text.setAttribute("font-weight", i === 0 ? "bold" : "normal");
+                    text.textContent = i;
+                    ticksGroupPlot.appendChild(text);
+                }
+            }
+        }
+        initPlotTicks();
+        
+        function updatePlot() {
+            let n = parseInt(plotScan.value);
+            document.getElementById('lbl-plot').textContent = n;
+            
+            const Bx = originX; 
+            const By = 220;
+            
+            const Ax = Bx - (n * scalePlot);
+            const Cx = Bx + (1 * scalePlot);
+            
+            const radius = ((n + 1) * scalePlot) / 2;
+            const midX = Ax + radius; 
+            
+            const rootValue = Math.sqrt(n);
+            const heightD = rootValue * scalePlot;
+            const Dx = Bx;
+            const Dy = By - heightD;
+            
+            const Ex = Bx + heightD;
+
+            const semiPath = `M ${Ax} ${By} A ${radius} ${radius} 0 0 1 ${Cx} ${By}`;
+            document.getElementById('plot-semicircle').setAttribute('d', semiPath);
+            
+            document.getElementById('plot-perpendicular').setAttribute('x1', Bx);
+            document.getElementById('plot-perpendicular').setAttribute('y1', By);
+            document.getElementById('plot-perpendicular').setAttribute('x2', Dx);
+            document.getElementById('plot-perpendicular').setAttribute('y2', Dy);
+            
+            const dropArc = `M ${Dx} ${Dy} A ${heightD} ${heightD} 0 0 1 ${Ex} ${By}`;
+            document.getElementById('plot-arc').setAttribute('d', dropArc);
+            
+            document.getElementById('node-A').setAttribute('cx', Ax);
+            document.getElementById('node-A').setAttribute('cy', By);
+            document.getElementById('lbl-A').setAttribute('x', Ax);
+            document.getElementById('lbl-A').setAttribute('y', By - 10); 
+            document.getElementById('lbl-A').textContent = `A(-${n})`;
+
+            document.getElementById('node-B').setAttribute('cx', Bx);
+            document.getElementById('node-B').setAttribute('cy', By);
+            document.getElementById('lbl-B').setAttribute('x', Bx + 10); 
+            document.getElementById('lbl-B').setAttribute('y', By - 10);
+
+            document.getElementById('node-C').setAttribute('cx', Cx);
+            document.getElementById('node-C').setAttribute('cy', By);
+            document.getElementById('lbl-C').setAttribute('x', Cx + 10); 
+            document.getElementById('lbl-C').setAttribute('y', By - 10);
+
+            document.getElementById('node-D').setAttribute('cx', Dx);
+            document.getElementById('node-D').setAttribute('cy', Dy);
+            document.getElementById('lbl-D').setAttribute('x', Dx);
+            document.getElementById('lbl-D').setAttribute('y', Dy - 10);
+            document.getElementById('lbl-D').textContent = `D (Length = √${n})`;
+
+            document.getElementById('node-E').setAttribute('cx', Ex);
+            document.getElementById('node-E').setAttribute('cy', By);
+            document.getElementById('lbl-E').setAttribute('x', Ex);
+            document.getElementById('lbl-E').setAttribute('y', By - 10); 
+            document.getElementById('lbl-E').textContent = `√${n}`;
+        }
+
+        plotScan.addEventListener('input', updatePlot);
+        updatePlot();
+
+        // --- Q&A LOGIC ---
+        function toggleAnswer(id) {
+            const ans = document.getElementById(id);
+            const btn = ans.previousElementSibling;
+            if (ans.style.display === 'block') {
+                ans.style.display = 'none';
+                btn.textContent = 'Show Answer Step-by-Step';
+            } else {
+                ans.style.display = 'block';
+                btn.textContent = 'Hide Answer';
+            }
+        }
+    </script>
+</body>
+</html>
